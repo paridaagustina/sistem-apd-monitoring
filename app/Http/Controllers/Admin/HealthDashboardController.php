@@ -6,87 +6,178 @@ use App\Http\Controllers\Controller;
 use App\Models\HealthCheck;
 use App\Models\Worker;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class HealthDashboardController extends Controller
 {
+    /**
+     * Daftar unit kerja.
+     */
+    private function units(): array
+    {
+        return [
+            'ULP Gambut',
+            'ULP Ahmad Yani',
+            'ULP Lambung Mangkurat',
+            'ULP Banjarbaru',
+            'ULP Marabahan',
+            'ULP Pelaihari',
+            'ULP Martapura',
+        ];
+    }
+
     /**
      * Dashboard monitoring kesehatan petugas.
      */
     public function index(Request $request)
     {
-        // Petugas aktif
+        // PENCARIAN RIWAYAT
+        $search = trim($request->query('search', ''));
+
+        // DATA PETUGAS AKTIF
         $workers = Worker::where('is_active', true)
             ->orderBy('name')
             ->get();
 
-        $totalPetugas = $workers->count();
-
-        // Pemeriksaan hari ini
-        $todayChecks = HealthCheck::whereDate(
-            'tanggal_periksa',
-            today()
-        )->get();
-
-        $examinedNames = $todayChecks
-            ->pluck('nama_petugas')
-            ->unique()
+        $workerNames = $workers->pluck('name')
+            ->filter()
             ->values();
 
-        $totalSudahDiperiksaHariIni = $examinedNames->count();
+        $totalPetugas = $workers->count();
 
-        $totalBelumDiperiksaHariIni = $workers
-            ->filter(fn ($worker) =>
-                !$examinedNames->contains($worker->name)
-            )
-            ->count();
-
-        $persenSudahDiperiksa = $totalPetugas > 0
-            ? round(($totalSudahDiperiksaHariIni / $totalPetugas) * 100)
-            : 0;
-
-        $persenBelumDiperiksa = 100 - $persenSudahDiperiksa;
-
-        // Total seluruh pemeriksaan
-        $totalPemeriksaan = HealthCheck::count();
-
-        // Kesimpulan seluruh riwayat
-        $totalSiapBekerja = HealthCheck::where(
-            'kesimpulan',
-            'SIAP BEKERJA'
-        )->count();
-
-        $totalTidakDisarankan = HealthCheck::where(
-            'kesimpulan',
-            '!=',
-            'SIAP BEKERJA'
-        )->whereNotNull('kesimpulan')->count();
-
-        // Top 5 petugas paling rutin diperiksa
-        $topPetugas = HealthCheck::selectRaw(
-            'nama_petugas, COUNT(*) as total_pemeriksaan'
+        // PEMERIKSAAN SELURUH RIWAYAT
+        $examinedNames = HealthCheck::whereIn(
+            'nama_petugas',
+            $workerNames
         )
             ->whereNotNull('nama_petugas')
+            ->distinct()
+            ->pluck('nama_petugas');
+
+        $notExaminedWorkers = $workers
+            ->whereNotIn('name', $examinedNames)
+            ->values();
+
+        $notExaminedNames = $notExaminedWorkers
+            ->pluck('name')
+            ->values();
+
+        // PEMERIKSAAN HARI INI
+        $todayNames = HealthCheck::whereDate(
+            'tanggal_periksa',
+            today()
+        )
+            ->whereIn('nama_petugas', $workerNames)
+            ->distinct()
+            ->pluck('nama_petugas');
+
+        $todayExaminedWorkers = $workers
+            ->whereIn('name', $todayNames)
+            ->values();
+
+        $notExaminedWorkersToday = $workers
+            ->whereNotIn('name', $todayNames)
+            ->values();
+
+        $totalSudahDiperiksaHariIni =
+            $todayExaminedWorkers->count();
+
+        $totalBelumDiperiksaHariIni =
+            $notExaminedWorkersToday->count();
+
+        // PERSENTASE PEMERIKSAAN
+        $persenSudahDiperiksa = $totalPetugas > 0
+            ? round(
+                ($totalSudahDiperiksaHariIni / $totalPetugas) * 100,
+                1
+            )
+            : 0;
+
+        $persenBelumDiperiksa = $totalPetugas > 0
+            ? round(
+                ($totalBelumDiperiksaHariIni / $totalPetugas) * 100,
+                1
+            )
+            : 0;
+
+        // TOTAL SELURUH PEMERIKSAAN
+        $totalPemeriksaan = HealthCheck::count();
+
+        // PEMERIKSAAN TERBARU SETIAP PETUGAS HARI INI
+        $latestHealthChecks = HealthCheck::query()
+            ->whereDate('tanggal_periksa', today())
+            ->whereIn('nama_petugas', $workerNames)
+            ->whereNotNull('nama_petugas')
+            ->where('nama_petugas', '!=', '')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('nama_petugas')
+            ->values();
+
+        // JUMLAH PETUGAS SIAP BEKERJA
+        $totalSiapBekerja = $latestHealthChecks
+            ->filter(function ($item) {
+                return strtoupper(trim($item->kesimpulan ?? ''))
+                    === 'SIAP BEKERJA';
+            })
+            ->count();
+
+        // JUMLAH PETUGAS TIDAK DISARANKAN BEKERJA
+        $totalTidakDisarankan = $latestHealthChecks
+            ->filter(function ($item) {
+                return strtoupper(trim($item->kesimpulan ?? ''))
+                    === 'TIDAK DISARANKAN BEKERJA';
+            })
+            ->count();
+
+        $totalPetugasDenganKesimpulan =
+            $totalSiapBekerja + $totalTidakDisarankan;
+
+        // PERSENTASE KESIAPAN BEKERJA
+        $persenSiapBekerja = $totalPetugasDenganKesimpulan > 0
+            ? round(
+                ($totalSiapBekerja / $totalPetugasDenganKesimpulan) * 100,
+                1
+            )
+            : 0;
+
+        $persenTidakDisarankan = $totalPetugasDenganKesimpulan > 0
+            ? round(
+                ($totalTidakDisarankan / $totalPetugasDenganKesimpulan) * 100,
+                1
+            )
+            : 0;
+
+        // TOP 5 PETUGAS PALING RUTIN DIPERIKSA
+        $topPetugasCounts = HealthCheck::select(
+            'nama_petugas',
+            DB::raw('COUNT(*) as total_pemeriksaan')
+        )
+            ->whereNotNull('nama_petugas')
+            ->where('nama_petugas', '!=', '')
             ->groupBy('nama_petugas')
             ->orderByDesc('total_pemeriksaan')
             ->limit(5)
-            ->get()
-            ->map(function ($item) use ($workers) {
-                $worker = $workers->firstWhere(
-                    'name',
-                    $item->nama_petugas
-                );
+            ->get();
 
-                return (object) [
-                    'worker_id' => $worker?->id,
-                    'name' => $item->nama_petugas,
-                    'photo' => $worker?->photo,
-                    'total_pemeriksaan' => $item->total_pemeriksaan,
-                ];
-            });
+        $topPetugas = $topPetugasCounts->map(function ($item) use ($workers) {
+            $worker = $workers->firstWhere(
+                'name',
+                $item->nama_petugas
+            );
 
-        // Top 5 unit paling aktif
-        $topUnit = HealthCheck::selectRaw(
-            'unit, COUNT(*) as total_pemeriksaan'
+            return (object) [
+                'name' => $item->nama_petugas,
+                'photo' => $worker->photo ?? null,
+                'worker_id' => $worker->id ?? null,
+                'total_pemeriksaan' => $item->total_pemeriksaan,
+            ];
+        });
+
+        // TOP 5 UNIT PALING AKTIF
+        $topUnit = HealthCheck::select(
+            'unit',
+            DB::raw('COUNT(*) as total_pemeriksaan')
         )
             ->whereNotNull('unit')
             ->where('unit', '!=', '')
@@ -95,76 +186,91 @@ class HealthDashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Petugas sudah diperiksa hari ini
-        $todayExaminedWorkers = $workers
-            ->filter(fn ($worker) =>
-                $examinedNames->contains($worker->name)
-            )
-            ->values();
+        // STATUS PEMERIKSAAN UNIT HARI INI
+        $units = $this->units();
 
-        // Petugas belum diperiksa hari ini
-        $notExaminedWorkersToday = $workers
-            ->filter(fn ($worker) =>
-                !$examinedNames->contains($worker->name)
-            )
-            ->values();
-
-        // Daftar unit berdasarkan petugas aktif
-        $allUnits = $workers
+        $examinedUnits = HealthCheck::whereDate(
+            'tanggal_periksa',
+            today()
+        )
+            ->whereIn('unit', $units)
+            ->whereNotNull('unit')
+            ->distinct()
             ->pluck('unit')
-            ->filter()
-            ->unique()
             ->values();
 
-        $examinedUnits = $todayChecks
-            ->pluck('unit')
-            ->filter()
-            ->unique()
-            ->intersect($allUnits)
-            ->values();
-
-        $notExaminedUnits = $allUnits
+        $notExaminedUnits = collect($units)
             ->diff($examinedUnits)
             ->values();
 
-        $totalUnit = $allUnits->count();
-        $totalUnitSudahMemeriksa = $examinedUnits->count();
-        $totalUnitBelumMemeriksa = $notExaminedUnits->count();
+        $totalUnit = count($units);
 
-        // Pencarian riwayat pemeriksaan
-        $search = $request->input('search');
+        $totalUnitSudahMemeriksa =
+            $examinedUnits->count();
 
+        $totalUnitBelumMemeriksa =
+            $notExaminedUnits->count();
+
+        // RIWAYAT PEMERIKSAAN
         $healthChecks = HealthCheck::query()
-            ->when($search, function ($query, $search) {
-                $query->where(
-                    'nama_petugas',
-                    'like',
-                    '%' . $search . '%'
-                );
+            ->with('user')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where(
+                        'nama_petugas',
+                        'like',
+                        '%' . $search . '%'
+                    )->orWhere(
+                        'unit',
+                        'like',
+                        '%' . $search . '%'
+                    );
+                });
             })
             ->latest('tanggal_periksa')
             ->paginate(10)
             ->withQueryString();
 
+        // KIRIM DATA KE DASHBOARD
         return view('admin.health-check.index', compact(
             'workers',
+            'workerNames',
             'totalPetugas',
+
             'totalSudahDiperiksaHariIni',
             'totalBelumDiperiksaHariIni',
             'persenSudahDiperiksa',
             'persenBelumDiperiksa',
+
             'totalPemeriksaan',
+
             'totalSiapBekerja',
             'totalTidakDisarankan',
+            'totalPetugasDenganKesimpulan',
+            'persenSiapBekerja',
+            'persenTidakDisarankan',
+
+            'latestHealthChecks',
+
             'topPetugas',
             'topUnit',
+
+            'examinedNames',
+            'notExaminedNames',
+            'notExaminedWorkers',
+
+            'todayNames',
             'todayExaminedWorkers',
             'notExaminedWorkersToday',
+
+            'units',
             'examinedUnits',
             'notExaminedUnits',
+
             'totalUnit',
             'totalUnitSudahMemeriksa',
             'totalUnitBelumMemeriksa',
+
             'healthChecks',
             'search'
         ));

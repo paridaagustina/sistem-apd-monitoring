@@ -21,6 +21,9 @@ class Worker extends Model
         'notes',
     ];
 
+    /**
+     * Konversi tipe data kolom.
+     */
     protected function casts(): array
     {
         return [
@@ -28,11 +31,17 @@ class Worker extends Model
         ];
     }
 
+    /**
+     * Relasi pekerja dengan akun pengguna.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Riwayat inspeksi APD pekerja.
+     */
     public function inspections(): HasMany
     {
         return $this->hasMany(

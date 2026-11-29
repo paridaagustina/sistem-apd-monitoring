@@ -11,21 +11,53 @@ use Illuminate\Http\RedirectResponse;
 
 class HealthCheckController extends Controller
 {
-    /**
-     * Daftar pilihan formulir.
-     */
     private function formOptions(): array
     {
+        $units = [
+            'ULP Gambut',
+            'ULP Ahmad Yani',
+            'ULP Lambung Mangkurat',
+            'ULP Banjarbaru',
+            'ULP Marabahan',
+            'ULP Pelaihari',
+            'ULP Martapura',
+        ];
+
+        $petugasGambut = [
+            'MUHAMMAD PAISAL ALPARISI',
+            'SAMSIR NUR ALAM',
+            'ALPI YANOOR',
+            'RAHMADI',
+            'TRIYONO',
+            'MUHAMMAD NOFIE',
+            'FAUZI',
+            'IMAN SAPUTRA',
+            'FAHRIANNOR',
+            'MASRI',
+            'NANANG ISWAHYUDI',
+            'MAKSUM',
+            'AGUS SUGIYONO',
+            'HANDOYO SAPUTRO',
+            'IWAN HARTONO',
+            'SUBHAN RAMADHAN PRATAMA',
+            'AHMAD RIFANI',
+            'HENDRA',
+            'MUHAMAD RENALDI',
+            'AKHMAD KAMAL FAHRIYANUR',
+            'AHMAD ANSOR',
+            'SLAMET SETIAWAN',
+            'MUHAMMAD KHALILUR RAHMAN',
+            'SUKMA KELANA PUTRA',
+            'ARJUN PRASETYO W',
+            'MUHAMMAD AGUS RIDANI',
+            'ABDUL MAJID',
+            "MUHAMMAD RAPI'I AKBAR",
+            'ASTIMAWANTO',
+            'DWI PUSPITA SARI',
+        ];
+
         return [
-            'units' => [
-                'ULP Gambut',
-                'ULP Ahmad Yani',
-                'ULP Lambung Mangkurat',
-                'ULP Banjarbaru',
-                'ULP Marabahan',
-                'ULP Pelaihari',
-                'ULP Martapura',
-            ],
+            'units' => $units,
 
             'ages' => [
                 'Remaja (14-18 Tahun)',
@@ -41,68 +73,47 @@ class HealthCheckController extends Controller
                 'Other',
             ],
 
-            'petugasNames' => [
-                'MUHAMMAD PAISAL ALPARISI',
-                'SAMSIR NUR ALAM',
-                'ALPI YANOOR',
-                'RAHMADI',
-                'TRIYONO',
-                'MUHAMMAD NOFIE',
-                'FAUZI',
-                'IMAN SAPUTRA',
-                'FAHRIANNOR',
-                'MASRI',
-                'NANANG ISWAHYUDI',
-                'MAKSUM',
-                'AGUS SUGIYONO',
-                'HANDOYO SAPUTRO',
-                'IWAN HARTONO',
-                'SUBHAN RAMADHAN PRATAMA',
-                'AHMAD RIFANI',
-                'HENDRA',
-                'MUHAMAD RENALDI',
-                'AKHMAD KAMAL FAHRIYANUR',
-                'AHMAD ANSOR',
-                'SLAMET SETIAWAN',
-                'MUHAMMAD KHALILUR RAHMAN',
-                'SUKMA KELANA PUTRA',
-                'ARJUN PRASETYO W',
-                'MUHAMMAD AGUS RIDANI',
-                'ABDUL MAJID',
-                "MUHAMMAD RAPI'I AKBAR",
-                'ASTIMAWANTO',
-                'DWI PUSPITA SARI',
+            // Hanya ULP Gambut yang memiliki daftar nama petugas.
+            // ULP lainnya sengaja dikosongkan.
+            'petugasByUnit' => [
+                'ULP Gambut' => $petugasGambut,
+                'ULP Ahmad Yani' => [],
+                'ULP Lambung Mangkurat' => [],
+                'ULP Banjarbaru' => [],
+                'ULP Marabahan' => [],
+                'ULP Pelaihari' => [],
+                'ULP Martapura' => [],
             ],
         ];
     }
 
-    /**
-     * Menampilkan formulir pemeriksaan kesehatan.
-     */
     public function create(): View
     {
-        $options = $this->formOptions();
-
-        return view('pekerja.health-check.create', $options);
+        return view(
+            'pekerja.health-check.create',
+            $this->formOptions()
+        );
     }
 
-    /**
-     * Menyimpan hasil pemeriksaan kesehatan.
-     */
     public function store(Request $request): RedirectResponse
     {
         $options = $this->formOptions();
 
+        $petugasByUnit = $options['petugasByUnit'];
+
         $validated = $request->validate([
+            'unit' => [
+                'required',
+                'string',
+                Rule::in($options['units']),
+            ],
+
             'nama_petugas' => [
                 'required',
                 'string',
-                Rule::in($options['petugasNames']),
-            ],
-
-            'unit' => [
-                'required',
-                Rule::in($options['units']),
+                Rule::in(
+                    $petugasByUnit[$request->input('unit')] ?? []
+                ),
             ],
 
             'tanggal_periksa' => [
@@ -140,18 +151,25 @@ class HealthCheckController extends Controller
                 'min:0',
                 'max:100',
             ],
+
         ], [
             'nama_petugas.required' => 'Nama petugas wajib dipilih.',
-            'nama_petugas.in' => 'Nama petugas tidak valid.',
-            'required' => ':attribute wajib diisi.',
-            'integer' => ':attribute harus berupa angka.',
+            'nama_petugas.in' => 'Nama petugas tidak sesuai dengan unit yang dipilih.',
+
+            'unit.required' => 'Unit wajib dipilih.',
             'unit.in' => 'Pilihan unit tidak valid.',
+
+            'tanggal_periksa.required' => 'Tanggal pemeriksaan wajib diisi.',
             'usia.in' => 'Kategori usia tidak valid.',
             'perusahaan.in' => 'Pilihan perusahaan tidak valid.',
+
+            'sistolik.integer' => 'Nilai sistolik harus berupa angka.',
+            'diastolik.integer' => 'Nilai diastolik harus berupa angka.',
+            'hasil_oximeter.integer' => 'Nilai oximeter harus berupa angka.',
             'hasil_oximeter.max' => 'Nilai oximeter maksimal 100%.',
         ]);
 
-        // Rentang tekanan darah berdasarkan kategori usia.
+        // RENTANG TEKANAN DARAH BERDASARKAN USIA
         $ranges = [
             'Remaja (14-18 Tahun)' => [
                 'sistolik' => [90, 120],
@@ -176,27 +194,32 @@ class HealthCheckController extends Controller
 
         $range = $ranges[$validated['usia']];
 
+        // STATUS SISTOLIK
         $statusSistolik = $this->classifyBloodPressure(
             (int) $validated['sistolik'],
             $range['sistolik'][0],
             $range['sistolik'][1]
         );
 
+        // STATUS DIASTOLIK
         $statusDiastolik = $this->classifyBloodPressure(
             (int) $validated['diastolik'],
             $range['diastolik'][0],
             $range['diastolik'][1]
         );
 
+        // STATUS TENSI
         $statusTensi = (
             $statusSistolik === 'Normal' &&
             $statusDiastolik === 'Normal'
         ) ? 'Normal' : 'Tidak Normal';
 
+        // STATUS OXIMETER
         $statusOximeter = (int) $validated['hasil_oximeter'] >= 94
             ? 'Normal'
             : 'Tidak Normal';
 
+        // KESIMPULAN
         $kesimpulan = (
             $statusTensi === 'Normal' &&
             $statusOximeter === 'Normal'
@@ -204,25 +227,21 @@ class HealthCheckController extends Controller
             ? 'SIAP BEKERJA'
             : 'TIDAK DISARANKAN BEKERJA';
 
+        // SIMPAN PEMERIKSAAN
         HealthCheck::create([
             'user_id' => Auth::id(),
-
             'nama_petugas' => $validated['nama_petugas'],
             'unit' => $validated['unit'],
             'tanggal_periksa' => $validated['tanggal_periksa'],
             'usia' => $validated['usia'],
             'perusahaan' => $validated['perusahaan'],
-
             'sistolik' => $validated['sistolik'],
             'diastolik' => $validated['diastolik'],
-
             'status_sistolik' => $statusSistolik,
             'status_diastolik' => $statusDiastolik,
             'status_tensi' => $statusTensi,
-
             'hasil_oximeter' => $validated['hasil_oximeter'],
             'status_oximeter' => $statusOximeter,
-
             'kesimpulan' => $kesimpulan,
         ]);
 
@@ -231,9 +250,6 @@ class HealthCheckController extends Controller
             ->with('success', 'Pemeriksaan kesehatan berhasil disimpan.');
     }
 
-    /**
-     * Menampilkan riwayat pemeriksaan milik akun yang login.
-     */
     public function history(Request $request): View
     {
         $userId = Auth::id();
@@ -255,12 +271,8 @@ class HealthCheckController extends Controller
         ));
     }
 
-    /**
-     * Menampilkan detail pemeriksaan milik akun yang login.
-     */
     public function detail(HealthCheck $healthCheck): View
     {
-        // Memastikan pemeriksaan merupakan milik akun yang login.
         abort_unless(
             (int) $healthCheck->user_id === (int) Auth::id(),
             403
@@ -271,9 +283,6 @@ class HealthCheckController extends Controller
         ));
     }
 
-    /**
-     * Mengklasifikasikan tekanan darah.
-     */
     private function classifyBloodPressure(
         int $value,
         int $minimum,

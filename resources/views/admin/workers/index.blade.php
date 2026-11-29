@@ -108,7 +108,7 @@
         font-weight: 800;
     }
 
-    /* PENCARIAN PEKERJA */
+    /* FILTER DAN PENCARIAN */
     .pekerja-search {
         display: flex;
         align-items: center;
@@ -117,10 +117,9 @@
         margin: 16px 0;
     }
 
-    .pekerja-search-input {
-        flex: 1;
-        min-width: 220px;
-        height: 38px;
+    .pekerja-search-input,
+    .pekerja-filter-select {
+        height: 40px;
         padding: 0 12px;
         border: 1px solid #e2e8f0;
         border-radius: 8px;
@@ -131,13 +130,24 @@
         transition: .2s;
     }
 
-    .pekerja-search-input:focus {
+    .pekerja-search-input {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .pekerja-filter-select {
+        width: 205px;
+        cursor: pointer;
+    }
+
+    .pekerja-search-input:focus,
+    .pekerja-filter-select:focus {
         border-color: #2563eb;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
     }
 
     .btn-cari-pekerja {
-        height: 38px;
+        height: 40px;
         padding: 0 16px;
         border: none;
         border-radius: 8px;
@@ -157,7 +167,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        height: 38px;
+        height: 40px;
         padding: 0 14px;
         border-radius: 8px;
         background: #f1f5f9;
@@ -173,6 +183,7 @@
         color: #334155;
     }
 
+    /* TABEL */
     .pekerja-table-wrap {
         overflow-x: auto;
         border: 1px solid #edf1f6;
@@ -182,11 +193,11 @@
     .pekerja-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 450px;
+        min-width: 650px;
     }
 
     .pekerja-table th {
-        padding: 9px 12px;
+        padding: 10px 12px;
         background: #f8fafc;
         color: #64748b;
         font-size: 11px;
@@ -247,6 +258,22 @@
         font-size: 11px;
     }
 
+    .ulp-badge {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 7px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .ulp-kosong {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
     .btn-edit-pekerja {
         display: inline-flex;
         align-items: center;
@@ -277,6 +304,24 @@
         color: #334155;
     }
 
+    @media(max-width: 700px) {
+        .pekerja-search {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .pekerja-search-input,
+        .pekerja-filter-select {
+            width: 100%;
+            min-width: 100%;
+        }
+
+        .btn-cari-pekerja,
+        .btn-reset-pekerja {
+            width: 100%;
+        }
+    }
+
     @media(max-width: 600px) {
         .pekerja-card {
             padding: 11px;
@@ -289,21 +334,6 @@
         .btn-tambah-pekerja {
             justify-content: center;
         }
-
-        .pekerja-search {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .pekerja-search-input {
-            width: 100%;
-            min-width: 100%;
-        }
-
-        .btn-cari-pekerja,
-        .btn-reset-pekerja {
-            width: 100%;
-        }
     }
 </style>
 
@@ -313,7 +343,7 @@
     <div class="pekerja-header">
         <div>
             <h2>Data Pekerja</h2>
-            <p>Informasi nama dan jabatan pekerja lapangan.</p>
+            <p>Informasi nama, jabatan, dan unit kerja pekerja lapangan.</p>
         </div>
 
         <a href="{{ route('admin.workers.create') }}"
@@ -347,7 +377,7 @@
         <div class="pekerja-card-heading">
             <div>
                 <h3>Daftar Data Pekerja</h3>
-                <p>Informasi foto, nama, dan jabatan pekerja lapangan.</p>
+                <p>Informasi foto, nama, jabatan, dan unit pekerja lapangan.</p>
             </div>
 
             <span class="jumlah-pekerja">
@@ -355,11 +385,12 @@
             </span>
         </div>
 
-        {{-- FORM PENCARIAN --}}
+        {{-- FORM FILTER DAN PENCARIAN --}}
         <form method="GET"
               action="{{ route('admin.workers.index') }}"
               class="pekerja-search">
 
+            {{-- PENCARIAN NAMA --}}
             <input
                 type="text"
                 name="search"
@@ -369,19 +400,38 @@
                 autocomplete="off"
             >
 
+            {{-- FILTER ULP --}}
+            <select
+                name="department"
+                class="pekerja-filter-select"
+            >
+                <option value="">Semua ULP</option>
+
+                @foreach($units as $unit)
+                    <option
+                        value="{{ $unit }}"
+                        {{ ($department ?? request('department')) == $unit ? 'selected' : '' }}
+                    >
+                        {{ $unit }}
+                    </option>
+                @endforeach
+            </select>
+
             <button type="submit" class="btn-cari-pekerja">
-                🔍 Cari
+                🔍 Cari / Filter
             </button>
 
-            @if(request('search'))
+            {{-- RESET FILTER --}}
+            @if(request('search') || request('department'))
                 <a href="{{ route('admin.workers.index') }}"
                    class="btn-reset-pekerja">
-                    Reset
+                    ↻ Reset
                 </a>
             @endif
 
         </form>
 
+        {{-- TABEL PEKERJA --}}
         <div class="pekerja-table-wrap">
 
             <table class="pekerja-table">
@@ -390,6 +440,7 @@
                     <tr>
                         <th>Nama Pekerja</th>
                         <th>Jabatan</th>
+                        <th>Unit / ULP</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -430,25 +481,41 @@
                                 </span>
                             </td>
 
+                            {{-- UNIT / ULP --}}
+                            <td>
+                                @if($worker->department)
+                                    <span class="ulp-badge">
+                                        {{ $worker->department }}
+                                    </span>
+                                @else
+                                    <span class="ulp-kosong">
+                                        Belum ditentukan
+                                    </span>
+                                @endif
+                            </td>
+
                             {{-- AKSI --}}
                             <td>
                                 <div style="display: flex; align-items: center; gap: 7px;">
 
-                                    {{-- TOMBOL EDIT --}}
+                                    {{-- EDIT --}}
                                     <a href="{{ route('admin.workers.edit', $worker) }}"
                                        class="btn-edit-pekerja">
                                         ✏️ Edit
                                     </a>
 
-                                    {{-- TOMBOL HAPUS --}}
-                                    <form action="{{ route('admin.workers.destroy', $worker) }}"
-                                          method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus data pekerja {{ addslashes($worker->name) }}? Data yang dihapus tidak dapat dikembalikan.');">
+                                    {{-- HAPUS --}}
+                                    <form
+                                        action="{{ route('admin.workers.destroy', $worker) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus data pekerja {{ addslashes($worker->name) }}? Data yang dihapus tidak dapat dikembalikan.');"
+                                    >
 
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="submit"
+                                        <button
+                                            type="submit"
                                             style="
                                                 padding: 7px 10px;
                                                 background: #fee2e2;
@@ -458,7 +525,8 @@
                                                 font-size: 11px;
                                                 font-weight: 800;
                                                 cursor: pointer;
-                                            ">
+                                            "
+                                        >
                                             🗑 Hapus
                                         </button>
 
@@ -466,26 +534,39 @@
 
                                 </div>
                             </td>
+
                         </tr>
 
                     @empty
 
                         <tr>
-                            <td colspan="3" class="pekerja-empty">
+                            <td colspan="4" class="pekerja-empty">
+
                                 <strong>
-                                    @if(request('search'))
+                                    @if(request('search') || request('department'))
                                         Data Pekerja Tidak Ditemukan
                                     @else
                                         Belum Ada Data Pekerja
                                     @endif
                                 </strong>
 
-                                @if(request('search'))
+                                @if(request('search') && request('department'))
+                                    Tidak ditemukan pekerja dengan kata kunci
+                                    "{{ request('search') }}" pada
+                                    {{ request('department') }}.
+
+                                @elseif(request('search'))
                                     Tidak ditemukan pekerja dengan nama atau jabatan
                                     "{{ request('search') }}".
+
+                                @elseif(request('department'))
+                                    Belum ada pekerja terdaftar pada
+                                    {{ request('department') }}.
+
                                 @else
                                     Silakan tambahkan data pekerja terlebih dahulu.
                                 @endif
+
                             </td>
                         </tr>
 

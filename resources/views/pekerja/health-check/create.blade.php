@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Pemeriksaan Kesehatan Petugas')
@@ -189,6 +188,58 @@
         color: #ef4444;
     }
 
+    /* INFORMASI NAMA PETUGAS */
+    .health-field-info {
+        display: block;
+        margin-top: 8px;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    /* NOTIFIKASI UNIT */
+    .health-toast {
+        position: fixed;
+        top: 22px;
+        right: 22px;
+        z-index: 9999;
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        width: min(370px, calc(100vw - 32px));
+        padding: 15px 17px;
+        border: 1px solid #fed7aa;
+        border-left: 4px solid #f97316;
+        border-radius: 12px;
+        background: #fff7ed;
+        color: #9a3412;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, .16);
+        font-size: 13px;
+        line-height: 1.5;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: .25s ease;
+    }
+
+    .health-toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .health-toast-icon {
+        flex-shrink: 0;
+        font-size: 18px;
+        line-height: 1.3;
+    }
+
+    .health-toast strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 13px;
+    }
+
     /* INPUT DAN SELECT */
     .health-wrapper input:not([type="radio"]):not([type="checkbox"]),
     .health-wrapper select {
@@ -213,6 +264,12 @@
 
     .health-wrapper input::placeholder {
         color: #a0aec0;
+    }
+
+    .health-wrapper select:disabled {
+        background: #f1f5f9;
+        color: #94a3b8;
+        cursor: not-allowed;
     }
 
     /* STATUS PEMERIKSAAN */
@@ -438,6 +495,24 @@
 
     <div class="health-wrapper">
 
+        {{-- NOTIFIKASI UNIT TANPA DATA PETUGAS --}}
+        <div id="unitToast"
+             class="health-toast"
+             role="status"
+             aria-live="polite">
+
+            <span class="health-toast-icon">ⓘ</span>
+
+            <div>
+                <strong>Data petugas belum tersedia</strong>
+                <span id="unitToastMessage">
+                    Belum ada data petugas untuk unit ini.
+                </span>
+            </div>
+
+        </div>
+
+
         {{-- BANNER UTAMA --}}
         <div class="health-header">
 
@@ -554,38 +629,14 @@
 
                 <div class="health-grid">
 
-                    {{-- NAMA PETUGAS --}}
+                    {{-- UNIT: KOLOM KIRI --}}
                     <div class="health-form-group">
 
-                        <label>
-                            Nama Petugas yang Diperiksa
-                            <span class="health-required">*</span>
-                        </label>
-
-                        <select name="nama_petugas" required>
-
-                            <option value="">Pilih Nama Petugas</option>
-
-                            @foreach($petugas as $nama)
-                                <option value="{{ $nama }}"
-                                    {{ old('nama_petugas') == $nama ? 'selected' : '' }}>
-                                    {{ $nama }}
-                                </option>
-                            @endforeach
-
-                        </select>
-
-                    </div>
-
-
-                    {{-- UNIT --}}
-                    <div class="health-form-group">
-
-                        <label>
+                        <label for="unit">
                             Unit <span class="health-required">*</span>
                         </label>
 
-                        <select name="unit" required>
+                        <select name="unit" id="unit" required>
 
                             <option value="">Pilih Unit</option>
 
@@ -597,6 +648,30 @@
                             @endforeach
 
                         </select>
+
+                    </div>
+
+
+                    {{-- NAMA PETUGAS: KOLOM KANAN --}}
+                    <div class="health-form-group">
+
+                        <label for="namaPetugas">
+                            Nama Petugas yang Diperiksa
+                            <span class="health-required">*</span>
+                        </label>
+
+                        <select name="nama_petugas"
+                                id="namaPetugas"
+                                required
+                                disabled>
+
+                            <option value="">Pilih unit terlebih dahulu</option>
+
+                        </select>
+
+                        <small id="petugasUnitInfo" class="health-field-info">
+                            Pilih unit untuk menampilkan nama petugas.
+                        </small>
 
                     </div>
 
@@ -902,6 +977,122 @@
 ===================================================== --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | DROPDOWN NAMA PETUGAS BERDASARKAN UNIT
+    |--------------------------------------------------------------------------
+    | Daftar nama lama dipertahankan dari Blade.
+    | Hanya ULP Gambut yang memiliki data petugas.
+    */
+
+    const petugasGambut = @json($petugas);
+
+    const petugasByUnit = {
+        'ULP Gambut': petugasGambut
+    };
+
+    const unitSelect = document.getElementById('unit');
+    const namaPetugasSelect = document.getElementById('namaPetugas');
+    const petugasUnitInfo = document.getElementById('petugasUnitInfo');
+
+    const unitToast = document.getElementById('unitToast');
+    const unitToastMessage = document.getElementById('unitToastMessage');
+
+    const oldNamaPetugas = @json(old('nama_petugas'));
+
+    let unitToastTimer = null;
+
+    function showUnitToast(message) {
+        unitToastMessage.textContent = message;
+        unitToast.classList.add('show');
+
+        clearTimeout(unitToastTimer);
+
+        unitToastTimer = setTimeout(function () {
+            unitToast.classList.remove('show');
+        }, 3500);
+    }
+
+    function updatePetugasOptions(showNotification = false) {
+        const selectedUnit = unitSelect.value;
+        const names = petugasByUnit[selectedUnit] || [];
+
+        namaPetugasSelect.innerHTML = '';
+
+        // Belum memilih unit.
+        if (!selectedUnit) {
+            namaPetugasSelect.add(
+                new Option('Pilih unit terlebih dahulu', '')
+            );
+
+            namaPetugasSelect.disabled = true;
+
+            petugasUnitInfo.textContent =
+                'Pilih unit untuk menampilkan nama petugas.';
+
+            petugasUnitInfo.style.color = '#64748b';
+
+            return;
+        }
+
+        // Unit selain Gambut belum memiliki daftar nama.
+        if (names.length === 0) {
+            namaPetugasSelect.add(
+                new Option('Belum ada data petugas', '')
+            );
+
+            namaPetugasSelect.disabled = true;
+
+            petugasUnitInfo.textContent =
+                'Belum ada nama petugas yang terdaftar pada unit ini.';
+
+            petugasUnitInfo.style.color = '#dc2626';
+
+            if (showNotification) {
+                showUnitToast(
+                    'Belum ada data petugas untuk ' + selectedUnit + '.'
+                );
+            }
+
+            return;
+        }
+
+        // ULP Gambut: tampilkan daftar nama petugas lama.
+        namaPetugasSelect.add(
+            new Option('Pilih Nama Petugas', '')
+        );
+
+        names.forEach(function (name) {
+            namaPetugasSelect.add(new Option(name, name));
+        });
+
+        namaPetugasSelect.disabled = false;
+
+        petugasUnitInfo.textContent =
+            names.length + ' petugas tersedia pada unit ini.';
+
+        petugasUnitInfo.style.color = '#15803d';
+
+        // Pulihkan nama jika halaman kembali karena validasi gagal.
+        if (oldNamaPetugas && names.includes(oldNamaPetugas)) {
+            namaPetugasSelect.value = oldNamaPetugas;
+        }
+    }
+
+    unitSelect.addEventListener('change', function () {
+        updatePetugasOptions(true);
+    });
+
+    // Saat halaman dibuka, ikuti unit yang sedang terpilih.
+    updatePetugasOptions(false);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ELEMEN PEMERIKSAAN KESEHATAN
+    |--------------------------------------------------------------------------
+    */
 
     const usia = document.getElementById('usia');
     const sistolik = document.getElementById('sistolik');

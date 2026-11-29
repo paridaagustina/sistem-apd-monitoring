@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Monitoring Kesehatan - APDMONITOR')
@@ -11,38 +12,124 @@
         color: #334155;
     }
 
-    .health-heading {
+    /* =====================================
+       BANNER HEALTH CHECK
+    ===================================== */
+
+    .health-banner {
+        position: relative;
+        width: 100%;
+        min-height: 205px;
+        padding: 34px 35px;
+        margin-bottom: 25px;
+        border-radius: 19px;
+        overflow: hidden;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 22px;
+        gap: 25px;
+        box-sizing: border-box;
+        color: #fff;
+        background: linear-gradient(
+            115deg,
+            #173f78 0%,
+            #1763b8 58%,
+            #3189e8 100%
+        );
+        box-shadow: 0 12px 28px rgba(37, 99, 235, .15);
     }
 
-    .health-heading h2 {
-        font-size: 23px;
+    .health-banner::before {
+        content: "";
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        border: 35px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+        top: -145px;
+        right: 100px;
+    }
+
+    .health-banner::after {
+        content: "";
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.06);
+        bottom: -105px;
+        right: 220px;
+    }
+
+    .health-banner-content {
+        position: relative;
+        z-index: 2;
+        max-width: 750px;
+    }
+
+    .health-banner-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(255,255,255,.3);
+        background: rgba(255,255,255,.14);
+        border-radius: 30px;
+        color: #fff;
+        font-size: 10px;
         font-weight: 800;
-        color: #17345c;
-        margin: 0 0 6px;
+        letter-spacing: .7px;
     }
 
-    .health-heading p {
-        color: #8492a6;
-        font-size: 13px;
+    .health-banner h2 {
+        color: #fff;
+        font-size: 25px;
+        font-weight: 800;
+        margin: 0 0 10px;
+        line-height: 1.3;
+    }
+
+    .health-banner p {
+        color: rgba(255,255,255,.9);
+        font-size: 12px;
+        line-height: 1.8;
         margin: 0;
+        max-width: 700px;
     }
 
-    .health-label {
-        background: #eaf1ff;
-        color: #2563eb;
-        padding: 9px 14px;
-        border-radius: 9px;
-        font-size: 11px;
+    .health-banner-stat {
+        position: relative;
+        z-index: 2;
+        flex-shrink: 0;
+        width: 125px;
+        min-height: 95px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 14px;
+        backdrop-filter: blur(8px);
+    }
+
+    .health-banner-stat span {
+        font-size: 10px;
+        color: rgba(255,255,255,.85);
+        margin-bottom: 9px;
+    }
+
+    .health-banner-stat strong {
+        color: #fff;
+        font-size: 29px;
         font-weight: 800;
     }
 
-    /* STATISTIK UTAMA */
+    /* =====================================
+       STATISTIK UTAMA
+    ===================================== */
+
     .health-stats {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -56,6 +143,7 @@
         border-radius: 15px;
         padding: 20px;
         box-shadow: 0 4px 15px rgba(30,64,110,.035);
+        min-width: 0;
     }
 
     .stat-top {
@@ -79,6 +167,7 @@
         display: grid;
         place-items: center;
         font-size: 19px;
+        flex-shrink: 0;
     }
 
     .health-stat h3 {
@@ -93,7 +182,10 @@
     .orange-bg { background: #fff4e5; color: #d97706; }
     .purple-bg { background: #f2eaff; color: #7c3aed; }
 
-    /* PANEL */
+    /* =====================================
+       PANEL
+    ===================================== */
+
     .health-panel {
         background: #fff;
         border: 1px solid #e9eef5;
@@ -132,32 +224,10 @@
         align-items: stretch;
     }
 
-    /* ==========================================
-       DUA DIAGRAM DONAT
-    ========================================== */
+    /* =====================================
+       DIAGRAM DONAT
+    ===================================== */
 
-    /*
-    |--------------------------------------------------------------------------
-    | DIAGRAM PEMERIKSAAN HARI INI
-    |--------------------------------------------------------------------------
-    */
-
-    .today-chart {
-        width: 100%;
-        max-width: 650px;
-        min-height: 220px;
-        margin: 10px auto 25px;
-        padding: 25px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 55px;
-        flex-wrap: nowrap;
-        box-sizing: border-box;
-        transform: translateX(100px);
-    }
-
-    /* GRID DUA DIAGRAM */
     .health-chart-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -317,36 +387,10 @@
         font-weight: 800;
     }
 
-    /* PROGRESS */
-    .progress-item {
-        margin-bottom: 17px;
-    }
+    /* =====================================
+       TOP 5 PETUGAS
+    ===================================== */
 
-    .progress-info {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 8px;
-    }
-
-    .progress-track {
-        height: 11px;
-        background: #edf1f7;
-        border-radius: 20px;
-        overflow: hidden;
-    }
-
-    .progress-fill {
-        height: 100%;
-        border-radius: 20px;
-    }
-
-    .progress-green { background: #10b981; }
-    .progress-orange { background: #f59e0b; }
-
-    /* TOP 5 PETUGAS */
     .person-list {
         display: grid;
         gap: 10px;
@@ -432,7 +476,10 @@
         white-space: nowrap;
     }
 
-    /* TOP UNIT */
+    /* =====================================
+       TOP UNIT
+    ===================================== */
+
     .unit-item {
         display: flex;
         justify-content: space-between;
@@ -452,7 +499,10 @@
         font-weight: 800;
     }
 
-    /* DAFTAR UNIT */
+    /* =====================================
+       DAFTAR UNIT
+    ===================================== */
+
     .name-list {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
@@ -487,7 +537,10 @@
         border: 1px solid #fed7aa;
     }
 
-    /* DAFTAR PETUGAS */
+    /* =====================================
+       DIREKTORI PETUGAS
+    ===================================== */
+
     .worker-directory {
         display: flex;
         flex-direction: column;
@@ -625,7 +678,10 @@
         font-size: 12px;
     }
 
-    /* TABEL RIWAYAT */
+    /* =====================================
+       TABEL RIWAYAT
+    ===================================== */
+
     .health-table-wrap {
         width: 100%;
         overflow-x: auto;
@@ -716,6 +772,10 @@
         margin-top: 18px;
     }
 
+    /* =====================================
+       PENCARIAN RIWAYAT
+    ===================================== */
+
     .health-search {
         display: flex;
         align-items: center;
@@ -763,7 +823,10 @@
         font-weight: 700;
     }
 
-    /* RESPONSIVE */
+    /* =====================================
+       RESPONSIVE
+    ===================================== */
+
     @media(max-width:1100px) {
         .health-chart-grid {
             grid-template-columns: 1fr;
@@ -792,6 +855,22 @@
     }
 
     @media(max-width:600px) {
+        .health-banner {
+            padding: 24px 20px;
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .health-banner h2 {
+            font-size: 21px;
+        }
+
+        .health-banner-stat {
+            width: 100%;
+            min-height: 75px;
+        }
+
         .health-stats {
             gap: 10px;
         }
@@ -886,21 +965,44 @@
     }
 </style>
 
+
 <div class="health-page">
 
-    {{-- HEADER --}}
-    <div class="health-heading">
-        <div>
-            <h2>Dashboard Pemeriksaan Kesehatan</h2>
-            <p>Monitoring pemeriksaan kesehatan seluruh petugas.</p>
+    {{-- =====================================
+         BANNER UTAMA
+    ====================================== --}}
+
+    <div class="health-banner">
+
+        <div class="health-banner-content">
+
+            <div class="health-banner-badge">
+                <span>●</span>
+                ADMINISTRATOR
+            </div>
+
+            <h2>Monitoring Kesehatan Petugas</h2>
+
+            <p>
+                Pantau dan kelola pemeriksaan kesehatan seluruh petugas.
+                Monitor status pemeriksaan, kesiapan bekerja, serta riwayat
+                kesehatan secara terpusat melalui APDMONITOR.
+            </p>
+
         </div>
 
-        <div class="health-label">
-            HEALTH CHECK · {{ now()->format('d M Y') }}
+        <div class="health-banner-stat">
+            <span>Total Petugas Aktif</span>
+            <strong>{{ $totalPetugas }}</strong>
         </div>
+
     </div>
 
-    {{-- STATISTIK UTAMA --}}
+
+    {{-- =====================================
+         STATISTIK UTAMA
+    ====================================== --}}
+
     <div class="health-stats">
 
         <div class="health-stat">
@@ -937,13 +1039,15 @@
 
     </div>
 
-    {{-- ==========================================
+
+    {{-- =====================================
          DUA DIAGRAM MONITORING KESEHATAN
-    ========================================== --}}
+    ====================================== --}}
 
     <div class="health-chart-grid">
 
-        {{-- DIAGRAM KIRI: PEMERIKSAAN HARI INI --}}
+        {{-- DIAGRAM PEMERIKSAAN HARI INI --}}
+
         <div class="health-chart-card">
 
             <div class="health-chart-heading">
@@ -976,6 +1080,7 @@
                 <div class="health-chart-legend">
 
                     <div class="health-legend-item">
+
                         <span
                             class="health-legend-dot"
                             style="background:#10b981"
@@ -983,16 +1088,20 @@
 
                         <div>
                             <small>Sudah diperiksa</small>
+
                             <strong>
                                 {{ $totalSudahDiperiksaHariIni }} petugas
                             </strong>
+
                             <div class="legend-percent">
                                 {{ $persenSudahDiperiksa }}%
                             </div>
                         </div>
+
                     </div>
 
                     <div class="health-legend-item">
+
                         <span
                             class="health-legend-dot"
                             style="background:#f59e0b"
@@ -1000,13 +1109,16 @@
 
                         <div>
                             <small>Belum diperiksa</small>
+
                             <strong>
                                 {{ $totalBelumDiperiksaHariIni }} petugas
                             </strong>
+
                             <div class="legend-percent">
                                 {{ $persenBelumDiperiksa }}%
                             </div>
                         </div>
+
                     </div>
 
                 </div>
@@ -1021,7 +1133,8 @@
         </div>
 
 
-        {{-- DIAGRAM KANAN: KESIAPAN BEKERJA --}}
+        {{-- DIAGRAM KESIAPAN BEKERJA --}}
+
         <div class="health-chart-card">
 
             <div class="health-chart-heading">
@@ -1054,6 +1167,7 @@
                 <div class="health-chart-legend">
 
                     <div class="health-legend-item">
+
                         <span
                             class="health-legend-dot"
                             style="background:#10b981"
@@ -1061,16 +1175,20 @@
 
                         <div>
                             <small>Siap bekerja</small>
+
                             <strong>
                                 {{ $totalSiapBekerja }} petugas
                             </strong>
+
                             <div class="legend-percent">
                                 {{ $persenSiapBekerja }}%
                             </div>
                         </div>
+
                     </div>
 
                     <div class="health-legend-item">
+
                         <span
                             class="health-legend-dot"
                             style="background:#ef4444"
@@ -1078,13 +1196,16 @@
 
                         <div>
                             <small>Tidak disarankan bekerja</small>
+
                             <strong>
                                 {{ $totalTidakDisarankan }} petugas
                             </strong>
+
                             <div class="legend-percent">
                                 {{ $persenTidakDisarankan }}%
                             </div>
                         </div>
+
                     </div>
 
                 </div>
@@ -1093,6 +1214,7 @@
 
             <div class="health-chart-footer">
                 <span>Petugas dengan kesimpulan pemeriksaan</span>
+
                 <strong>
                     {{ $totalPetugasDenganKesimpulan }} petugas
                 </strong>
@@ -1103,10 +1225,14 @@
     </div>
 
 
-    {{-- TOP 5 PETUGAS DAN TOP 5 UNIT --}}
+    {{-- =====================================
+         TOP 5 PETUGAS DAN TOP 5 UNIT
+    ====================================== --}}
+
     <div class="two-column">
 
         {{-- TOP 5 PETUGAS --}}
+
         <div class="health-panel">
 
             <div class="panel-heading">
@@ -1119,24 +1245,32 @@
                 @forelse($topPetugas as $index => $petugas)
 
                     @if($petugas->worker_id)
-                        <a class="person-item"
-                           href="{{ route('admin.health-check.worker-history', $petugas->worker_id) }}">
+                        <a
+                            class="person-item"
+                            href="{{ route('admin.health-check.worker-history', $petugas->worker_id) }}"
+                        >
                     @else
                         <div class="person-item">
                     @endif
 
-                        <span class="rank-number">{{ $index + 1 }}</span>
+                        <span class="rank-number">
+                            {{ $index + 1 }}
+                        </span>
 
                         @if($petugas->photo)
+
                             <img
                                 class="person-photo"
                                 src="{{ asset('storage/' . $petugas->photo) }}"
                                 alt="Foto {{ $petugas->name }}"
                             >
+
                         @else
+
                             <div class="person-avatar">
                                 {{ strtoupper(substr($petugas->name, 0, 1)) }}
                             </div>
+
                         @endif
 
                         <div class="person-info">
@@ -1163,10 +1297,12 @@
                 @endforelse
 
             </div>
+
         </div>
 
 
         {{-- TOP 5 UNIT --}}
+
         <div class="health-panel">
 
             <div class="panel-heading">
@@ -1179,8 +1315,15 @@
                 <div class="unit-item">
 
                     <div style="display:flex;align-items:center;gap:10px">
-                        <span class="rank-number">{{ $index + 1 }}</span>
-                        <span class="unit-name">{{ $unit->unit }}</span>
+
+                        <span class="rank-number">
+                            {{ $index + 1 }}
+                        </span>
+
+                        <span class="unit-name">
+                            {{ $unit->unit }}
+                        </span>
+
                     </div>
 
                     <span class="unit-count">
@@ -1202,10 +1345,14 @@
     </div>
 
 
-    {{-- DAFTAR PETUGAS SUDAH DAN BELUM DIPERIKSA --}}
+    {{-- =====================================
+         PETUGAS SUDAH DAN BELUM DIPERIKSA
+    ====================================== --}}
+
     <div class="two-column">
 
         {{-- SUDAH DIPERIKSA --}}
+
         <div class="health-panel">
 
             <div class="panel-heading">
@@ -1213,9 +1360,11 @@
                 <span>{{ $totalSudahDiperiksaHariIni }} petugas</span>
             </div>
 
-            <div class="worker-directory"
-                 data-worker-directory
-                 data-page-size="5">
+            <div
+                class="worker-directory"
+                data-worker-directory
+                data-page-size="5"
+            >
 
                 <input
                     type="search"
@@ -1228,7 +1377,10 @@
 
                     @forelse($todayExaminedWorkers as $worker)
 
-                        <div class="worker-directory-row" data-worker-item>
+                        <div
+                            class="worker-directory-row"
+                            data-worker-item
+                        >
 
                             <a
                                 class="worker-directory-name"
@@ -1256,17 +1408,28 @@
                 @if($todayExaminedWorkers->isNotEmpty())
 
                     <div class="worker-directory-footer">
-                        <span class="worker-directory-info" data-directory-info></span>
-                        <div class="worker-directory-pages" data-directory-pages></div>
+
+                        <span
+                            class="worker-directory-info"
+                            data-directory-info
+                        ></span>
+
+                        <div
+                            class="worker-directory-pages"
+                            data-directory-pages
+                        ></div>
+
                     </div>
 
                 @endif
 
             </div>
+
         </div>
 
 
         {{-- BELUM DIPERIKSA --}}
+
         <div class="health-panel">
 
             <div class="panel-heading">
@@ -1274,9 +1437,11 @@
                 <span>{{ $totalBelumDiperiksaHariIni }} petugas</span>
             </div>
 
-            <div class="worker-directory"
-                 data-worker-directory
-                 data-page-size="5">
+            <div
+                class="worker-directory"
+                data-worker-directory
+                data-page-size="5"
+            >
 
                 <input
                     type="search"
@@ -1289,7 +1454,10 @@
 
                     @forelse($notExaminedWorkersToday as $worker)
 
-                        <div class="worker-directory-row" data-worker-item>
+                        <div
+                            class="worker-directory-row"
+                            data-worker-item
+                        >
 
                             <span class="worker-directory-name">
                                 {{ $worker->name }}
@@ -1314,29 +1482,46 @@
                 @if($notExaminedWorkersToday->isNotEmpty())
 
                     <div class="worker-directory-footer">
-                        <span class="worker-directory-info" data-directory-info></span>
-                        <div class="worker-directory-pages" data-directory-pages></div>
+
+                        <span
+                            class="worker-directory-info"
+                            data-directory-info
+                        ></span>
+
+                        <div
+                            class="worker-directory-pages"
+                            data-directory-pages
+                        ></div>
+
                     </div>
 
                 @endif
 
             </div>
+
         </div>
 
     </div>
 
 
-    {{-- STATUS UNIT HARI INI --}}
+    {{-- =====================================
+         STATUS UNIT HARI INI
+    ====================================== --}}
+
     <div class="two-column">
 
         {{-- UNIT SUDAH MEMERIKSA --}}
+
         <div class="health-panel">
 
             <div class="panel-heading">
+
                 <h3>Unit Sudah Melakukan Pemeriksaan</h3>
+
                 <span>
                     {{ $totalUnitSudahMemeriksa }} dari {{ $totalUnit }} unit
                 </span>
+
             </div>
 
             <div class="name-list">
@@ -1356,17 +1541,22 @@
                 @endforelse
 
             </div>
+
         </div>
 
 
         {{-- UNIT BELUM MEMERIKSA --}}
+
         <div class="health-panel">
 
             <div class="panel-heading">
+
                 <h3>Unit Belum Melakukan Pemeriksaan</h3>
+
                 <span>
                     {{ $totalUnitBelumMemeriksa }} dari {{ $totalUnit }} unit
                 </span>
+
             </div>
 
             <div class="name-list">
@@ -1386,18 +1576,29 @@
                 @endforelse
 
             </div>
+
         </div>
 
     </div>
 
 
-    {{-- RIWAYAT PEMERIKSAAN --}}
+    {{-- =====================================
+         RIWAYAT PEMERIKSAAN KESEHATAN
+    ====================================== --}}
+
     <div class="health-panel">
 
         <div class="panel-heading">
+
             <h3>Riwayat Pemeriksaan Kesehatan</h3>
-            <span>{{ $healthChecks->total() }} pemeriksaan ditemukan</span>
+
+            <span>
+                {{ $healthChecks->total() }} pemeriksaan ditemukan
+            </span>
+
         </div>
+
+        {{-- PENCARIAN --}}
 
         <form
             method="GET"
@@ -1413,18 +1614,25 @@
                 autocomplete="off"
             >
 
-            <button type="submit">Cari</button>
+            <button type="submit">
+                Cari
+            </button>
 
             @if(request('search'))
+
                 <a
                     href="{{ route('admin.health-check.index') }}"
                     class="reset-search"
                 >
                     Reset
                 </a>
+
             @endif
 
         </form>
+
+
+        {{-- TABEL --}}
 
         <div class="health-table-wrap">
 
@@ -1475,26 +1683,36 @@
 
                                 @else
 
-                                    <strong>{{ $healthCheck->nama_petugas }}</strong>
+                                    <strong>
+                                        {{ $healthCheck->nama_petugas }}
+                                    </strong>
 
                                 @endif
 
                             </td>
 
-                            <td>{{ $healthCheck->unit }}</td>
+                            <td>
+                                {{ $healthCheck->unit }}
+                            </td>
 
-                            <td>{{ $healthCheck->perusahaan }}</td>
+                            <td>
+                                {{ $healthCheck->perusahaan }}
+                            </td>
 
                             <td>
                                 {{ $healthCheck->sistolik }}/{{ $healthCheck->diastolik }} mmHg
                             </td>
 
-                            <td>{{ $healthCheck->status_tensi ?? '-' }}</td>
+                            <td>
+                                {{ $healthCheck->status_tensi ?? '-' }}
+                            </td>
 
                             <td>
                                 {{ $healthCheck->hasil_oximeter }}%
                                 <br>
-                                <small>{{ $healthCheck->status_oximeter }}</small>
+                                <small>
+                                    {{ $healthCheck->status_oximeter }}
+                                </small>
                             </td>
 
                             <td>
@@ -1522,12 +1740,14 @@
                             </td>
 
                             <td>
+
                                 <a
                                     href="{{ route('admin.health-check.show', $healthCheck->id) }}"
                                     class="detail-btn"
                                 >
                                     Lihat Detail
                                 </a>
+
                             </td>
 
                         </tr>
@@ -1535,16 +1755,22 @@
                     @empty
 
                         <tr>
+
                             <td colspan="10" class="empty-data">
 
                                 @if(request('search'))
+
                                     Tidak ditemukan riwayat pemeriksaan untuk nama
                                     "{{ request('search') }}".
+
                                 @else
+
                                     Belum ada data pemeriksaan kesehatan yang masuk.
+
                                 @endif
 
                             </td>
+
                         </tr>
 
                     @endforelse
@@ -1564,7 +1790,10 @@
 </div>
 
 
-{{-- JAVASCRIPT PAGINATION DAN PENCARIAN NAMA PETUGAS --}}
+{{-- =====================================
+     JAVASCRIPT PAGINATION DAN PENCARIAN
+====================================== --}}
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 

@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Live Laporan Lapangan - APDMONITOR')
@@ -425,73 +426,209 @@
         line-height: 1.7;
     }
 
-    /* HISTORY */
+    /* =====================================
+       RIWAYAT LAPORAN - PREMIUM TABLE
+    ===================================== */
 
     .riwayat-card {
-        margin-top: 23px;
+        margin-top: 25px;
+        padding: 25px;
+        border: 1px solid #e6edf5;
+        border-radius: 19px;
+        background: #ffffff;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
     }
 
     .riwayat-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 10px;
-        margin-bottom: 18px;
+        gap: 15px;
+        margin-bottom: 22px;
     }
 
     .riwayat-header h2 {
-        margin-bottom: 0;
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: #172554;
     }
 
     .riwayat-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 30px;
         background: #eff6ff;
         color: #2563eb;
-        padding: 7px 11px;
-        border-radius: 20px;
+        border: 1px solid #dbeafe;
         font-size: 10px;
         font-weight: 800;
+        letter-spacing: .5px;
+        white-space: nowrap;
     }
+
+    /* TABLE CONTAINER */
 
     .pembungkus-tabel {
         width: 100%;
         overflow-x: auto;
         border: 1px solid #e5edf6;
-        border-radius: 12px;
+        border-radius: 14px;
+        background: #ffffff;
     }
 
     .tabel-laporan {
         width: 100%;
-        min-width: 650px;
-        border-collapse: collapse;
-        background: white;
+        min-width: 700px;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #ffffff;
     }
 
-    .tabel-laporan th {
-        background: #f8fafc;
-        color: #64748b;
+    /* TABLE HEADER */
+
+    .tabel-laporan thead th {
+        padding: 17px 18px;
+        background: #f1f5fb;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .65px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .tabel-laporan thead th:first-child {
+        padding-left: 22px;
+    }
+
+    .tabel-laporan thead th:last-child {
+        padding-right: 22px;
+    }
+
+    /* TABLE BODY */
+
+    .tabel-laporan tbody td {
+        padding: 18px;
+        color: #475569;
+        font-size: 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #edf2f7;
+        transition: background .2s ease;
+    }
+
+    .tabel-laporan tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .tabel-laporan tbody tr {
+        transition: background .2s ease;
+    }
+
+    .tabel-laporan tbody tr:hover td {
+        background: #f5f9ff;
+    }
+
+    /* NUMBER */
+
+    .nomor-laporan {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 31px;
+        height: 31px;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: #2563eb;
         font-size: 11px;
         font-weight: 800;
-        padding: 15px;
-        text-align: left;
+    }
+
+    /* LOCATION */
+
+    .lokasi-tabel {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 180px;
+    }
+
+    .lokasi-tabel-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 16px;
+    }
+
+    .lokasi-tabel-info strong {
+        display: block;
+        color: #1e293b;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .lokasi-tabel-info small {
+        display: block;
+        color: #94a3b8;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    /* DATE */
+
+    .waktu-tabel strong {
+        display: block;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .waktu-tabel small {
+        display: block;
+        margin-top: 4px;
+        color: #94a3b8;
+        font-size: 10px;
+    }
+
+    /* DURATION */
+
+    .durasi-tabel {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
 
-    .tabel-laporan td {
-        padding: 15px;
-        color: #334155;
-        font-size: 12px;
-        border-top: 1px solid #edf2f7;
-    }
-
-    .tabel-laporan tbody tr:hover {
-        background: #f8fbff;
-    }
+    /* STATUS */
 
     .status {
-        display: inline-block;
-        padding: 7px 11px;
-        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 30px;
         background: #fff7ed;
+        border: 1px solid #fed7aa;
         color: #c2410c;
         font-size: 10px;
         font-weight: 800;
@@ -499,8 +636,110 @@
     }
 
     .status.hijau {
-        background: #dcfce7;
-        color: #15803d;
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #047857;
+    }
+
+    .status-dot-tabel {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* EMPTY STATE */
+
+    .tabel-kosong {
+        padding: 45px 20px !important;
+        text-align: center;
+    }
+
+    .kosong-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 14px;
+        border-radius: 17px;
+        background: #eff6ff;
+        font-size: 25px;
+    }
+
+    .tabel-kosong strong {
+        display: block;
+        color: #1e293b;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .tabel-kosong p {
+        margin: 7px 0 0;
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    /* PAGINATION */
+
+    .riwayat-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .riwayat-pagination-info {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    .riwayat-pagination nav {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .riwayat-pagination nav > div:first-child {
+        display: none;
+    }
+
+    .riwayat-pagination nav > div:last-child {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .riwayat-pagination nav span,
+    .riwayat-pagination nav a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .riwayat-pagination nav a:hover {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .riwayat-pagination nav span[aria-current="page"] {
+        background: #2563eb;
+        color: white;
+        border-color: #2563eb;
     }
 
     /* RESPONSIVE */
@@ -535,8 +774,27 @@
             min-height: 220px;
         }
 
+        .riwayat-card {
+            padding: 16px;
+            border-radius: 15px;
+        }
+
         .riwayat-header {
             align-items: flex-start;
+        }
+
+        .riwayat-header h2 {
+            font-size: 15px;
+        }
+
+        .riwayat-label {
+            font-size: 9px;
+            padding: 7px 10px;
+        }
+
+        .riwayat-pagination {
+            align-items: flex-start;
+            flex-direction: column;
         }
     }
 </style>
@@ -847,7 +1105,10 @@
 
     </div>
 
-    {{-- RIWAYAT LAPORAN --}}
+    {{-- =====================================
+         RIWAYAT LAPORAN - PREMIUM TABLE
+    ====================================== --}}
+
     <div class="kartu riwayat-card">
 
         <div class="riwayat-header">
@@ -855,7 +1116,7 @@
             <h2>Riwayat Laporan Saya</h2>
 
             <span class="riwayat-label">
-                📋 RIWAYAT
+                📋 RIWAYAT LAPORAN
             </span>
 
         </div>
@@ -867,10 +1128,10 @@
                 <thead>
                     <tr>
                         <th>No.</th>
-                        <th>Lokasi</th>
-                        <th>Waktu Kirim</th>
-                        <th>Durasi</th>
-                        <th>Status</th>
+                        <th>Lokasi Lapangan</th>
+                        <th>Waktu Pengiriman</th>
+                        <th>Durasi Video</th>
+                        <th>Status Pemeriksaan</th>
                     </tr>
                 </thead>
 
@@ -880,50 +1141,100 @@
 
                         <tr>
 
+                            {{-- NOMOR --}}
                             <td>
-                                {{ $reports->firstItem() + $loop->index }}
+                                <span class="nomor-laporan">
+                                    {{ $reports->firstItem() + $loop->index }}
+                                </span>
                             </td>
 
+                            {{-- LOKASI --}}
                             <td>
-                                <strong>{{ $report->location_name }}</strong>
+                                <div class="lokasi-tabel">
+
+                                    <div class="lokasi-tabel-icon">
+                                        📍
+                                    </div>
+
+                                    <div class="lokasi-tabel-info">
+                                        <strong>
+                                            {{ $report->location_name }}
+                                        </strong>
+
+                                        <small>
+                                            Lokasi laporan lapangan
+                                        </small>
+                                    </div>
+
+                                </div>
                             </td>
 
+                            {{-- WAKTU --}}
                             <td>
-                                {{ $report->submitted_at->format('d/m/Y H:i:s') }}
+                                <div class="waktu-tabel">
+
+                                    <strong>
+                                        {{ $report->submitted_at->timezone('Asia/Makassar')->format('d M Y') }}
+                                    </strong>
+
+                                    <small>
+                                        {{ $report->submitted_at->timezone('Asia/Makassar')->format('H:i:s') }} WITA
+                                    </small>
+
+                                </div>
                             </td>
 
+                            {{-- DURASI --}}
                             <td>
-                                {{ gmdate('H:i:s', $report->video_duration) }}
+                                <span class="durasi-tabel">
+                                    ⏱
+                                    {{ gmdate('H:i:s', $report->video_duration) }}
+                                </span>
                             </td>
 
+                            {{-- STATUS --}}
                             <td>
+
                                 @if($report->status === 'diperiksa')
+
                                     <span class="status hijau">
-                                        ✓ Sudah Diperiksa
+                                        <span class="status-dot-tabel"></span>
+                                        Sudah Diperiksa
                                     </span>
+
                                 @else
+
                                     <span class="status">
-                                        ◷ Menunggu Pemeriksaan
+                                        <span class="status-dot-tabel"></span>
+                                        Menunggu Pemeriksaan
                                     </span>
+
                                 @endif
+
                             </td>
 
                         </tr>
 
                     @empty
 
+                        {{-- EMPTY STATE --}}
                         <tr>
-                            <td colspan="5" style="text-align:center;padding:30px;">
-                                <div style="font-size:25px;margin-bottom:8px;">
+
+                            <td colspan="5" class="tabel-kosong">
+
+                                <div class="kosong-icon">
                                     📂
                                 </div>
 
                                 <strong>Belum Ada Laporan</strong>
 
-                                <p class="teks-redup">
-                                    Laporan lapangan yang dikirim akan muncul di sini.
+                                <p>
+                                    Laporan lapangan yang kamu kirim
+                                    akan ditampilkan di bagian ini.
                                 </p>
+
                             </td>
+
                         </tr>
 
                     @endforelse
@@ -934,9 +1245,28 @@
 
         </div>
 
-        <div style="margin-top:18px;">
-            {{ $reports->links() }}
-        </div>
+        {{-- PAGINATION --}}
+        @if($reports->hasPages())
+
+            <div class="riwayat-pagination">
+
+                <div class="riwayat-pagination-info">
+                    Menampilkan
+                    {{ $reports->firstItem() ?? 0 }}
+                    –
+                    {{ $reports->lastItem() ?? 0 }}
+                    dari
+                    {{ $reports->total() }}
+                    laporan
+                </div>
+
+                <div>
+                    {{ $reports->links() }}
+                </div>
+
+            </div>
+
+        @endif
 
     </div>
 
@@ -944,6 +1274,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
     const kamera = document.getElementById('kamera');
 
     const btnAktifkan = document.getElementById('btnAktifkan');
@@ -980,6 +1311,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let rekamanBlobUrl = null;
 
     function formatWaktu(ms) {
+
         return new Date(ms).toLocaleString('id-ID', {
             timeZone: 'Asia/Makassar',
             day: '2-digit',
@@ -990,6 +1322,7 @@ document.addEventListener('DOMContentLoaded', function () {
             second: '2-digit',
             hour12: false
         }) + ' WITA';
+
     }
 
     function formatISO(ms) {
@@ -997,6 +1330,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function formatDurasi(total) {
+
         const jam = Math.floor(total / 3600);
         const menit = Math.floor((total % 3600) / 60);
         const detik = total % 60;
@@ -1006,18 +1340,22 @@ document.addEventListener('DOMContentLoaded', function () {
             String(menit).padStart(2, '0'),
             String(detik).padStart(2, '0')
         ].join(':');
+
     }
 
     function hentikanStream() {
+
         if (stream) {
             stream.getTracks().forEach(track => track.stop());
             stream = null;
         }
 
         kamera.srcObject = null;
+
     }
 
     function resetLokasi() {
+
         lokasiTerverifikasi = false;
 
         latitudeGPS = null;
@@ -1038,11 +1376,15 @@ document.addEventListener('DOMContentLoaded', function () {
             'Belum tersedia';
 
         document.getElementById('linkPeta').hidden = true;
+
     }
 
     function ambilLokasi() {
+
         return new Promise((resolve, reject) => {
+
             if (!navigator.geolocation) {
+
                 reject(new Error(
                     'Browser tidak mendukung layanan lokasi GPS.'
                 ));
@@ -1051,18 +1393,29 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             navigator.geolocation.getCurrentPosition(
+
                 resolve,
+
                 reject,
+
                 {
                     enableHighAccuracy: true,
                     timeout: 20000,
                     maximumAge: 0
                 }
+
             );
+
         });
+
     }
 
+    /* =====================================
+       AKTIFKAN GPS DAN KAMERA
+    ===================================== */
+
     btnAktifkan.addEventListener('click', async function () {
+
         if (sedangMerekam || sedangMemproses) {
             return;
         }
@@ -1079,6 +1432,7 @@ document.addEventListener('DOMContentLoaded', function () {
             'Kamera masih terkunci.';
 
         try {
+
             const posisi = await ambilLokasi();
 
             latitudeGPS = posisi.coords.latitude;
@@ -1086,6 +1440,7 @@ document.addEventListener('DOMContentLoaded', function () {
             akurasiGPS = posisi.coords.accuracy;
 
             if (akurasiGPS > 100) {
+
                 resetLokasi();
 
                 throw new Error(
@@ -1093,6 +1448,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     Math.round(akurasiGPS) +
                     ' meter). Pindah ke area terbuka lalu coba lagi.'
                 );
+
             }
 
             document.getElementById('latitude').value =
@@ -1132,18 +1488,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!navigator.mediaDevices ||
                 !navigator.mediaDevices.getUserMedia) {
+
                 throw new Error(
                     'Browser tidak mendukung kamera. Gunakan HTTPS atau localhost.'
                 );
+
             }
 
             stream = await navigator.mediaDevices.getUserMedia({
+
                 video: {
                     facingMode: { ideal: 'environment' },
                     width: { ideal: 1280 },
                     height: { ideal: 720 }
                 },
+
                 audio: true
+
             });
 
             kamera.srcObject = stream;
@@ -1161,6 +1522,7 @@ document.addEventListener('DOMContentLoaded', function () {
             btnMulai.disabled = false;
 
         } catch (error) {
+
             hentikanStream();
             resetLokasi();
 
@@ -1176,12 +1538,21 @@ document.addEventListener('DOMContentLoaded', function () {
             btnMulai.disabled = true;
 
         } finally {
+
             btnAktifkan.disabled = false;
+
         }
+
     });
 
+    /* =====================================
+       MULAI MEREKAM
+    ===================================== */
+
     btnMulai.addEventListener('click', function () {
+
         if (!lokasiTerverifikasi || !stream) {
+
             alert(
                 'Verifikasi lokasi dan aktifkan kamera terlebih dahulu.'
             );
@@ -1194,19 +1565,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!window.MediaRecorder) {
+
             alert('Browser tidak mendukung perekaman video.');
+
             return;
         }
 
         const tipe = [
+
             'video/webm;codecs=vp8,opus',
             'video/webm',
             'video/mp4'
+
         ].find(type => MediaRecorder.isTypeSupported(type));
 
         chunks = [];
 
         try {
+
             recorder = tipe
                 ? new MediaRecorder(stream, { mimeType: tipe })
                 : new MediaRecorder(stream);
@@ -1234,22 +1610,33 @@ document.addEventListener('DOMContentLoaded', function () {
             statusUpload.textContent = '';
 
             recorder.ondataavailable = function (event) {
+
                 if (event.data && event.data.size > 0) {
                     chunks.push(event.data);
                 }
+
             };
 
             recorder.onerror = function () {
+
                 sedangMerekam = false;
+
                 statusRekaman.textContent =
                     'Terjadi kesalahan saat merekam video.';
 
                 btnStop.disabled = true;
                 btnMulai.disabled = false;
                 btnAktifkan.disabled = false;
+
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+
             };
 
             recorder.onstop = function () {
+
                 selesaiMs = Date.now();
 
                 durasiDetik = Math.max(
@@ -1271,9 +1658,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     : 'webm';
 
                 const file = new File(
+
                     [blob],
+
                     'laporan-lapangan-' + Date.now() + '.' + ekstensi,
+
                     { type: mimeType }
+
                 );
 
                 const transfer = new DataTransfer();
@@ -1310,6 +1701,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 btnAktifkan.disabled = false;
 
                 hentikanStream();
+
             };
 
             recorder.start(1000);
@@ -1324,6 +1716,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 'Sedang merekam video lokasi lapangan...';
 
             timer = setInterval(function () {
+
                 durasiDetik = Math.floor(
                     (Date.now() - mulaiMs) / 1000
                 );
@@ -1334,15 +1727,24 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (durasiDetik >= 3600) {
                     hentikanRekaman();
                 }
+
             }, 1000);
 
         } catch (error) {
+
             statusRekaman.textContent =
                 error.message || 'Gagal memulai rekaman.';
+
         }
+
     });
 
+    /* =====================================
+       HENTIKAN REKAMAN
+    ===================================== */
+
     function hentikanRekaman() {
+
         if (!recorder || recorder.state === 'inactive') {
             return;
         }
@@ -1352,18 +1754,28 @@ document.addEventListener('DOMContentLoaded', function () {
         btnStop.disabled = true;
 
         if (timer) {
+
             clearInterval(timer);
             timer = null;
+
         }
 
         recorder.stop();
+
     }
 
     btnStop.addEventListener('click', hentikanRekaman);
 
+    /* =====================================
+       KIRIM LAPORAN
+    ===================================== */
+
     form.addEventListener('submit', function (event) {
+
         if (sedangMerekam || sedangMemproses) {
+
             event.preventDefault();
+
             return;
         }
 
@@ -1381,6 +1793,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!videoFile.files.length) {
+
             event.preventDefault();
 
             alert('Rekam video terlebih dahulu.');
@@ -1389,6 +1802,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (!document.getElementById('location_name').value.trim()) {
+
             event.preventDefault();
 
             alert('Isi keterangan lokasi lapangan.');
@@ -1404,15 +1818,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
         statusUpload.textContent =
             'Mengunggah video dan data GPS. Jangan tutup halaman...';
+
     });
 
+    /* =====================================
+       BERSIHKAN KAMERA
+    ===================================== */
+
     window.addEventListener('pagehide', function () {
+
         if (timer) {
             clearInterval(timer);
         }
 
         hentikanStream();
+
+        if (rekamanBlobUrl) {
+            URL.revokeObjectURL(rekamanBlobUrl);
+        }
+
     });
+
 });
 </script>
 

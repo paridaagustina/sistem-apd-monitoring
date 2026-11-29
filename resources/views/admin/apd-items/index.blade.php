@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Data APD - APDMONITOR')
@@ -7,6 +8,8 @@
 <style>
     .master-apd {
         color: #172b4d;
+        max-width: 1500px;
+        margin: 0 auto;
     }
 
     .master-apd * {
@@ -20,25 +23,25 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 18px;
-        margin-bottom: 25px;
+        margin-bottom: 22px;
     }
 
     .master-title {
         display: flex;
         align-items: center;
-        gap: 13px;
+        gap: 14px;
     }
 
     .master-icon {
-        width: 48px;
-        height: 48px;
+        width: 51px;
+        height: 51px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 14px;
+        border-radius: 15px;
         background: #eaf1ff;
         color: #2563eb;
-        font-size: 25px;
+        font-size: 26px;
         flex-shrink: 0;
     }
 
@@ -46,12 +49,13 @@
         margin: 0 0 5px;
         font-size: 24px;
         font-weight: 800;
+        color: #172b4d;
     }
 
     .master-title p {
         margin: 0;
         color: #8291a8;
-        font-size: 13px;
+        font-size: 12px;
     }
 
     /* BUTTON */
@@ -69,16 +73,18 @@
         font-size: 12px;
         font-weight: 800;
         transition: .2s ease;
+        white-space: nowrap;
     }
 
     .btn-tambah {
         background: #2563eb;
         color: white;
-        box-shadow: 0 4px 12px #2563eb25;
+        box-shadow: 0 5px 14px #2563eb30;
     }
 
     .btn-tambah:hover {
         background: #1d4ed8;
+        color: white;
         transform: translateY(-2px);
     }
 
@@ -100,6 +106,132 @@
         background: #e2e8f0;
     }
 
+    /* BANNER */
+    .apd-hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        min-height: 165px;
+        padding: 27px 31px;
+        margin-bottom: 23px;
+        border-radius: 19px;
+        color: white;
+        background: linear-gradient(
+            115deg,
+            #123c75 0%,
+            #1761bd 55%,
+            #3188e8 100%
+        );
+        box-shadow: 0 10px 25px #2563eb20;
+    }
+
+    .apd-hero::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border: 35px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+        right: 100px;
+        top: -155px;
+    }
+
+    .apd-hero::after {
+        content: "";
+        position: absolute;
+        width: 170px;
+        height: 170px;
+        border: 25px solid rgba(255,255,255,.06);
+        border-radius: 50%;
+        right: -40px;
+        bottom: -110px;
+    }
+
+    .apd-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 700px;
+    }
+
+    .apd-hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 11px;
+        margin-bottom: 12px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.15);
+        border: 1px solid rgba(255,255,255,.16);
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .7px;
+    }
+
+    .apd-hero-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #86efac;
+        box-shadow: 0 0 8px #86efac;
+    }
+
+    .apd-hero h3 {
+        margin: 0 0 8px;
+        color: white;
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+    .apd-hero p {
+        max-width: 630px;
+        margin: 0;
+        color: rgba(255,255,255,.85);
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .apd-hero-decoration {
+        position: relative;
+        z-index: 1;
+        width: 90px;
+        height: 90px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 25px;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 25px;
+        background: rgba(255,255,255,.13);
+        font-size: 47px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.08);
+    }
+
+    /* NOTIFICATION */
+    .apd-alert {
+        padding: 14px 17px;
+        border-radius: 11px;
+        margin-bottom: 17px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .apd-alert-success {
+        background: #e5f8ef;
+        color: #047857;
+        border: 1px solid #bbf7d0;
+    }
+
+    .apd-alert-error {
+        background: #fff1f2;
+        color: #be123c;
+        border: 1px solid #fecdd3;
+    }
+
     /* STATISTIK */
     .apd-statistik {
         display: grid;
@@ -112,20 +244,26 @@
         display: flex;
         align-items: center;
         gap: 15px;
-        padding: 19px;
+        padding: 21px;
         background: white;
         border: 1px solid #e9eef5;
-        border-radius: 15px;
+        border-radius: 16px;
         box-shadow: 0 4px 15px #25385808;
+        transition: .2s ease;
+    }
+
+    .apd-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 22px #25385812;
     }
 
     .apd-stat-icon {
-        width: 46px;
-        height: 46px;
+        width: 48px;
+        height: 48px;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 13px;
+        border-radius: 14px;
         font-size: 22px;
         flex-shrink: 0;
     }
@@ -156,37 +294,16 @@
     .apd-stat-info strong {
         display: block;
         color: #172b4d;
-        font-size: 24px;
+        font-size: 26px;
         font-weight: 800;
-    }
-
-    /* NOTIFICATION */
-    .apd-alert {
-        padding: 14px 17px;
-        border-radius: 11px;
-        margin-bottom: 17px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .apd-alert-success {
-        background: #e5f8ef;
-        color: #047857;
-        border: 1px solid #bbf7d0;
-    }
-
-    .apd-alert-error {
-        background: #fff1f2;
-        color: #be123c;
-        border: 1px solid #fecdd3;
     }
 
     /* TABLE CARD */
     .apd-table-card {
         background: white;
         border: 1px solid #e9eef5;
-        border-radius: 16px;
-        padding: 21px;
+        border-radius: 17px;
+        padding: 23px;
         box-shadow: 0 5px 20px #25385808;
     }
 
@@ -196,7 +313,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 10px;
-        margin-bottom: 18px;
+        margin-bottom: 20px;
     }
 
     .apd-table-heading h3 {
@@ -212,7 +329,7 @@
     }
 
     .apd-total-label {
-        padding: 7px 11px;
+        padding: 8px 12px;
         border-radius: 20px;
         background: #eff6ff;
         color: #2563eb;
@@ -224,7 +341,7 @@
     .apd-table-wrap {
         overflow-x: auto;
         border: 1px solid #edf1f6;
-        border-radius: 11px;
+        border-radius: 12px;
     }
 
     .master-apd table {
@@ -245,7 +362,7 @@
     }
 
     .master-apd td {
-        padding: 15px 14px;
+        padding: 16px 14px;
         color: #475569;
         font-size: 12px;
         border-bottom: 1px solid #f1f5f9;
@@ -286,7 +403,7 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 6px 10px;
+        padding: 7px 10px;
         border-radius: 20px;
         font-size: 10px;
         font-weight: 800;
@@ -341,7 +458,6 @@
         border-radius: 20px;
         background: #eaf1ff;
         color: #2563eb;
-        box-shadow: 0 5px 15px #2563eb12;
         font-size: 32px;
     }
 
@@ -363,6 +479,7 @@
         margin-top: 20px;
     }
 
+    /* RESPONSIVE */
     @media(max-width: 850px) {
         .apd-statistik {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -378,16 +495,38 @@
             width: 100%;
         }
 
+        .apd-hero {
+            min-height: auto;
+            padding: 22px;
+        }
+
+        .apd-hero h3 {
+            font-size: 19px;
+        }
+
+        .apd-hero-decoration {
+            width: 65px;
+            height: 65px;
+            margin-right: 0;
+            font-size: 34px;
+        }
+
         .apd-statistik {
             grid-template-columns: 1fr;
         }
 
         .apd-table-card {
-            padding: 13px;
+            padding: 15px;
         }
 
         .master-title h2 {
             font-size: 20px;
+        }
+    }
+
+    @media(max-width: 380px) {
+        .apd-hero-decoration {
+            display: none;
         }
     }
 </style>
@@ -422,6 +561,34 @@
     </div>
 
 
+    {{-- BANNER --}}
+    <div class="apd-hero">
+
+        <div class="apd-hero-content">
+
+            <div class="apd-hero-label">
+                <span class="apd-hero-dot"></span>
+                SISTEM PERLINDUNGAN KESELAMATAN KERJA
+            </div>
+
+            <h3>Kelola Perlengkapan APD</h3>
+
+            <p>
+                Pantau dan kelola berbagai jenis alat pelindung diri
+                yang digunakan oleh pekerja. Pastikan setiap pekerja
+                memiliki perlengkapan keselamatan sesuai standar
+                sebelum melakukan aktivitas di lapangan.
+            </p>
+
+        </div>
+
+        <div class="apd-hero-decoration">
+            🛡️
+        </div>
+
+    </div>
+
+
     {{-- NOTIFIKASI --}}
     @if (session('success'))
         <div class="apd-alert apd-alert-success">
@@ -452,7 +619,6 @@
 
         </div>
 
-
         <div class="apd-stat-card">
 
             <div class="apd-stat-icon icon-aktif">
@@ -467,7 +633,6 @@
             </div>
 
         </div>
-
 
         <div class="apd-stat-card">
 

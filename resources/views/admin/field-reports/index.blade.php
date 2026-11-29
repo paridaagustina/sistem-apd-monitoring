@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Laporan Lapangan - APDMONITOR')
@@ -7,70 +8,146 @@
 <style>
     .halaman-laporan {
         color: #172b4d;
+        width: 100%;
     }
 
     .halaman-laporan * {
         box-sizing: border-box;
     }
 
-    /* HEADER */
-    .laporan-header {
+    /* =========================
+       BANNER UTAMA
+    ========================= */
+
+    .laporan-banner {
+        position: relative;
+        overflow: hidden;
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        align-items: center;
-        gap: 15px;
+        gap: 25px;
+        min-height: 205px;
+        padding: 30px 35px;
         margin-bottom: 25px;
+        border-radius: 18px;
+        background: linear-gradient(115deg, #123c75 0%, #1761bd 55%, #3188e8 100%);
+        color: white;
+        box-shadow: 0 10px 25px rgba(23, 97, 189, .18);
     }
 
-    .laporan-title {
-        display: flex;
-        align-items: center;
-        gap: 13px;
+    .laporan-banner::before {
+        content: "";
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border: 35px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+        right: 80px;
+        top: -130px;
     }
 
-    .laporan-icon {
-        width: 49px;
-        height: 49px;
+    .laporan-banner::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.07);
+        right: 220px;
+        bottom: -125px;
+    }
+
+    .laporan-banner-content {
+        position: relative;
+        z-index: 2;
+        max-width: 680px;
+    }
+
+    .laporan-banner-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        margin-bottom: 15px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 20px;
+        background: rgba(255,255,255,.13);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .laporan-banner h2 {
+        margin: 0 0 10px;
+        color: white;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .laporan-banner p {
+        max-width: 570px;
+        margin: 0;
+        color: rgba(255,255,255,.82);
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .laporan-banner-action {
+        position: relative;
+        z-index: 2;
         display: flex;
         align-items: center;
-        justify-content: center;
-        background: #eaf1ff;
-        border-radius: 14px;
-        font-size: 25px;
+        gap: 12px;
         flex-shrink: 0;
     }
 
-    .laporan-title h2 {
-        margin: 0 0 5px;
-        font-size: 24px;
-        font-weight: 800;
+    .banner-total {
+        min-width: 125px;
+        padding: 15px 19px;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 13px;
+        background: rgba(255,255,255,.13);
+        backdrop-filter: blur(5px);
+        text-align: center;
     }
 
-    .laporan-title p {
-        margin: 0;
-        color: #8291a8;
-        font-size: 13px;
-    }
-
-    .admin-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 12px;
-        margin-bottom: 9px;
-        border-radius: 20px;
-        background: #dcfce7;
-        color: #15803d;
+    .banner-total small {
+        display: block;
+        margin-bottom: 5px;
+        color: rgba(255,255,255,.8);
         font-size: 10px;
+        font-weight: 600;
+    }
+
+    .banner-total strong {
+        display: block;
+        color: white;
+        font-size: 28px;
         font-weight: 800;
     }
 
-    /* NOTIFICATION */
+    .banner-decoration {
+        position: absolute;
+        right: 45px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 1;
+        font-size: 85px;
+        opacity: .13;
+        pointer-events: none;
+    }
+
+    /* =========================
+       NOTIFIKASI
+    ========================= */
+
     .laporan-alert {
-        padding: 14px 17px;
-        border-radius: 11px;
+        padding: 13px 16px;
+        border-radius: 10px;
         margin-bottom: 18px;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
     }
 
@@ -80,7 +157,10 @@
         border: 1px solid #bbf7d0;
     }
 
-    /* STATISTICS */
+    /* =========================
+       STATISTIK
+    ========================= */
+
     .laporan-statistik {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -95,19 +175,19 @@
         padding: 21px;
         background: white;
         border: 1px solid #e9eef5;
-        border-radius: 16px;
-        box-shadow: 0 4px 15px #25385808;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(37,56,88,.04);
         transition: .2s ease;
     }
 
     .laporan-stat-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 20px #25385810;
+        box-shadow: 0 8px 20px rgba(37,56,88,.08);
     }
 
     .stat-icon {
-        width: 50px;
-        height: 50px;
+        width: 49px;
+        height: 49px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -139,17 +219,20 @@
     .stat-info strong {
         display: block;
         color: #172b4d;
-        font-size: 27px;
+        font-size: 26px;
         font-weight: 800;
     }
 
-    /* MAIN CARD */
+    /* =========================
+       CARD DAFTAR LAPORAN
+    ========================= */
+
     .laporan-card {
+        padding: 22px;
         background: white;
         border: 1px solid #e9eef5;
         border-radius: 16px;
-        padding: 21px;
-        box-shadow: 0 5px 20px #25385808;
+        box-shadow: 0 5px 20px rgba(37,56,88,.04);
     }
 
     .laporan-card-heading {
@@ -157,12 +240,13 @@
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 10px;
-        margin-bottom: 18px;
+        gap: 12px;
+        margin-bottom: 19px;
     }
 
     .laporan-card-heading h3 {
         margin: 0 0 5px;
+        color: #172b4d;
         font-size: 16px;
         font-weight: 800;
     }
@@ -174,7 +258,7 @@
     }
 
     .jumlah-laporan {
-        padding: 7px 11px;
+        padding: 8px 12px;
         background: #eff6ff;
         color: #2563eb;
         border-radius: 20px;
@@ -182,21 +266,23 @@
         font-weight: 800;
     }
 
-    /* FILTER */
+    /* =========================
+       FILTER
+    ========================= */
+
     .laporan-filter {
         display: flex;
         align-items: center;
         gap: 10px;
         flex-wrap: wrap;
-        padding: 15px;
-        margin-bottom: 20px;
+        padding: 14px;
+        margin-bottom: 19px;
         background: #f8fafc;
         border: 1px solid #edf1f6;
         border-radius: 12px;
     }
 
     .laporan-filter .input-group {
-        position: relative;
         flex: 1;
         min-width: 200px;
     }
@@ -204,8 +290,8 @@
     .laporan-filter input,
     .laporan-filter select {
         width: 100%;
-        height: 41px;
-        padding: 0 12px;
+        height: 42px;
+        padding: 0 13px;
         border: 1px solid #e2e8f0;
         border-radius: 9px;
         outline: none;
@@ -213,12 +299,13 @@
         color: #334155;
         font-family: inherit;
         font-size: 12px;
+        transition: .2s;
     }
 
     .laporan-filter input:focus,
     .laporan-filter select:focus {
         border-color: #3b82f6;
-        box-shadow: 0 0 0 3px #3b82f615;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.09);
     }
 
     .laporan-filter select {
@@ -227,21 +314,21 @@
     }
 
     .btn-laporan {
-        height: 41px;
+        height: 42px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 7px;
-        padding: 0 15px;
+        padding: 0 16px;
         border: none;
         border-radius: 9px;
         cursor: pointer;
         text-decoration: none;
         font-family: inherit;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 800;
         white-space: nowrap;
-        transition: .2s ease;
+        transition: .2s;
     }
 
     .btn-cari {
@@ -251,6 +338,7 @@
 
     .btn-cari:hover {
         background: #1d4ed8;
+        transform: translateY(-1px);
     }
 
     .btn-reset {
@@ -262,7 +350,10 @@
         background: #cbd5e1;
     }
 
-    /* TABLE */
+    /* =========================
+       TABEL
+    ========================= */
+
     .laporan-table-wrap {
         overflow-x: auto;
         border: 1px solid #edf1f6;
@@ -276,7 +367,7 @@
     }
 
     .halaman-laporan th {
-        padding: 15px 12px;
+        padding: 15px 13px;
         background: #f8fafc;
         color: #64748b;
         font-size: 11px;
@@ -287,7 +378,7 @@
     }
 
     .halaman-laporan td {
-        padding: 15px 12px;
+        padding: 14px 13px;
         color: #475569;
         font-size: 12px;
         border-bottom: 1px solid #f1f5f9;
@@ -324,7 +415,10 @@
         font-size: 11px;
     }
 
-    /* STATUS */
+    /* =========================
+       STATUS
+    ========================= */
+
     .badge-laporan {
         display: inline-flex;
         align-items: center;
@@ -346,7 +440,10 @@
         color: #15803d;
     }
 
-    /* BUTTON DETAIL */
+    /* =========================
+       TOMBOL DETAIL
+    ========================= */
+
     .btn-detail {
         display: inline-flex;
         align-items: center;
@@ -360,7 +457,7 @@
         font-size: 11px;
         font-weight: 800;
         white-space: nowrap;
-        transition: .2s ease;
+        transition: .2s;
     }
 
     .btn-detail:hover {
@@ -368,22 +465,25 @@
         transform: translateY(-1px);
     }
 
-    /* EMPTY STATE */
+    /* =========================
+       EMPTY STATE
+    ========================= */
+
     .laporan-empty {
         padding: 55px 20px !important;
         text-align: center;
     }
 
     .laporan-empty-icon {
-        width: 75px;
-        height: 75px;
+        width: 72px;
+        height: 72px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 17px;
-        border-radius: 21px;
+        margin: 0 auto 15px;
+        border-radius: 20px;
         background: #eaf1ff;
-        font-size: 34px;
+        font-size: 32px;
     }
 
     .laporan-empty strong {
@@ -397,21 +497,72 @@
         margin: 0;
         color: #94a3b8;
         font-size: 12px;
+        line-height: 1.7;
     }
 
-    /* PAGINATION */
+    /* =========================
+       PAGINATION
+    ========================= */
+
     .laporan-pagination {
         margin-top: 20px;
     }
 
-    /* RESPONSIVE */
-    @media(max-width: 850px) {
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media(max-width: 900px) {
+        .laporan-banner {
+            padding: 25px;
+        }
+
+        .banner-decoration {
+            right: 20px;
+            font-size: 65px;
+        }
+
         .laporan-statistik {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media(max-width: 600px) {
+    @media(max-width: 650px) {
+        .laporan-banner {
+            min-height: auto;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 24px 20px;
+        }
+
+        .laporan-banner h2 {
+            font-size: 22px;
+        }
+
+        .laporan-banner p {
+            font-size: 12px;
+        }
+
+        .laporan-banner-action {
+            width: 100%;
+        }
+
+        .banner-total {
+            width: 100%;
+            text-align: left;
+        }
+
+        .banner-total strong {
+            font-size: 23px;
+        }
+
+        .banner-decoration {
+            right: 15px;
+            top: 35px;
+            transform: none;
+            font-size: 55px;
+        }
+
         .laporan-statistik {
             grid-template-columns: 1fr;
         }
@@ -421,6 +572,7 @@
         }
 
         .laporan-filter {
+            flex-direction: column;
             align-items: stretch;
         }
 
@@ -431,42 +583,54 @@
             width: 100%;
             min-width: 100%;
         }
-
-        .laporan-title h2 {
-            font-size: 20px;
-        }
     }
 </style>
 
 
 <div class="halaman-laporan">
 
-    {{-- HEADER --}}
-    <div class="laporan-header">
-        
-            <div class="laporan-title">
+    {{-- =========================
+         BANNER UTAMA
+    ========================= --}}
 
-                <div class="laporan-icon">
-                    🎥
-                </div>
+    <div class="laporan-banner">
 
-                <div>
-                    <h2>Live Laporan Lapangan</h2>
+        <div class="laporan-banner-content">
 
-                    <p>
-                        Periksa laporan video yang dikirim oleh pekerja lapangan.
-                        Halaman ini terpisah dari riwayat deteksi APD.
-                    </p>
-                </div>
-
+            <div class="laporan-banner-label">
+                <span>●</span>
+                ADMINISTRATOR
             </div>
 
+            <h2>Manajemen Laporan Lapangan</h2>
+
+            <p>
+                Pantau dan kelola seluruh laporan video yang dikirim
+                oleh pekerja lapangan. Periksa aktivitas, lokasi,
+                waktu pelaporan, serta status pemeriksaan laporan
+                secara terpusat melalui APDMONITOR.
+            </p>
+
+        </div>
+
+        <div class="laporan-banner-action">
+
+            <div class="banner-total">
+                <small>Total Laporan</small>
+                <strong>{{ $reports->total() }}</strong>
+            </div>
+
+        </div>
+
+        <div class="banner-decoration">
+            🎥
         </div>
 
     </div>
 
 
     {{-- NOTIFIKASI --}}
+
     @if(session('success'))
         <div class="laporan-alert alert-success">
             ✓ {{ session('success') }}
@@ -474,7 +638,10 @@
     @endif
 
 
-    {{-- STATISTIK --}}
+    {{-- =========================
+         STATISTIK
+    ========================= --}}
+
     <div class="laporan-statistik">
 
         <div class="laporan-stat-card">
@@ -521,14 +688,19 @@
     </div>
 
 
-    {{-- DAFTAR LAPORAN --}}
+    {{-- =========================
+         DAFTAR LAPORAN
+    ========================= --}}
+
     <div class="laporan-card">
 
         <div class="laporan-card-heading">
 
             <div>
                 <h3>Daftar Laporan Lapangan</h3>
-                <p>Kelola dan pantau laporan video dari pekerja lapangan.</p>
+                <p>
+                    Kelola dan pantau laporan video dari pekerja lapangan.
+                </p>
             </div>
 
             <span class="jumlah-laporan">
@@ -539,6 +711,7 @@
 
 
         {{-- FILTER PENCARIAN --}}
+
         <form
             method="GET"
             action="{{ route('admin.field-reports.index') }}"
@@ -550,16 +723,15 @@
                     type="text"
                     name="cari"
                     value="{{ request('cari') }}"
-                    placeholder="🔍 Cari nama pekerja atau lokasi...">
+                    placeholder="🔍 Cari nama pekerja atau lokasi..."
+                >
 
             </div>
 
 
             <select name="status">
 
-                <option value="">
-                    Semua Status
-                </option>
+                <option value="">Semua Status</option>
 
                 <option
                     value="menunggu"
@@ -581,15 +753,19 @@
             </button>
 
 
-            <a href="{{ route('admin.field-reports.index') }}"
-               class="btn-laporan btn-reset">
+            <a
+                href="{{ route('admin.field-reports.index') }}"
+                class="btn-laporan btn-reset">
                 ↻ Reset
             </a>
 
         </form>
 
 
-        {{-- TABEL --}}
+        {{-- =========================
+             TABEL LAPORAN
+        ========================= --}}
+
         <div class="laporan-table-wrap">
 
             <table>
@@ -703,10 +879,13 @@
                                     🎥
                                 </div>
 
-                                <strong>Belum Ada Laporan Lapangan</strong>
+                                <strong>
+                                    Belum Ada Laporan Lapangan
+                                </strong>
 
                                 <p>
-                                    Belum ada laporan video yang dikirim oleh pekerja lapangan.
+                                    Belum ada laporan video yang dikirim
+                                    oleh pekerja lapangan.
                                     Laporan akan muncul di sini setelah dikirim.
                                 </p>
 
@@ -724,6 +903,7 @@
 
 
         {{-- PAGINATION --}}
+
         @if($reports->hasPages())
 
             <div class="laporan-pagination">

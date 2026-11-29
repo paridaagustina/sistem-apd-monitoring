@@ -83,86 +83,41 @@ class ApdDashboardController extends Controller
             'ULP Martapura',
         ];
 
-        /*
+                /*
         |--------------------------------------------------------------------------
-        | 3. DAFTAR 30 PETUGAS ULP GAMBUT
-        |--------------------------------------------------------------------------
-        */
-
-        $petugasGambut = [
-            'MUHAMMAD PAISAL ALPARISI',
-            'SAMSIR NUR ALAM',
-            'ALPI YANOOR',
-            'RAHMADI',
-            'TRIYONO',
-            'MUHAMMAD NOFIE',
-            'FAUZI',
-            'IMAN SAPUTRA',
-            'FAHRIANNOR',
-            'MASRI',
-            'NANANG ISWAHYUDI',
-            'MAKSUM',
-            'AGUS SUGIYONO',
-            'HANDOYO SAPUTRO',
-            'IWAN HARTONO',
-            'SUBHAN RAMADHAN PRATAMA',
-            'AHMAD RIFANI',
-            'HENDRA',
-            'MUHAMAD RENALDI',
-            'AKHMAD KAMAL FAHRIYANUR',
-            'AHMAD ANSOR',
-            'SLAMET SETIAWAN',
-            'MUHAMMAD KHALILUR RAHMAN',
-            'SUKMA KELANA PUTRA',
-            'ARJUN PRASETYO W',
-            'MUHAMMAD AGUS RIDANI',
-            'ABDUL MAJID',
-            "MUHAMMAD RAPI'I AKBAR",
-            'ASTIMAWANTO',
-            'DWI PUSPITA SARI',
-        ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | 4. DATA PETUGAS UNTUK DASHBOARD
+        | 3. SELURUH PETUGAS AKTIF
         |--------------------------------------------------------------------------
         */
 
-        $workersFromDatabase = Worker::get()->keyBy('name');
+        $workers = Worker::where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
-        $workers = collect($petugasGambut)
-            ->map(function ($name) use ($workersFromDatabase) {
+        $workersFromDatabase = $workers->keyBy('name');
 
-                $workerDatabase = $workersFromDatabase->get($name);
-
-                return (object) [
-                    'name' => $name,
-                    'photo' => $workerDatabase?->photo,
-                ];
-            });
+        $workerNames = $workers
+            ->pluck('name')
+            ->filter()
+            ->values()
+            ->all();
 
         $totalPetugas = $workers->count();
 
         /*
         |--------------------------------------------------------------------------
-        | 5. DATA PEMERIKSAAN KESEHATAN HARI INI
+        | 4. DATA PEMERIKSAAN KESEHATAN HARI INI
         |--------------------------------------------------------------------------
         */
 
         $today = now()->toDateString();
 
-        $healthChecksToday = HealthCheck::whereDate(
-            'tanggal_periksa',
-            $today
-        )->get();
-
-        // Pemeriksaan khusus petugas ULP Gambut hari ini.
-        $healthChecksGambutToday = $healthChecksToday
-            ->where('unit', 'ULP Gambut')
-            ->whereIn('nama_petugas', $petugasGambut);
+        $healthChecksToday = HealthCheck::query()
+            ->whereDate('tanggal_periksa', $today)
+            ->whereIn('nama_petugas', $workerNames)
+            ->get();
 
         // Nama petugas yang sudah diperiksa hari ini.
-        $sudahDiperiksaNames = $healthChecksGambutToday
+        $sudahDiperiksaNames = $healthChecksToday
             ->pluck('nama_petugas')
             ->filter()
             ->unique()
@@ -182,128 +137,92 @@ class ApdDashboardController extends Controller
 
         $totalBelumDiperiksaHariIni = $notExaminedWorkersToday->count();
 
-        // Total seluruh transaksi pemeriksaan hari ini.
         $totalPemeriksaanHariIni = $healthChecksToday->count();
 
         /*
         |--------------------------------------------------------------------------
-        | 6. PERSENTASE PEMERIKSAAN KESEHATAN
+        | 5. PERSENTASE PEMERIKSAAN KESEHATAN
         |--------------------------------------------------------------------------
         */
 
-        if ($totalPetugas > 0) {
+        $persenSudahDiperiksa = $totalPetugas > 0
+            ? round(($totalSudahDiperiksaHariIni / $totalPetugas) * 100, 1)
+            : 0;
 
-            $persenSudahDiperiksa = round(
-                ($totalSudahDiperiksaHariIni / $totalPetugas) * 100,
-                1
-            );
-
-            $persenBelumDiperiksa = round(
-                ($totalBelumDiperiksaHariIni / $totalPetugas) * 100,
-                1
-            );
-
-        } else {
-
-            $persenSudahDiperiksa = 0;
-            $persenBelumDiperiksa = 0;
-
-        }
+        $persenBelumDiperiksa = $totalPetugas > 0
+            ? round(($totalBelumDiperiksaHariIni / $totalPetugas) * 100, 1)
+            : 0;
 
         /*
         |--------------------------------------------------------------------------
-        | 7. TOTAL SELURUH RIWAYAT PEMERIKSAAN KESEHATAN
+        | 6. TOTAL SELURUH RIWAYAT PEMERIKSAAN KESEHATAN
         |--------------------------------------------------------------------------
         */
 
-        $totalPemeriksaanKesehatan = HealthCheck::count();
+        $totalPemeriksaanKesehatan = HealthCheck::query()
+            ->whereIn('nama_petugas', $workerNames)
+            ->count();
 
         /*
         |--------------------------------------------------------------------------
-        | 8. MONITORING KESIAPAN BEKERJA HARI INI
+        | 7. MONITORING KESIAPAN BEKERJA
         |--------------------------------------------------------------------------
         |
-        | Hanya mengambil pemeriksaan pada tanggal hari ini.
-        | Jika satu petugas diperiksa beberapa kali dalam satu hari,
-        | hanya pemeriksaan terakhirnya yang dihitung.
+        | Mengambil pemeriksaan terbaru setiap petugas pada hari ini.
+        | Jika seorang petugas diperiksa beberapa kali, hanya hasil
+        | pemeriksaan terakhirnya yang dihitung.
         |
         */
 
         $latestHealthChecksToday = HealthCheck::query()
             ->whereDate('tanggal_periksa', $today)
-            ->where('unit', 'ULP Gambut')
-            ->whereIn('nama_petugas', $petugasGambut)
+            ->whereIn('nama_petugas', $workerNames)
             ->whereNotNull('nama_petugas')
             ->where('nama_petugas', '!=', '')
-            ->whereIn('id', function ($subquery) use ($today, $petugasGambut) {
-
+            ->whereIn('id', function ($subquery) use ($today, $workerNames) {
                 $subquery->selectRaw('MAX(id)')
                     ->from('health_checks')
                     ->whereDate('tanggal_periksa', $today)
-                    ->where('unit', 'ULP Gambut')
-                    ->whereIn('nama_petugas', $petugasGambut)
+                    ->whereIn('nama_petugas', $workerNames)
                     ->whereNotNull('nama_petugas')
                     ->where('nama_petugas', '!=', '')
                     ->groupBy('nama_petugas');
-
             })
             ->get();
 
-        // Jumlah petugas dengan kesimpulan SIAP BEKERJA.
-        $totalSiapBekerjaHariIni = $latestHealthChecksToday
+        // Petugas dengan kesimpulan SIAP BEKERJA.
+        $totalSiapBekerja = $latestHealthChecksToday
             ->filter(function ($item) {
                 return strtoupper(trim($item->kesimpulan ?? '')) === 'SIAP BEKERJA';
             })
             ->count();
 
-        // Jumlah petugas dengan kesimpulan TIDAK DISARANKAN BEKERJA.
-        $totalTidakDisarankanHariIni = $latestHealthChecksToday
+        // Petugas dengan kesimpulan TIDAK DISARANKAN BEKERJA.
+        $totalTidakDisarankan = $latestHealthChecksToday
             ->filter(function ($item) {
                 return strtoupper(trim($item->kesimpulan ?? '')) === 'TIDAK DISARANKAN BEKERJA';
             })
             ->count();
 
-        // Total petugas yang memiliki kesimpulan pemeriksaan hari ini.
-        $totalPetugasDenganKesimpulanHariIni =
-            $totalSiapBekerjaHariIni + $totalTidakDisarankanHariIni;
+        // Total petugas yang mempunyai kesimpulan pemeriksaan hari ini.
+        $totalPetugasDenganKesimpulan = 
+            $totalSiapBekerja + $totalTidakDisarankan;
 
-        /*
-        |--------------------------------------------------------------------------
-        | 9. PERSENTASE KESIAPAN BEKERJA
-        |--------------------------------------------------------------------------
-        */
+        // Persentase kesiapan bekerja.
+        $persenSiapBekerja = $totalPetugasDenganKesimpulan > 0
+            ? round(($totalSiapBekerja / $totalPetugasDenganKesimpulan) * 100)
+            : 0;
 
-        if ($totalPetugasDenganKesimpulanHariIni > 0) {
+        $persenTidakDisarankan = $totalPetugasDenganKesimpulan > 0
+            ? round(($totalTidakDisarankan / $totalPetugasDenganKesimpulan) * 100)
+            : 0;
 
-            $persenSiapBekerjaHariIni = round(
-                ($totalSiapBekerjaHariIni / $totalPetugasDenganKesimpulanHariIni) * 100
-            );
-
-            $persenTidakDisarankanHariIni = round(
-                ($totalTidakDisarankanHariIni / $totalPetugasDenganKesimpulanHariIni) * 100
-            );
-
-        } else {
-
-            $persenSiapBekerjaHariIni = 0;
-            $persenTidakDisarankanHariIni = 0;
-
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | 10. NAMA VARIABEL UNTUK BLADE DASHBOARD
-        |--------------------------------------------------------------------------
-        |
-        | Blade menggunakan $totalSiapBekerja dan $totalTidakDisarankan.
-        | Karena itu, kedua variabel dibuat sebagai alias dari hasil
-        | perhitungan kesiapan bekerja hari ini.
-        |
-        */
-
-        $totalSiapBekerja = $totalSiapBekerjaHariIni;
-
-        $totalTidakDisarankan = $totalTidakDisarankanHariIni;
+        // Alias agar variabel lama tetap bisa digunakan jika diperlukan.
+        $totalSiapBekerjaHariIni = $totalSiapBekerja;
+        $totalTidakDisarankanHariIni = $totalTidakDisarankan;
+        $totalPetugasDenganKesimpulanHariIni = $totalPetugasDenganKesimpulan;
+        $persenSiapBekerjaHariIni = $persenSiapBekerja;
+        $persenTidakDisarankanHariIni = $persenTidakDisarankan;
 
         /*
         |--------------------------------------------------------------------------
@@ -337,22 +256,23 @@ class ApdDashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $topPetugas = HealthCheck::where('user_id', $userId)
-            ->selectRaw('nama_petugas, COUNT(*) as total_pemeriksaan')
-            ->whereNotNull('nama_petugas')
-            ->groupBy('nama_petugas')
-            ->orderByDesc('total_pemeriksaan')
-            ->take(5)
-            ->get()
-            ->map(function ($item) use ($workersFromDatabase) {
+        $topPetugas = HealthCheck::query()
+    ->whereIn('nama_petugas', $workerNames)
+    ->selectRaw('nama_petugas, COUNT(*) as total_pemeriksaan')
+    ->whereNotNull('nama_petugas')
+    ->groupBy('nama_petugas')
+    ->orderByDesc('total_pemeriksaan')
+    ->take(5)
+    ->get()
+    ->map(function ($item) use ($workersFromDatabase) {
 
-                $worker = $workersFromDatabase->get($item->nama_petugas);
+        $worker = $workersFromDatabase->get($item->nama_petugas);
 
-                $item->name = $item->nama_petugas;
-                $item->photo = $worker?->photo;
+        $item->name = $item->nama_petugas;
+        $item->photo = $worker?->photo;
 
-                return $item;
-            });
+        return $item;
+    });
 
         /*
         |--------------------------------------------------------------------------
@@ -360,12 +280,14 @@ class ApdDashboardController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $topUnit = HealthCheck::selectRaw('unit, COUNT(*) as total_pemeriksaan')
-            ->whereNotNull('unit')
-            ->groupBy('unit')
-            ->orderByDesc('total_pemeriksaan')
-            ->take(5)
-            ->get();
+        $topUnit = HealthCheck::query()
+    ->whereIn('nama_petugas', $workerNames)
+    ->selectRaw('unit, COUNT(*) as total_pemeriksaan')
+    ->whereNotNull('unit')
+    ->groupBy('unit')
+    ->orderByDesc('total_pemeriksaan')
+    ->take(5)
+    ->get();
 
         /*
         |--------------------------------------------------------------------------
@@ -422,7 +344,30 @@ class ApdDashboardController extends Controller
             'topPetugas',
             'topUnit',
 
-            'riwayatKesehatanHariIni'
+            'riwayatKesehatanHariIni',
+            'totalPetugas',
+'workers',
+'todayExaminedWorkers',
+'notExaminedWorkersToday',
+
+'totalSudahDiperiksaHariIni',
+'totalBelumDiperiksaHariIni',
+'totalPemeriksaanHariIni',
+
+'persenSudahDiperiksa',
+'persenBelumDiperiksa',
+
+'totalPemeriksaanKesehatan',
+
+'totalSiapBekerja',
+'totalTidakDisarankan',
+'totalPetugasDenganKesimpulan',
+
+'persenSiapBekerja',
+'persenTidakDisarankan',
+
+'topPetugas',
+'topUnit',
         ));
     }
 }

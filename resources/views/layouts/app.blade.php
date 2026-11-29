@@ -54,7 +54,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 4px 9px 32px;
+            padding: 4px 4px 22px;
             color: #142b50;
             font-size: 21px;
             font-weight: 800;
@@ -66,13 +66,11 @@
         }
 
         .brand-icon {
-            width: 43px;
-            height: 43px;
+            width: 300px;
+            height: 300px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #eaf1ff;
-            border-radius: 13px;
             font-size: 23px;
         }
 
@@ -416,10 +414,11 @@
     <aside class="sidebar">
 
         {{-- BRAND --}}
-        <div class="brand">
-            <div class="brand-icon">🛡️</div>
-            <div>APD<span>MONITOR</span></div>
-        </div>
+<div class="brand">
+    <div class="brand">
+        <img src="{{ asset('storage/logoapd.png') }}" alt="Logo APDMONITOR">
+    </div>
+</div>
 
         <div class="sidebar-label">MENU UTAMA</div>
 

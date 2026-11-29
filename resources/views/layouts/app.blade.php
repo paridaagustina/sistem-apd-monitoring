@@ -131,19 +131,19 @@
         }
 
         .sidebar-bottom {
-            border-top: 1px solid #e8edf5;
-            padding-top: 22px;
-            margin-top: auto;
-            margin-bottom: 18px;
-        }
+    border-top: 1px solid #e8edf5;
+    padding-top: 12px;
+    margin-top: 15px; /* sebelumnya auto */
+    margin-bottom: 12px;
+}
 
-        .sidebar-bottom .sidebar-label {
-            margin-bottom: 13px;
-        }
+.sidebar-bottom .sidebar-label {
+    margin-bottom: 8px;
+}
 
-        .sidebar-bottom form {
-            margin: 5px 0 0;
-        }
+.sidebar-bottom form {
+    margin: 3px 0 0;
+}
 
         .logout-link {
             color: #ef4444;

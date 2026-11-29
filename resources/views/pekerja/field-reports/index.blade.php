@@ -6,629 +6,594 @@
 @section('content')
 
 <style>
-    /* =====================================
-       LIVE LAPORAN LAPANGAN - MODERN UI
-    ===================================== */
+   
+/* ==========================================
+   APDMONITOR - LIVE LAPORAN LAPANGAN
+   MODERN PROFESSIONAL DASHBOARD
+========================================== */
 
-    .laporan-wrapper {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 8px 0 30px;
-        color: #172554;
-    }
+.laporan-wrapper {
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 8px 0 35px;
+    color: #1e293b;
+    font-family: inherit;
+}
 
-    .laporan-wrapper * {
-        box-sizing: border-box;
-    }
+.laporan-wrapper *,
+.laporan-wrapper *::before,
+.laporan-wrapper *::after {
+    box-sizing: border-box;
+}
 
-    /* HEADER */
+.laporan-wrapper button,
+.laporan-wrapper input {
+    font-family: inherit;
+}
 
-    .laporan-header {
-        position: relative;
+/* ==========================================
+   HEADER
+========================================== */
+
+.laporan-header {
+    position: relative;
         overflow: hidden;
-        padding: 30px;
+        background: linear-gradient(120deg, #1747bd, #3678ee);
+        color: white;
         border-radius: 20px;
-        margin-bottom: 24px;
-        color: white;
-        background: linear-gradient(120deg, #164e80, #087e9c);
-        box-shadow: 0 8px 24px rgba(14, 116, 144, .14);
-    }
-
-    .laporan-header::after {
-        content: "";
-        position: absolute;
-        width: 230px;
-        height: 230px;
-        right: -65px;
-        top: -110px;
-        border: 35px solid rgba(255,255,255,.08);
-        border-radius: 50%;
-    }
-
-    .header-content {
-        position: relative;
-        z-index: 1;
-    }
-
-    .header-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 7px 12px;
-        background: rgba(255,255,255,.15);
-        border: 1px solid rgba(255,255,255,.2);
-        border-radius: 30px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .6px;
-        margin-bottom: 14px;
-    }
-
-    .laporan-header h1 {
-        font-size: 25px;
-        font-weight: 800;
-        margin: 0;
-        color: white;
-    }
-
-    .laporan-header p {
-        margin: 10px 0 0;
-        color: #dbeafe;
-        font-size: 13px;
-        line-height: 1.7;
-        max-width: 650px;
-    }
-
-    /* NOTIFICATION */
-
-    .pesan-sukses,
-    .pesan-error {
-        padding: 15px 18px;
-        border-radius: 12px;
-        margin-bottom: 20px;
-        font-size: 13px;
-    }
-
-    .pesan-sukses {
-        background: #ecfdf5;
-        color: #047857;
-        border: 1px solid #a7f3d0;
-    }
-
-    .pesan-error {
-        background: #fef2f2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-    }
-
-    /* GRID */
-
-    .laporan-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr);
-        gap: 22px;
-        align-items: start;
-    }
-
-    /* CARD */
-
-    .kartu {
-        background: #ffffff;
-        border: 1px solid #e5edf6;
-        border-radius: 18px;
-        padding: 23px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .045);
-        min-width: 0;
-    }
-
-    .kartu h2 {
-        font-size: 16px;
-        font-weight: 800;
-        color: #172554;
-        margin: 0 0 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .kartu h2::before {
-        content: "";
-        width: 4px;
-        height: 20px;
-        background: #2563eb;
-        border-radius: 5px;
-    }
-
-    /* GPS PANEL */
-
-    .panel-lokasi {
-        padding: 18px;
-        background: linear-gradient(135deg, #eff6ff, #f0f9ff);
-        border: 1px solid #bfdbfe;
-        border-radius: 14px;
-        margin-bottom: 17px;
-    }
-
-    .lokasi-heading {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 10px;
-    }
-
-    .lokasi-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 11px;
-        background: #dbeafe;
-        color: #2563eb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 19px;
-        flex-shrink: 0;
-    }
-
-    .lokasi-heading h3 {
-        font-size: 14px;
-        font-weight: 800;
-        color: #1e3a8a;
-        margin: 0;
-    }
-
-    .lokasi-heading small {
-        display: block;
-        font-size: 11px;
-        color: #64748b;
-        margin-top: 4px;
-    }
-
-    #statusLokasi {
-        font-size: 12px;
-        color: #475569;
-        line-height: 1.6;
-        margin: 10px 0 14px;
-    }
-
-    /* CAMERA */
-
-    .kamera-container {
-        position: relative;
-        overflow: hidden;
-        background: #0f172a;
-        border-radius: 15px;
-        border: 1px solid #1e293b;
-        margin-bottom: 16px;
-        min-height: 260px;
-    }
-
-    .kamera-preview {
-        display: block;
-        width: 100%;
-        height: auto;
-        min-height: 260px;
-        max-height: 430px;
-        object-fit: contain;
-        background: #0f172a;
-    }
-
-    .kamera-label {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        padding: 7px 11px;
-        background: rgba(15,23,42,.75);
-        color: white;
-        border-radius: 7px;
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: .5px;
-        pointer-events: none;
-    }
-
-    /* STATUS REKAMAN */
-
-    .status-rekaman {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 13px 15px;
-        border-radius: 11px;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        font-size: 12px;
-        line-height: 1.5;
-        margin: 13px 0;
-    }
-
-    .status-dot {
-        width: 9px;
-        height: 9px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        background: #94a3b8;
-    }
-
-    /* DURATION */
-
-    .durasi-panel {
+        padding: 35px;
+        margin-bottom: 22px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 14px 16px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 11px;
-        margin-bottom: 15px;
-    }
+        gap: 25px;
+        min-height: 190px;
+        box-shadow: 0 12px 30px rgba(37, 99, 235, .15);
+}
 
-    .durasi-label {
-        color: #64748b;
-        font-size: 12px;
-        font-weight: 600;
-    }
+.laporan-header::before,
+.laporan-header::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    pointer-events: none;
+}
 
-    #durasi {
-        color: #1d4ed8;
-        font-size: 20px;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-    }
+.laporan-header::before {
+    width: 310px;
+    height: 310px;
+    right: -75px;
+    top: -155px;
+}
 
-    /* GPS INFORMATION */
+.laporan-header::after {
+    width: 220px;
+    height: 220px;
+    right: 75px;
+    bottom: -155px;
+}
 
-    .gps-info {
-        padding: 16px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        margin-bottom: 15px;
-    }
+.header-content {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+}
 
-    .gps-info-title {
-        color: #334155;
-        font-size: 12px;
-        font-weight: 800;
-        margin-bottom: 12px;
-    }
+.header-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    margin-bottom: 17px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 30px;
+    background: rgba(255,255,255,.12);
+    color: #e0f2fe;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
 
-    .gps-info-item {
-        padding: 10px 0;
-        border-bottom: 1px solid #e2e8f0;
-    }
+.laporan-header h1 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(24px, 3vw, 31px);
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
 
-    .gps-info-item:last-child {
-        border-bottom: none;
-    }
+.laporan-header p {
+    max-width: 650px;
+    margin: 11px 0 0;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 1.8;
+}
 
-    .gps-info-item small {
-        display: block;
-        color: #64748b;
-        font-size: 11px;
-        margin-bottom: 5px;
-    }
+/* ==========================================
+   NOTIFICATION
+========================================== */
 
-    .gps-info-item p {
-        color: #1e293b;
-        font-size: 12px;
-        font-weight: 700;
-        margin: 0;
-        overflow-wrap: anywhere;
-    }
+.pesan-sukses,
+.pesan-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+}
 
-    #linkPeta {
-        display: inline-block;
-        margin-top: 12px;
-        color: #2563eb;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
-    }
+.pesan-sukses {
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
 
-    #linkPeta:hover {
-        text-decoration: underline;
-    }
+.pesan-error {
+    display: block;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
 
-    /* BUTTON */
+.pesan-error ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
 
-    .tombol-laporan {
-        width: 100%;
-        padding: 13px 16px;
-        border: none;
-        border-radius: 10px;
-        margin-top: 10px;
-        cursor: pointer;
-        font-size: 13px;
-        font-weight: 800;
-        transition: all .2s ease;
-    }
+/* ==========================================
+   MAIN GRID
+========================================== */
 
-    .tombol-laporan:hover:not(:disabled) {
-        transform: translateY(-2px);
-        filter: brightness(.96);
-    }
+.laporan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, .85fr);
+    gap: 23px;
+    align-items: start;
+}
 
-    .tombol-laporan:disabled {
-        opacity: .45;
-        cursor: not-allowed;
-        transform: none;
-    }
+.kartu {
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid #e8eef5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(15,23,42,.045);
+}
 
-    .btn-mulai {
-        background: #15803d;
-        color: white;
-    }
+.kartu h2 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 0 22px;
+    color: #1747bd;
+    font-size: 16px;
+    font-weight: 800;
+}
 
-    .btn-stop {
-        background: #dc2626;
-        color: white;
-    }
+.kartu h2::before {
+    content: "";
+    width: 4px;
+    height: 21px;
+    border-radius: 5px;
+    background: #1684a5;
+}
 
-    .btn-kirim {
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: white;
-        padding: 15px;
-        margin-top: 22px;
-        box-shadow: 0 5px 13px rgba(37,99,235,.16);
-    }
+/* ==========================================
+   GPS VERIFICATION
+========================================== */
 
-    /* FORM */
+.panel-lokasi {
+    padding: 19px;
+    margin-bottom: 19px;
+    border: 1px solid #cfe5f5;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #f0f8ff, #f5fbff);
+}
 
-    .form-laporan label {
-        display: block;
-        color: #334155;
-        font-size: 12px;
-        font-weight: 700;
-        margin: 17px 0 8px;
-    }
+.lokasi-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
 
-    .form-laporan input:not([type="hidden"]):not([type="file"]) {
-        width: 100%;
-        padding: 13px 14px;
-        border: 1px solid #dbe4ef;
-        border-radius: 10px;
-        outline: none;
-        background: #fff;
-        color: #1e293b;
-        font-size: 13px;
-        transition: all .2s;
-    }
+.lokasi-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: #dceeff;
+    color: #1769a6;
+    font-size: 21px;
+}
 
-    .form-laporan input:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59,130,246,.1);
-    }
+.lokasi-heading h3 {
+    margin: 0;
+    color: #16456b;
+    font-size: 14px;
+    font-weight: 800;
+}
 
-    .form-laporan input[readonly] {
-        background: #f8fafc;
-        color: #64748b;
-        cursor: default;
-    }
+.lokasi-heading small {
+    display: block;
+    margin-top: 5px;
+    color: #71869b;
+    font-size: 11px;
+}
 
-    .form-laporan input::placeholder {
-        color: #94a3b8;
-    }
+#statusLokasi {
+    margin: 14px 0;
+    color: #52677d;
+    font-size: 12px;
+    line-height: 1.7;
+}
 
-    .form-petunjuk {
-        padding: 13px;
-        background: #eff6ff;
-        border-radius: 10px;
-        color: #1e40af;
-        font-size: 11px;
-        line-height: 1.7;
-        margin-top: 18px;
-    }
+/* ==========================================
+   CAMERA
+========================================== */
 
-    .teks-redup {
-        color: #64748b;
-        font-size: 11px;
-        line-height: 1.7;
-    }
+.kamera-container {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    margin-bottom: 17px;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at center, #263b51 0%, #0f172a 75%);
+}
 
-    /* =====================================
-       RIWAYAT LAPORAN - PREMIUM TABLE
-    ===================================== */
+.kamera-preview {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 320px;
+    max-height: 480px;
+    object-fit: contain;
+    background: transparent;
+}
+
+.kamera-label {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    background: rgba(15,23,42,.78);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    pointer-events: none;
+}
+
+/* ==========================================
+   RECORDING STATUS
+========================================== */
+
+.status-rekaman {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 49px;
+    padding: 13px 15px;
+    margin: 14px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+/* ==========================================
+   DURATION
+========================================== */
+
+.durasi-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 18px;
+    margin-bottom: 17px;
+    border: 1px solid #dceaf4;
+    border-radius: 12px;
+    background: #f4f9fd;
+}
+
+.durasi-label {
+    color: #526b82;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+#durasi {
+    color: #1747bd;
+    font-size: 23px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+}
+
+/* ==========================================
+   GPS INFORMATION
+========================================== */
+
+.gps-info {
+    padding: 18px;
+    margin-bottom: 17px;
+    border: 1px solid #e7edf3;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.gps-info-title {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf2f7;
+    color: #334e68;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.gps-info-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.gps-info-item:last-child {
+    border-bottom: none;
+}
+
+.gps-info-item small {
+    display: block;
+    margin-bottom: 6px;
+    color: #8293a5;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.gps-info-item p {
+    margin: 0;
+    color: #263d52;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#linkPeta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    color: #087ba5;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+#linkPeta:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.tombol-laporan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 47px;
+    padding: 13px 17px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 11px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+    transition: background .2s, transform .2s, box-shadow .2s;
+}
+
+.tombol-laporan:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.tombol-laporan:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-mulai {
+    color: #fff;
+    background: linear-gradient(135deg, #1747bd);
+    box-shadow: 0 4px 10px rgba(22,131,74,.14);
+}
+
+.btn-mulai:hover:not(:disabled) {
+    box-shadow: 0 7px 16px rgba(22,131,74,.2);
+}
+
+.btn-stop {
+    color: #fff;
+    background: linear-gradient(135deg, #e04444, #c62828);
+    box-shadow: 0 4px 10px rgba(220,38,38,.12);
+}
+
+.btn-kirim {
+    min-height: 51px;
+    margin-top: 22px;
+    color: #fff;
+    background: linear-gradient(135deg, #176ca2, #125482);
+    box-shadow: 0 5px 14px rgba(23,108,162,.18);
+}
+
+.btn-kirim:hover:not(:disabled) {
+    box-shadow: 0 8px 18px rgba(23,108,162,.24);
+}
+
+/* ==========================================
+   FORM
+========================================== */
+
+.form-laporan label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #344c63;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.form-laporan input:not([type="hidden"]):not([type="file"]) {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #dce5ee;
+    border-radius: 10px;
+    outline: none;
+    background: #fff;
+    color: #25394d;
+    font-size: 12px;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.form-laporan input:focus {
+    border-color: #2384b5;
+    box-shadow: 0 0 0 3px rgba(35,132,181,.1);
+}
+
+.form-laporan input[readonly] {
+    background: #f7f9fb;
+    color: #718096;
+    cursor: default;
+}
+
+.form-laporan input::placeholder {
+    color: #a0adba;
+}
+
+.form-petunjuk {
+    padding: 15px;
+    margin-top: 20px;
+    border: 1px solid #cfe5f5;
+    border-radius: 11px;
+    background: #f0f8ff;
+    color: #315b7c;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.form-petunjuk strong {
+    display: inline-block;
+    margin-bottom: 4px;
+    color: #164e75;
+    font-size: 12px;
+}
+
+.teks-redup {
+    color: #8291a1;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+    /* HISTORY */
 
     .riwayat-card {
-        margin-top: 25px;
-        padding: 25px;
-        border: 1px solid #e6edf5;
-        border-radius: 19px;
-        background: #ffffff;
-        box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+        margin-top: 23px;
     }
 
     .riwayat-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 15px;
-        margin-bottom: 22px;
+        gap: 10px;
+        margin-bottom: 18px;
     }
 
     .riwayat-header h2 {
-        margin: 0;
-        font-size: 17px;
-        font-weight: 800;
-        color: #172554;
+        margin-bottom: 0;
     }
 
     .riwayat-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
-        border-radius: 30px;
         background: #eff6ff;
         color: #2563eb;
-        border: 1px solid #dbeafe;
+        padding: 7px 11px;
+        border-radius: 20px;
         font-size: 10px;
         font-weight: 800;
-        letter-spacing: .5px;
-        white-space: nowrap;
     }
-
-    /* TABLE CONTAINER */
 
     .pembungkus-tabel {
         width: 100%;
         overflow-x: auto;
         border: 1px solid #e5edf6;
-        border-radius: 14px;
-        background: #ffffff;
+        border-radius: 12px;
     }
 
     .tabel-laporan {
         width: 100%;
-        min-width: 700px;
-        border-collapse: separate;
-        border-spacing: 0;
-        background: #ffffff;
+        min-width: 650px;
+        border-collapse: collapse;
+        background: white;
     }
 
-    /* TABLE HEADER */
-
-    .tabel-laporan thead th {
-        padding: 17px 18px;
-        background: #f1f5fb;
-        color: #475569;
-        font-size: 10px;
+    .tabel-laporan th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 11px;
         font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .65px;
+        padding: 15px;
         text-align: left;
         white-space: nowrap;
-        border-bottom: 1px solid #e2e8f0;
     }
 
-    .tabel-laporan thead th:first-child {
-        padding-left: 22px;
-    }
-
-    .tabel-laporan thead th:last-child {
-        padding-right: 22px;
-    }
-
-    /* TABLE BODY */
-
-    .tabel-laporan tbody td {
-        padding: 18px;
-        color: #475569;
-        font-size: 12px;
-        vertical-align: middle;
-        border-bottom: 1px solid #edf2f7;
-        transition: background .2s ease;
-    }
-
-    .tabel-laporan tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .tabel-laporan tbody tr {
-        transition: background .2s ease;
-    }
-
-    .tabel-laporan tbody tr:hover td {
-        background: #f5f9ff;
-    }
-
-    /* NUMBER */
-
-    .nomor-laporan {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 31px;
-        height: 31px;
-        border-radius: 9px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 11px;
-        font-weight: 800;
-    }
-
-    /* LOCATION */
-
-    .lokasi-tabel {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-        min-width: 180px;
-    }
-
-    .lokasi-tabel-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        flex-shrink: 0;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 16px;
-    }
-
-    .lokasi-tabel-info strong {
-        display: block;
-        color: #1e293b;
-        font-size: 12px;
-        font-weight: 800;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
-    }
-
-    .lokasi-tabel-info small {
-        display: block;
-        color: #94a3b8;
-        font-size: 10px;
-        margin-top: 3px;
-    }
-
-    /* DATE */
-
-    .waktu-tabel strong {
-        display: block;
+    .tabel-laporan td {
+        padding: 15px;
         color: #334155;
         font-size: 12px;
-        font-weight: 700;
+        border-top: 1px solid #edf2f7;
     }
 
-    .waktu-tabel small {
-        display: block;
-        margin-top: 4px;
-        color: #94a3b8;
-        font-size: 10px;
+    .tabel-laporan tbody tr:hover {
+        background: #f8fbff;
     }
-
-    /* DURATION */
-
-    .durasi-tabel {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 11px;
-        border-radius: 8px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        font-size: 11px;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-    }
-
-    /* STATUS */
 
     .status {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 12px;
-        border-radius: 30px;
+        display: inline-block;
+        padding: 7px 11px;
+        border-radius: 20px;
         background: #fff7ed;
-        border: 1px solid #fed7aa;
         color: #c2410c;
         font-size: 10px;
         font-weight: 800;
@@ -636,110 +601,8 @@
     }
 
     .status.hijau {
-        background: #ecfdf5;
-        border-color: #a7f3d0;
-        color: #047857;
-    }
-
-    .status-dot-tabel {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    /* EMPTY STATE */
-
-    .tabel-kosong {
-        padding: 45px 20px !important;
-        text-align: center;
-    }
-
-    .kosong-icon {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 58px;
-        height: 58px;
-        margin: 0 auto 14px;
-        border-radius: 17px;
-        background: #eff6ff;
-        font-size: 25px;
-    }
-
-    .tabel-kosong strong {
-        display: block;
-        color: #1e293b;
-        font-size: 14px;
-        font-weight: 800;
-    }
-
-    .tabel-kosong p {
-        margin: 7px 0 0;
-        color: #94a3b8;
-        font-size: 11px;
-    }
-
-    /* PAGINATION */
-
-    .riwayat-pagination {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 20px;
-    }
-
-    .riwayat-pagination-info {
-        color: #94a3b8;
-        font-size: 11px;
-    }
-
-    .riwayat-pagination nav {
-        display: flex;
-        justify-content: flex-end;
-    }
-
-    .riwayat-pagination nav > div:first-child {
-        display: none;
-    }
-
-    .riwayat-pagination nav > div:last-child {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 5px;
-    }
-
-    .riwayat-pagination nav span,
-    .riwayat-pagination nav a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 34px;
-        height: 34px;
-        padding: 0 10px;
-        border-radius: 9px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #64748b;
-        font-size: 11px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: all .2s ease;
-    }
-
-    .riwayat-pagination nav a:hover {
-        background: #eff6ff;
-        color: #2563eb;
-        border-color: #bfdbfe;
-    }
-
-    .riwayat-pagination nav span[aria-current="page"] {
-        background: #2563eb;
-        color: white;
-        border-color: #2563eb;
+        background: #dcfce7;
+        color: #15803d;
     }
 
     /* RESPONSIVE */
@@ -750,51 +613,57 @@
         }
     }
 
-    @media(max-width: 600px) {
-        .laporan-wrapper {
-            padding: 5px 0 20px;
-        }
+    .kamera-container,
+    .kamera-preview {
+        min-height: 300px;
+    }
+}
 
-        .laporan-header {
-            padding: 22px;
-            border-radius: 15px;
-        }
+/* ==========================================
+   RESPONSIVE MOBILE
+========================================== */
 
-        .laporan-header h1 {
-            font-size: 21px;
-        }
+@media (max-width: 600px) {
+    .laporan-wrapper {
+        padding: 4px 0 22px;
+    }
 
-        .kartu {
-            padding: 17px;
-            border-radius: 14px;
-        }
+    .laporan-header {
+        min-height: auto;
+        padding: 25px 21px;
+        margin-bottom: 17px;
+        border-radius: 15px;
+    }
+
+    .laporan-header h1 {
+        font-size: 23px;
+    }
+
+    .laporan-header p {
+        font-size: 12px;
+    }
+
+    .kartu {
+        padding: 18px 15px;
+        border-radius: 14px;
+    }
+
+    .kartu h2 {
+        margin-bottom: 18px;
+        font-size: 15px;
+    }
+
+    .panel-lokasi {
+        padding: 15px;
+    }
 
         .kamera-container,
         .kamera-preview {
             min-height: 220px;
         }
 
-        .riwayat-card {
-            padding: 16px;
-            border-radius: 15px;
-        }
-
         .riwayat-header {
             align-items: flex-start;
-        }
-
-        .riwayat-header h2 {
-            font-size: 15px;
-        }
-
-        .riwayat-label {
-            font-size: 9px;
-            padding: 7px 10px;
-        }
-
-        .riwayat-pagination {
-            align-items: flex-start;
-            flex-direction: column;
         }
     }
 </style>
@@ -959,151 +828,158 @@
 
         </div>
 
-        {{-- KOLOM FORM --}}
-        <div class="kartu">
+        
+{{-- KOLOM FORM --}}
+<div class="kartu">
 
-            <h2>Informasi Laporan</h2>
+    <h2>Informasi Laporan</h2>
 
-            <form
-                id="formLaporan"
-                class="form-laporan"
-                action="{{ route('pekerja.field-reports.store') }}"
-                method="POST"
-                enctype="multipart/form-data"
-            >
+    <form
+        id="formLaporan"
+        class="form-laporan"
+        action="{{ route('pekerja.field-reports.store') }}"
+        method="POST"
+        enctype="multipart/form-data"
+    >
 
-                @csrf
+        @csrf
 
-                <label for="location_name">
-                    Nama atau Keterangan Lokasi
-                </label>
+        {{-- NAMA PEKERJAAN --}}
+        <label for="job_name">
+            Nama Pekerjaan
+        </label>
 
-                <input
-                    type="text"
-                    id="location_name"
-                    name="location_name"
-                    maxlength="255"
-                    placeholder="Contoh: Proyek Gedung A"
-                    value="{{ old('location_name') }}"
-                    required
-                >
+        <input
+            type="text"
+            id="job_name"
+            name="job_name"
+            maxlength="255"
+            placeholder="Contoh: Pemasangan Instalasi CCTV"
+            value="{{ old('job_name') }}"
+            required
+        >
 
-                <label for="latitudeTampil">
-                    Latitude GPS
-                </label>
+        {{-- PERUSAHAAN --}}
+        <label for="company_name">
+            Perusahaan
+        </label>
 
-                <input
-                    type="text"
-                    id="latitudeTampil"
-                    readonly
-                    placeholder="Menunggu verifikasi lokasi"
-                >
+        <input
+            type="text"
+            id="company_name"
+            name="company_name"
+            maxlength="255"
+            placeholder="Masukkan nama perusahaan"
+            value="{{ old('company_name') }}"
+            required
+        >
 
-                <label for="longitudeTampil">
-                    Longitude GPS
-                </label>
+        {{-- NOMOR WP --}}
+        <label for="wp_number">
+            Nomor WP
+        </label>
 
-                <input
-                    type="text"
-                    id="longitudeTampil"
-                    readonly
-                    placeholder="Menunggu verifikasi lokasi"
-                >
+        <input
+            type="text"
+            id="wp_number"
+            name="wp_number"
+            maxlength="100"
+            placeholder="Masukkan nomor WP"
+            value="{{ old('wp_number') }}"
+            required
+        >
 
-                <input
-                    type="hidden"
-                    id="latitude"
-                    name="latitude"
-                >
+        {{-- LOKASI PEKERJAAN --}}
+        <label for="location_name">
+            Lokasi Pekerjaan
+        </label>
 
-                <input
-                    type="hidden"
-                    id="longitude"
-                    name="longitude"
-                >
+        <input
+            type="text"
+            id="location_name"
+            name="location_name"
+            maxlength="255"
+            placeholder="Contoh: Area Produksi / Workshop"
+            value="{{ old('location_name') }}"
+            required
+        >
 
-                <input
-                    type="hidden"
-                    id="location_accuracy"
-                    name="location_accuracy"
-                >
+        {{-- DATA GPS OTOMATIS --}}
+        <input
+            type="hidden"
+            id="latitude"
+            name="latitude"
+        >
 
-                <label for="waktuMulaiTampil">
-                    Waktu Mulai
-                </label>
+        <input
+            type="hidden"
+            id="longitude"
+            name="longitude"
+        >
 
-                <input
-                    type="text"
-                    id="waktuMulaiTampil"
-                    readonly
-                    placeholder="Otomatis ketika mulai merekam"
-                >
+        <input
+            type="hidden"
+            id="location_accuracy"
+            name="location_accuracy"
+        >
 
-                <label for="waktuSelesaiTampil">
-                    Waktu Selesai
-                </label>
+        {{-- WAKTU REKAMAN --}}
+        <input
+            type="hidden"
+            id="started_at"
+            name="started_at"
+        >
 
-                <input
-                    type="text"
-                    id="waktuSelesaiTampil"
-                    readonly
-                    placeholder="Otomatis ketika rekaman dihentikan"
-                >
+        <input
+            type="hidden"
+            id="ended_at"
+            name="ended_at"
+        >
 
-                <input
-                    type="hidden"
-                    id="started_at"
-                    name="started_at"
-                >
+        <input
+            type="hidden"
+            id="video_duration"
+            name="video_duration"
+        >
 
-                <input
-                    type="hidden"
-                    id="ended_at"
-                    name="ended_at"
-                >
+        {{-- VIDEO --}}
+        <input
+            type="file"
+            id="videoFile"
+            name="video"
+            accept="video/webm,video/mp4,video/quicktime"
+            hidden
+            required
+        >
 
-                <input
-                    type="hidden"
-                    id="video_duration"
-                    name="video_duration"
-                >
-
-                <input
-                    type="file"
-                    id="videoFile"
-                    name="video"
-                    accept="video/webm,video/mp4,video/quicktime"
-                    hidden
-                    required
-                >
-
-                <div class="form-petunjuk">
-                    <strong>Informasi Pengiriman</strong><br>
-                    Pastikan nama lokasi telah diisi, koordinat GPS
-                    tersedia, dan video berhasil direkam sebelum
-                    mengirim laporan kepada admin.
-                </div>
-
-                <button
-                    type="submit"
-                    id="btnKirim"
-                    class="tombol-laporan btn-kirim"
-                    disabled
-                >
-                    ↑ Kirim Laporan
-                </button>
-
-                <p
-                    id="statusUpload"
-                    class="teks-redup"
-                    style="margin-top:12px;"
-                ></p>
-
-            </form>
-
+        {{-- PETUNJUK --}}
+        <div class="form-petunjuk">
+            <strong>Informasi Pengiriman</strong><br>
+            Pastikan nama pekerjaan, perusahaan, nomor WP,
+            dan lokasi pekerjaan telah diisi. Sistem juga
+            akan menyertakan koordinat GPS serta video
+            dokumentasi lapangan secara otomatis.
         </div>
 
-    </div>
+        <button
+            type="submit"
+            id="btnKirim"
+            class="tombol-laporan btn-kirim"
+            disabled
+        >
+            ↑ Kirim Laporan
+        </button>
+
+        <p
+            id="statusUpload"
+            class="teks-redup"
+            style="margin-top:12px;"
+        ></p>
+
+    </form>
+
+</div>
+
 
     {{-- =====================================
          RIWAYAT LAPORAN - PREMIUM TABLE

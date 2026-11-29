@@ -22,14 +22,16 @@
     .ccv-header {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(120deg, #164e63, #0e7490, #0f7895);
+        background: linear-gradient(120deg, #1747bd, #3678ee);
         color: #ffffff;
         padding: 30px 32px;
         border-radius: 18px;
         margin-bottom: 24px;
-        box-shadow: 0 8px 24px rgba(14, 116, 144, .13);
+        box-shadow: 0 12px 30px rgba(37, 99, 235, .15);
     }
 
+ 
+        
     .ccv-header::after {
         content: "";
         position: absolute;

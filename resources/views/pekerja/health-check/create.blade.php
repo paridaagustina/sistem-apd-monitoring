@@ -23,7 +23,7 @@
     .health-header {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(115deg, #164e63, #087e9b);
+        background: linear-gradient(120deg, #1747bd, #3678ee);
         color: white;
         padding: 35px 32px;
         border-radius: 19px;
@@ -32,7 +32,7 @@
         display: flex;
         align-items: center;
         gap: 22px;
-        box-shadow: 0 8px 20px rgba(12, 100, 130, .12);
+        box-shadow: 0 12px 30px rgba(37, 99, 235, .15);
     }
 
     .health-header::after {

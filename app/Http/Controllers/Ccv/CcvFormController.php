@@ -12,7 +12,8 @@ use Illuminate\Validation\Rule;
 class CcvFormController extends Controller
 {
     /**
-     * Pertanyaan RC1 - Bekerja Pada Jaringan Tidak Bertegangan.
+     * PERTANYAAN RC1
+     * Bekerja Pada Jaringan Tidak Bertegangan.
      */
     private function questionsRC1(): array
     {
@@ -41,7 +42,8 @@ class CcvFormController extends Controller
     }
 
     /**
-     * Pertanyaan RC2 - Bekerja Pada Ketinggian.
+     * PERTANYAAN RC2
+     * Bekerja Pada Ketinggian.
      */
     private function questionsRC2(): array
     {
@@ -65,41 +67,31 @@ class CcvFormController extends Controller
     }
 
     /**
-     * Pertanyaan RC3 - Bekerja Pada Jaringan Bertegangan.
+     * PERTANYAAN RC3
+     * Bekerja Pada Jaringan Bertegangan.
+     *
+     * Key disesuaikan dengan input pada Blade:
+     * rc3_answers[work_method]
+     * rc3_answers[insulated_tools]
      */
     private function questionsRC3(): array
     {
         return [
             [
-                'key' => 'rc3_metode_kerja',
-                'text' => 'Memastikan memiliki Metode pekerjaan dalam keadaan bertegangan pada (SR / JTR / JTM).',
+                'key' => 'work_method',
+                'text' => 'Memastikan memiliki metode pekerjaan dalam keadaan bertegangan pada (SR / JTR / JTM).',
                 'evidence' => null,
             ],
             [
-                'key' => 'rc3_apd',
+                'key' => 'apd',
                 'text' => 'Menggunakan APD (Sarung Tangan Berisolasi, Sepatu Safety, Helm) pada saat pekerjaan.',
                 'evidence' => 'rc3_apd',
+                'answer' => 'foto_diunggah',
             ],
             [
-                'key' => 'rc3_alat_kerja_berisolasi',
-                'text' => 'Menggunakan Alat kerja berisolasi.',
+                'key' => 'insulated_tools',
+                'text' => 'Menggunakan alat kerja berisolasi.',
                 'evidence' => null,
-            ],
-        ];
-    }
-
-    /**
-     * Pertanyaan tambahan pada RC3.
-     */
-    private function questionRC3OtherRisk(): array
-    {
-        return [
-            'key' => 'rc3_aktivitas_risiko_lain',
-            'text' => 'Apakah masih ada aktivitas observasi risiko lainnya pada pekerjaan ini selain bekerja pada jaringan bertegangan?',
-            'options' => [
-                'ada_tidak_bertegangan' => 'Ada, bekerja pada jaringan tidak bertegangan.',
-                'ada_ketinggian' => 'Ada, bekerja pada ketinggian.',
-                'tidak_ada' => 'Tidak ada.',
             ],
         ];
     }
@@ -112,13 +104,11 @@ class CcvFormController extends Controller
         $questions = $this->questionsRC1();
         $questionsRC2 = $this->questionsRC2();
         $questionsRC3 = $this->questionsRC3();
-        $rc3Question = $this->questionRC3OtherRisk();
 
         return view('pekerja.ccv.create', compact(
             'questions',
             'questionsRC2',
-            'questionsRC3',
-            'rc3Question'
+            'questionsRC3'
         ));
     }
 
@@ -127,6 +117,9 @@ class CcvFormController extends Controller
      */
     public function store(Request $request)
     {
+        /*
+         * Validasi pilihan RC.
+         */
         $request->validate([
             'selected_rc' => [
                 'required',
@@ -139,16 +132,57 @@ class CcvFormController extends Controller
 
         $selectedRC = $request->input('selected_rc');
 
+        /*
+         * Validasi identitas observer dan pekerjaan.
+         */
         $rules = [
-            'observer_name' => ['required', 'string', 'max:255'],
-            'company' => ['required', 'string', 'max:255'],
-            'position' => ['required', 'string', 'max:255'],
-            'department' => ['nullable', 'string', 'max:255'],
+            'observer_name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
 
-            'work_location' => ['required', 'string', 'max:255'],
-            'work_order_number' => ['nullable', 'string', 'max:255'],
-            'executing_unit' => ['required', 'string', 'max:255'],
-            'customer_service_unit' => ['nullable', 'string', 'max:255'],
+            'company' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'position' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'department' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'work_location' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'work_order_number' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'executing_unit' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'customer_service_unit' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
 
             'supervisor_present' => [
                 'required',
@@ -156,169 +190,149 @@ class CcvFormController extends Controller
             ],
         ];
 
+        /*
+         * Ambil daftar pertanyaan.
+         */
         $questionsRC1 = $this->questionsRC1();
         $questionsRC2 = $this->questionsRC2();
         $questionsRC3 = $this->questionsRC3();
-        $rc3Question = $this->questionRC3OtherRisk();
 
         /*
-         * Validasi pertanyaan dan foto RC1.
+         * Tentukan kelompok jawaban berdasarkan RC.
          */
-        if ($selectedRC === 'RC1') {
-            foreach ($questionsRC1 as $question) {
-                $rules['answers.' . $question['key']] = [
-                    'required',
-                    Rule::in(['ya', 'tidak']),
-                ];
+        $answerPrefix = match ($selectedRC) {
+            'RC1' => 'answers',
+            'RC2' => 'rc2_answers',
+            'RC3' => 'rc3_answers',
+        };
 
-                if ($question['evidence']) {
-                    $rules['evidence.' . $question['evidence']] = [
-                        'required',
-                        'image',
-                        'max:10240',
-                    ];
-                }
+        $selectedQuestions = match ($selectedRC) {
+            'RC1' => $questionsRC1,
+            'RC2' => $questionsRC2,
+            'RC3' => $questionsRC3,
+        };
+
+        /*
+         * Validasi jawaban pertanyaan.
+         *
+         * RC1: answers[key]
+         * RC2: rc2_answers[key]
+         * RC3: rc3_answers[key]
+         */
+        foreach ($selectedQuestions as $question) {
+
+            // Pertanyaan yang hanya membutuhkan dokumentasi foto
+            // tidak membutuhkan jawaban Ya/Tidak.
+            if (isset($question['answer'])) {
+                continue;
             }
 
-            $rules['evidence.rc1_pelaksanaan'] = [
+            $rules[
+                $answerPrefix . '.' . $question['key']
+            ] = [
                 'required',
-                'image',
-                'max:10240',
+                Rule::in(['ya', 'tidak']),
             ];
         }
 
         /*
-         * Validasi pertanyaan dan foto RC2.
+         * Validasi foto untuk setiap pertanyaan.
          */
-        if ($selectedRC === 'RC2') {
-            foreach ($questionsRC2 as $question) {
-                $rules['answers.' . $question['key']] = [
+        foreach ($selectedQuestions as $question) {
+
+            if (!empty($question['evidence'])) {
+
+                $rules[
+                    'evidence.' . $question['evidence']
+                ] = [
                     'required',
-                    Rule::in(['ya', 'tidak']),
+                    'image',
+                    'mimes:jpg,jpeg,png,webp',
+                    'max:10240',
                 ];
-
-                if ($question['evidence']) {
-                    $rules['evidence.' . $question['evidence']] = [
-                        'required',
-                        'image',
-                        'max:10240',
-                    ];
-                }
             }
-
-            $rules['evidence.rc2_pelaksanaan'] = [
-                'required',
-                'image',
-                'max:10240',
-            ];
         }
 
         /*
-         * Validasi pertanyaan dan foto RC3.
+         * Validasi foto dokumentasi pelaksanaan.
          */
-        if ($selectedRC === 'RC3') {
-            foreach ($questionsRC3 as $question) {
-                $rules['answers.' . $question['key']] = [
-                    'required',
-                    Rule::in(['ya', 'tidak']),
-                ];
+        $finalEvidenceKey = strtolower($selectedRC) . '_pelaksanaan';
 
-                if ($question['evidence']) {
-                    $rules['evidence.' . $question['evidence']] = [
-                        'required',
-                        'image',
-                        'max:10240',
-                    ];
-                }
-            }
+        $rules[
+            'evidence.' . $finalEvidenceKey
+        ] = [
+            'required',
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'max:10240',
+        ];
 
-            $rules['evidence.rc3_pelaksanaan'] = [
-                'required',
-                'image',
-                'max:10240',
-            ];
-
-            $rules['rc3_answer'] = [
-                'required',
-                Rule::in(array_keys($rc3Question['options'])),
-            ];
-        }
-
+        /*
+         * Jalankan seluruh validasi.
+         */
         $validated = $request->validate($rules, [
             'required' => ':attribute wajib diisi.',
             'image' => 'Bukti harus berupa file gambar.',
+            'mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
             'max' => 'Ukuran gambar maksimal 10 MB.',
-            'answers.*.in' => 'Pilih YA atau TIDAK.',
-            'rc3_answer.in' => 'Pilihan jawaban aktivitas risiko lainnya tidak valid.',
+            'in' => 'Pilihan jawaban tidak valid.',
+        ], [
+            'observer_name' => 'Nama Observer',
+            'company' => 'Perusahaan',
+            'position' => 'Jabatan Observer',
+            'work_location' => 'Lokasi Pekerjaan',
+            'executing_unit' => 'Unit Pelaksana',
+            'supervisor_present' => 'Fungsi Pengawas',
+            'selected_rc' => 'Risk Containment',
         ]);
 
+        /*
+         * Menampung file yang berhasil diunggah.
+         * Digunakan untuk menghapus file jika penyimpanan database gagal.
+         */
         $storedFiles = [];
 
         DB::beginTransaction();
 
         try {
+
+            /*
+             * SIMPAN DATA OBSERVASI.
+             */
             $observation = CcvObservation::create([
                 'user_id' => $request->user()->id,
+
                 'observer_name' => $validated['observer_name'],
                 'company' => $validated['company'],
                 'position' => $validated['position'],
                 'department' => $validated['department'] ?? null,
 
                 'unit_induk' => 'UID KALSELTENG',
+
                 'work_location' => $validated['work_location'],
                 'work_order_number' => $validated['work_order_number'] ?? null,
                 'executing_unit' => $validated['executing_unit'],
                 'customer_service_unit' => $validated['customer_service_unit'] ?? null,
 
                 'supervisor_present' => $validated['supervisor_present'] === 'ya',
+
                 'risk_code' => $selectedRC,
                 'other_risk' => null,
                 'submitted_at' => now(),
             ]);
 
             /*
-             * Simpan jawaban dan bukti foto sesuai RC yang dipilih.
+             * SIMPAN JAWABAN DAN FOTO RC TERPILIH.
              */
-            if ($selectedRC === 'RC1') {
-                $this->saveRiskAnswers(
-                    $request,
-                    $observation,
-                    'RC1',
-                    $questionsRC1,
-                    'evidence.rc1_pelaksanaan',
-                    $storedFiles
-                );
-            }
-
-            if ($selectedRC === 'RC2') {
-                $this->saveRiskAnswers(
-                    $request,
-                    $observation,
-                    'RC2',
-                    $questionsRC2,
-                    'evidence.rc2_pelaksanaan',
-                    $storedFiles
-                );
-            }
-
-            if ($selectedRC === 'RC3') {
-                $this->saveRiskAnswers(
-                    $request,
-                    $observation,
-                    'RC3',
-                    $questionsRC3,
-                    'evidence.rc3_pelaksanaan',
-                    $storedFiles
-                );
-
-                // Simpan pertanyaan tambahan aktivitas risiko lainnya.
-                $observation->answers()->create([
-                    'risk_code' => 'RC3',
-                    'question_key' => $rc3Question['key'],
-                    'question_text' => $rc3Question['text'],
-                    'answer' => $validated['rc3_answer'],
-                ]);
-            }
+            $this->saveRiskAnswers(
+                $request,
+                $observation,
+                $selectedRC,
+                $selectedQuestions,
+                $answerPrefix,
+                $finalEvidenceKey,
+                $storedFiles
+            );
 
             DB::commit();
 
@@ -329,47 +343,87 @@ class CcvFormController extends Controller
                     "Laporan CCV {$selectedRC} berhasil dikirim."
                 );
 
-        } catch (\Throwable $e) {
-            DB::rollBack();
+        
+} catch (\Throwable $e) {
 
-            if (!empty($storedFiles)) {
-                Storage::disk('public')->delete($storedFiles);
-            }
+    DB::rollBack();
 
-            report($e);
+    // Hapus foto jika penyimpanan database gagal.
+    if (!empty($storedFiles)) {
+        Storage::disk('public')->delete($storedFiles);
+    }
 
-            return back()
-                ->withInput()
-                ->with(
-                    'error',
-                    'Laporan CCV gagal disimpan. Silakan coba lagi.'
-                );
-        }
+    // Catat error lengkap di log Laravel.
+    \Illuminate\Support\Facades\Log::error(
+        'Gagal menyimpan formulir CCV',
+        [
+            'user_id' => auth()->id(),
+            'risk_code' => $selectedRC ?? null,
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]
+    );
+
+    // Tampilkan pesan error asli hanya ketika APP_DEBUG aktif.
+    $message = config('app.debug')
+        ? 'Gagal menyimpan CCV: ' . $e->getMessage()
+        : 'Laporan CCV gagal disimpan. Silakan hubungi administrator.';
+
+    return back()
+        ->withInput()
+        ->with('error', $message);
+}
+
     }
 
     /**
-     * Menyimpan jawaban pertanyaan dan bukti foto untuk masing-masing RC.
+     * Menyimpan jawaban pertanyaan dan bukti foto.
      */
     private function saveRiskAnswers(
         Request $request,
         CcvObservation $observation,
         string $riskCode,
         array $questions,
+        string $answerPrefix,
         string $finalEvidenceKey,
         array &$storedFiles
     ): void {
-        foreach ($questions as $question) {
+
+        foreach ($questions as $index => $question) {
+
+            /*
+             * Ambil jawaban dari input sesuai RC.
+             *
+             * Untuk pertanyaan dokumentasi foto RC3,
+             * jawaban otomatis diisi foto_diunggah.
+             */
+            if (isset($question['answer'])) {
+
+                $answerValue = $question['answer'];
+
+            } else {
+
+                $answerValue = $request->input(
+                    $answerPrefix . '.' . $question['key']
+                );
+            }
+
+            /*
+             * Simpan jawaban ke tabel detail.
+             */
             $answer = $observation->answers()->create([
                 'risk_code' => $riskCode,
                 'question_key' => $question['key'],
                 'question_text' => $question['text'],
-                'answer' => $request->input(
-                    'answers.' . $question['key']
-                ),
+                'answer' => $answerValue,
             ]);
 
-            // Simpan foto yang terkait langsung dengan pertanyaan.
-            if ($question['evidence']) {
+            /*
+             * Simpan foto yang terkait dengan pertanyaan.
+             */
+            if (!empty($question['evidence'])) {
+
                 $file = $request->file(
                     'evidence.' . $question['evidence']
                 );
@@ -383,9 +437,15 @@ class CcvFormController extends Controller
                 }
             }
 
-            // Foto pelaksanaan disimpan pada jawaban pertanyaan terakhir.
-            if ($question === end($questions)) {
-                $finalFile = $request->file($finalEvidenceKey);
+            /*
+             * Foto dokumentasi pelaksanaan disimpan
+             * pada jawaban pertanyaan terakhir.
+             */
+            if ($index === count($questions) - 1) {
+
+                $finalFile = $request->file(
+                    'evidence.' . $finalEvidenceKey
+                );
 
                 if ($finalFile) {
                     $this->saveEvidence(
@@ -399,13 +459,14 @@ class CcvFormController extends Controller
     }
 
     /**
-     * Menyimpan bukti foto.
+     * Menyimpan file bukti ke storage public.
      */
     private function saveEvidence(
         $answer,
         $file,
         array &$storedFiles
     ): void {
+
         $path = $file->store('ccv-evidence', 'public');
 
         $storedFiles[] = $path;

@@ -18,11 +18,12 @@
         box-sizing: border-box;
     }
 
+    /* HEADER */
     .ccv-header {
         position: relative;
         overflow: hidden;
         background: linear-gradient(120deg, #1747bd, #3678ee);
-        color: #ffffff;
+        color: #fff;
         padding: 30px 32px;
         border-radius: 18px;
         margin-bottom: 24px;
@@ -56,13 +57,13 @@
         z-index: 1;
     }
 
-    .ccv-header .ccv-badge {
+    .ccv-badge {
         display: inline-flex;
         align-items: center;
         gap: 7px;
         background: rgba(255,255,255,.17);
         border: 1px solid rgba(255,255,255,.25);
-        color: #ffffff;
+        color: #fff;
         padding: 8px 13px;
         border-radius: 30px;
         font-size: 12px;
@@ -71,6 +72,7 @@
         z-index: 1;
     }
 
+    /* ALERT */
     .ccv-alert {
         padding: 15px 18px;
         border-radius: 12px;
@@ -83,8 +85,9 @@
         margin-top: 8px;
     }
 
+    /* CARD */
     .ccv-card {
-        background: #ffffff;
+        background: #fff;
         padding: 27px;
         border-radius: 17px;
         margin-bottom: 22px;
@@ -118,6 +121,7 @@
         font-weight: 800;
     }
 
+    /* FORM INPUT */
     .ccv-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -157,7 +161,7 @@
         padding: 11px 14px;
         border: 1px solid #dce4ef;
         border-radius: 10px;
-        background: #ffffff;
+        background: #fff;
         color: #26364d;
         font-family: inherit;
         font-size: 13px;
@@ -181,6 +185,7 @@
         color: #a0aec0;
     }
 
+    /* QUESTION */
     .question {
         padding: 21px 0;
         border-bottom: 1px solid #edf1f7;
@@ -217,6 +222,7 @@
         font-weight: 800;
     }
 
+    /* RADIO */
     .answer-options {
         display: flex;
         align-items: center;
@@ -239,7 +245,7 @@
         padding: 11px 17px;
         border: 1px solid #dce4ef;
         border-radius: 10px;
-        background: #ffffff;
+        background: #fff;
         color: #475569;
         font-size: 13px;
         font-weight: 700;
@@ -267,6 +273,7 @@
         color: #0e7490;
     }
 
+    /* EVIDENCE */
     .evidence-box {
         margin-top: 18px;
         padding: 17px;
@@ -287,7 +294,7 @@
         display: block;
         width: 100%;
         padding: 11px;
-        background: #ffffff;
+        background: #fff;
         border: 1px solid #dce4ef;
         border-radius: 9px;
         color: #475569;
@@ -308,18 +315,20 @@
         line-height: 1.5;
     }
 
+    /* DOCUMENTATION */
     .documentation-question {
         background: #f0fdfa;
         border: 1px solid #ccece8;
         border-radius: 13px;
         padding: 20px;
-        margin-top: 15px;
+        margin-top: 20px;
     }
 
     .documentation-question .question-title {
         color: #115e59;
     }
 
+    /* RISK DESCRIPTION */
     .risk-description {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
@@ -339,29 +348,28 @@
         margin-bottom: 0;
     }
 
-    .risk-note {
-        background: #f0fdfa;
-        border: 1px solid #ccece8;
-        border-radius: 12px;
-        padding: 17px;
-        margin-top: 18px;
-        color: #115e59;
-        font-size: 13px;
-        line-height: 1.7;
-    }
-
-    .risk-note p {
-        margin: 7px 0 0;
-    }
-
+    /* RC SECTION */
     .rc-section {
         display: none;
+        animation: rcFadeIn .3s ease;
     }
 
     .rc-section fieldset {
         min-width: 0;
     }
 
+    @keyframes rcFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* SUBMIT */
     .ccv-actions {
         display: flex;
         justify-content: flex-end;
@@ -378,7 +386,7 @@
         min-height: 48px;
         padding: 13px 25px;
         background: linear-gradient(135deg, #0e7490, #164e63);
-        color: #ffffff;
+        color: #fff;
         border: none;
         border-radius: 11px;
         font-family: inherit;
@@ -395,6 +403,13 @@
         box-shadow: 0 8px 18px rgba(14, 116, 144, .23);
     }
 
+    .btn-submit:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* RESPONSIVE */
     @media (max-width: 700px) {
         .ccv-wrapper {
             margin-top: 5px;
@@ -452,6 +467,10 @@
         .btn-submit {
             width: 100%;
         }
+
+        .rc-section {
+            width: 100%;
+        }
     }
 
     @media (max-width: 400px) {
@@ -477,22 +496,25 @@
         </span>
     </div>
 
-    {{-- NOTIFIKASI --}}
+    {{-- NOTIFIKASI SUCCESS --}}
     @if(session('success'))
         <div class="alert alert-success ccv-alert">
             ✓ {{ session('success') }}
         </div>
     @endif
 
+    {{-- NOTIFIKASI ERROR --}}
     @if(session('error'))
         <div class="alert alert-danger ccv-alert">
             {{ session('error') }}
         </div>
     @endif
 
+    {{-- VALIDASI ERROR --}}
     @if($errors->any())
         <div class="alert alert-danger ccv-alert">
             <strong>Periksa kembali formulir:</strong>
+
             <ul>
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -508,7 +530,9 @@
 
         @csrf
 
-        {{-- 1. IDENTITAS OBSERVER --}}
+        {{-- =========================================
+             1. IDENTITAS OBSERVER
+        ========================================== --}}
         <div class="ccv-card">
 
             <h5>
@@ -624,7 +648,10 @@
             </div>
         </div>
 
-        {{-- 2. INFORMASI PEKERJAAN --}}
+
+        {{-- =========================================
+             2. INFORMASI PEKERJAAN
+        ========================================== --}}
         <div class="ccv-card">
 
             <h5>
@@ -691,7 +718,6 @@
                     </select>
                 </div>
 
-                {{-- DROPDOWN NAMA UNIT LAYANAN PELANGGAN --}}
                 <div class="ccv-field">
                     <label class="ccv-label">
                         Nama Unit Layanan Pelanggan
@@ -722,7 +748,10 @@
             </div>
         </div>
 
-        {{-- 3. RC - RISK CONTAINMENT --}}
+
+        {{-- =========================================
+             3. RISK CONTAINMENT
+        ========================================== --}}
         <div class="ccv-card">
 
             <h5>
@@ -733,19 +762,22 @@
             <div class="risk-description">
 
                 <p>
-                    Mohon pengisian berdasarkan <strong>kondisi aktual di lapangan</strong>.
-                    Observasi ini dilakukan untuk mendapatkan data risiko yang terjadi
-                    di lapangan/area pekerjaan. Data yang Anda masukkan akan sangat
-                    berguna dalam tujuan kita <strong>mengendalikan risiko pekerjaan
-                    dan mencegah terjadinya kecelakaan kerja.</strong>
+                    Mohon pengisian berdasarkan
+                    <strong>kondisi aktual di lapangan</strong>.
+                    Observasi ini dilakukan untuk mendapatkan data risiko
+                    yang terjadi di lapangan/area pekerjaan. Data yang Anda
+                    masukkan akan sangat berguna dalam tujuan kita
+                    <strong>mengendalikan risiko pekerjaan dan mencegah
+                    terjadinya kecelakaan kerja.</strong>
                 </p>
 
                 <p>
                     <strong>Catatan Pengisian:</strong><br>
-                    <strong>Ya</strong>, apabila pada aktual pekerjaan sesuai dengan
-                    list observasi yang ditanyakan.<br>
-                    <strong>Tidak</strong>, apabila pada aktual pekerjaan tidak sesuai
-                    dengan list observasi yang ditanyakan.
+                    <strong>Ya</strong>, apabila pada aktual pekerjaan sesuai
+                    dengan list observasi yang ditanyakan.<br>
+
+                    <strong>Tidak</strong>, apabila pada aktual pekerjaan
+                    tidak sesuai dengan list observasi yang ditanyakan.
                 </p>
 
             </div>
@@ -767,6 +799,7 @@
                                value="ya"
                                {{ old('supervisor_present') == 'ya' ? 'checked' : '' }}
                                required>
+
                         <span>YA</span>
                     </label>
 
@@ -776,6 +809,7 @@
                                value="tidak"
                                {{ old('supervisor_present') == 'tidak' ? 'checked' : '' }}
                                required>
+
                         <span>TIDAK</span>
                     </label>
 
@@ -805,7 +839,6 @@
                         </span>
                     </label>
 
-                    {{-- PILIHAN RC2 BARU --}}
                     <label class="answer-option">
                         <input type="radio"
                                name="selected_rc"
@@ -835,7 +868,10 @@
 
         </div>
 
-        {{-- 4. RC1 --}}
+
+        {{-- =========================================
+             4. RC1
+        ========================================== --}}
         <div class="ccv-card rc-section" id="sectionRC1">
 
             <h5>
@@ -856,6 +892,7 @@
                             </span>
 
                             {{ $question['text'] }}
+                            <span class="required-mark">*</span>
                         </div>
 
                         <div class="answer-options">
@@ -894,12 +931,13 @@
                                 <input type="file"
                                        name="evidence[{{ $question['evidence'] }}]"
                                        class="ccv-file"
-                                       accept="image/*"
+                                       accept="image/jpeg,image/png,image/webp"
                                        required>
 
                                 <small class="evidence-help">
                                     Unggah foto sebagai bukti pelaksanaan.
-                                    Format gambar yang diperbolehkan.
+                                    Format JPG, JPEG, PNG, atau WEBP.
+                                    Maksimal 10 MB.
                                 </small>
 
                             </div>
@@ -927,11 +965,12 @@
                         <input type="file"
                                name="evidence[rc1_pelaksanaan]"
                                class="ccv-file"
-                               accept="image/*"
+                               accept="image/jpeg,image/png,image/webp"
                                required>
 
                         <small class="evidence-help">
                             Unggah foto dokumentasi pelaksanaan pekerjaan RC1.
+                            Maksimal 10 MB.
                         </small>
 
                     </div>
@@ -941,11 +980,130 @@
             </fieldset>
         </div>
 
-        {{-- 5. RC3 --}}
-        <div class="ccv-card rc-section" id="sectionRC3">
+
+        {{-- =========================================
+             5. RC2
+        ========================================== --}}
+        <div class="ccv-card rc-section" id="sectionRC2">
 
             <h5>
                 <span class="section-number">05</span>
+                RC2 - Bekerja Pada Ketinggian
+            </h5>
+
+            <p style="font-size:13px;color:#475569;margin-bottom:20px;">
+                Observasi CCV: Bekerja Pada Ketinggian
+            </p>
+
+            <fieldset id="fieldsetRC2"
+                      style="border:0;padding:0;margin:0;">
+
+                @foreach($questionsRC2 as $index => $question)
+
+                    <div class="question">
+
+                        <div class="question-title">
+                            <span class="question-number">
+                                {{ $index + 1 }}
+                            </span>
+
+                            {{ $question['text'] }}
+                            <span class="required-mark">*</span>
+                        </div>
+
+                        <div class="answer-options">
+
+                            <label class="answer-option">
+                                <input type="radio"
+                                       name="rc2_answers[{{ $question['key'] }}]"
+                                       value="ya"
+                                       {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                                       required>
+
+                                <span>Ya</span>
+                            </label>
+
+                            <label class="answer-option">
+                                <input type="radio"
+                                       name="rc2_answers[{{ $question['key'] }}]"
+                                       value="tidak"
+                                       {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                                       required>
+
+                                <span>Tidak</span>
+                            </label>
+
+                        </div>
+
+                        @if($question['evidence'])
+
+                            <div class="evidence-box">
+
+                                <label class="evidence-label">
+                                    📷 Upload Foto Bukti
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input type="file"
+                                       name="evidence[{{ $question['evidence'] }}]"
+                                       class="ccv-file"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       required>
+
+                                <small class="evidence-help">
+                                    Unggah foto sebagai bukti observasi
+                                    {{ $question['text'] }}.
+                                    Maksimal 10 MB.
+                                </small>
+
+                            </div>
+
+                        @endif
+
+                    </div>
+
+                @endforeach
+
+                {{-- DOKUMENTASI RC2 --}}
+                <div class="documentation-question">
+
+                    <div class="question-title">
+                        📸 Dokumentasi Pelaksanaan Pekerjaan RC2
+                    </div>
+
+                    <div class="evidence-box">
+
+                        <label class="evidence-label">
+                            Upload Foto Pelaksanaan
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="file"
+                               name="evidence[rc2_pelaksanaan]"
+                               class="ccv-file"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
+
+                        <small class="evidence-help">
+                            Unggah foto dokumentasi pelaksanaan pekerjaan RC2.
+                            Maksimal 10 MB.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </fieldset>
+        </div>
+
+
+        {{-- =========================================
+             6. RC3
+        ========================================== --}}
+        <div class="ccv-card rc-section" id="sectionRC3">
+
+            <h5>
+                <span class="section-number">06</span>
                 RC3 - Bekerja Pada Jaringan Bertegangan
             </h5>
 
@@ -956,30 +1114,151 @@
             <fieldset id="fieldsetRC3"
                       style="border:0;padding:0;margin:0;">
 
+                {{-- PERTANYAAN 1 --}}
                 <div class="question">
 
                     <div class="question-title">
-                        {{ $rc3Question['text'] }}
+                        <span class="question-number">1</span>
+                        Metode Pekerjaan dalam Keadaan Bertegangan
                         <span class="required-mark">*</span>
                     </div>
 
-                    <div class="answer-options vertical">
+                    <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:15px;">
+                        Memastikan memiliki metode pekerjaan dalam keadaan
+                        bertegangan pada (SR / JTR / JTM).
+                    </p>
 
-                        @foreach($rc3Question['options'] as $value => $label)
+                    <div class="answer-options">
 
-                            <label class="answer-option">
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc3_answers[work_method]"
+                                   value="ya"
+                                   {{ old('rc3_answers.work_method') == 'ya' ? 'checked' : '' }}
+                                   required>
 
-                                <input type="radio"
-                                       name="rc3_answer"
-                                       value="{{ $value }}"
-                                       {{ old('rc3_answer') == $value ? 'checked' : '' }}
-                                       required>
+                            <span>Ya</span>
+                        </label>
 
-                                <span>{{ $label }}</span>
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc3_answers[work_method]"
+                                   value="tidak"
+                                   {{ old('rc3_answers.work_method') == 'tidak' ? 'checked' : '' }}
+                                   required>
 
-                            </label>
+                            <span>Tidak</span>
+                        </label>
 
-                        @endforeach
+                    </div>
+
+                </div>
+
+
+                {{-- PERTANYAAN 2: FOTO APD --}}
+                <div class="question">
+
+                    <div class="question-title">
+                        <span class="question-number">2</span>
+                        Foto Penggunaan APD
+                        <span class="required-mark">*</span>
+                    </div>
+
+                    <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:15px;">
+                        Foto penggunaan APD (Sarung Tangan Berisolasi,
+                        Sepatu Safety, Helm) pada saat pekerjaan.
+                    </p>
+
+                    <div class="evidence-box">
+
+                        <label class="evidence-label">
+                            📷 Upload Foto Penggunaan APD
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="file"
+                               name="evidence[rc3_apd]"
+                               class="ccv-file"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
+
+                        <small class="evidence-help">
+                            Upload foto penggunaan sarung tangan berisolasi,
+                            sepatu safety, dan helm.
+                            Maksimal 10 MB.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                {{-- PERTANYAAN 3 --}}
+                <div class="question">
+
+                    <div class="question-title">
+                        <span class="question-number">3</span>
+                        Penggunaan Alat Kerja Berisolasi
+                        <span class="required-mark">*</span>
+                    </div>
+
+                    <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:15px;">
+                        Menggunakan alat kerja berisolasi.
+                    </p>
+
+                    <div class="answer-options">
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc3_answers[insulated_tools]"
+                                   value="ya"
+                                   {{ old('rc3_answers.insulated_tools') == 'ya' ? 'checked' : '' }}
+                                   required>
+
+                            <span>Ya</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc3_answers[insulated_tools]"
+                                   value="tidak"
+                                   {{ old('rc3_answers.insulated_tools') == 'tidak' ? 'checked' : '' }}
+                                   required>
+
+                            <span>Tidak</span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                {{-- PERTANYAAN 4: FOTO PELAKSANAAN --}}
+                <div class="question">
+
+                    <div class="question-title">
+                        <span class="question-number">4</span>
+                        Foto Pelaksanaan Pekerjaan RC3
+                        <span class="required-mark">*</span>
+                    </div>
+
+                    <div class="evidence-box">
+
+                        <label class="evidence-label">
+                            📷 Upload Foto Pelaksanaan Pekerjaan
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="file"
+                               name="evidence[rc3_pelaksanaan]"
+                               class="ccv-file"
+                               accept="image/jpeg,image/png,image/webp"
+                               required>
+
+                        <small class="evidence-help">
+                            Upload foto dokumentasi pelaksanaan pekerjaan RC3.
+                            Maksimal 10 MB.
+                        </small>
 
                     </div>
 
@@ -988,12 +1267,19 @@
             </fieldset>
         </div>
 
-        {{-- TOMBOL KIRIM --}}
+
+        {{-- =========================================
+             TOMBOL KIRIM
+        ========================================== --}}
         <div class="ccv-actions">
 
-            <button type="submit" class="btn-submit" id="submitButton">
+            <button type="submit"
+                    class="btn-submit"
+                    id="submitButton">
+
                 <span>✓</span>
                 Kirim Laporan CCV
+
             </button>
 
         </div>
@@ -1001,41 +1287,129 @@
     </form>
 </div>
 
-{{-- JAVASCRIPT PILIHAN RC --}}
+
+{{-- =========================================
+     JAVASCRIPT PILIHAN RC
+========================================== --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('ccvForm');
 
     const rcRadios = document.querySelectorAll(
         'input[name="selected_rc"]'
     );
 
-    const sectionRC1 = document.getElementById('sectionRC1');
-    const sectionRC3 = document.getElementById('sectionRC3');
+    const sections = {
+        RC1: {
+            section: document.getElementById('sectionRC1'),
+            fieldset: document.getElementById('fieldsetRC1')
+        },
+        RC2: {
+            section: document.getElementById('sectionRC2'),
+            fieldset: document.getElementById('fieldsetRC2')
+        },
+        RC3: {
+            section: document.getElementById('sectionRC3'),
+            fieldset: document.getElementById('fieldsetRC3')
+        }
+    };
 
-    const fieldsetRC1 = document.getElementById('fieldsetRC1');
-    const fieldsetRC3 = document.getElementById('fieldsetRC3');
-
+    /*
+     * Menampilkan hanya bagian RC yang dipilih.
+     */
     function updateRiskSection() {
 
         const selected = document.querySelector(
             'input[name="selected_rc"]:checked'
         );
 
-        const rc = selected ? selected.value : '';
+        const selectedRC = selected ? selected.value : '';
 
-        // Tampilkan formulir sesuai RC yang dipilih.
-        sectionRC1.style.display = rc === 'RC1' ? 'block' : 'none';
-        sectionRC3.style.display = rc === 'RC3' ? 'block' : 'none';
+        Object.keys(sections).forEach(function (rc) {
 
-        // Nonaktifkan input pada RC yang tidak dipilih.
-        fieldsetRC1.disabled = rc !== 'RC1';
-        fieldsetRC3.disabled = rc !== 'RC3';
+            const isActive = selectedRC === rc;
+
+            const section = sections[rc].section;
+            const fieldset = sections[rc].fieldset;
+
+            if (!section || !fieldset) {
+                return;
+            }
+
+            section.style.display = isActive ? 'block' : 'none';
+
+            // Input pada RC yang tidak dipilih dinonaktifkan.
+            fieldset.disabled = !isActive;
+
+        });
     }
 
+    /*
+     * Event ketika pilihan RC berubah.
+     */
     rcRadios.forEach(function (radio) {
-        radio.addEventListener('change', updateRiskSection);
+
+        radio.addEventListener('change', function () {
+            updateRiskSection();
+        });
+
     });
 
+    /*
+     * Validasi ukuran foto maksimal 10 MB.
+     */
+    form.addEventListener('submit', function (event) {
+
+        const activeRC = document.querySelector(
+            'input[name="selected_rc"]:checked'
+        );
+
+        if (!activeRC) {
+            return;
+        }
+
+        const activeFieldset = sections[activeRC.value].fieldset;
+
+        const fileInputs = activeFieldset.querySelectorAll(
+            'input[type="file"]'
+        );
+
+        for (const input of fileInputs) {
+
+            if (input.files.length > 0) {
+
+                const file = input.files[0];
+
+                if (file.size > 10 * 1024 * 1024) {
+
+                    event.preventDefault();
+
+                    alert(
+                        'Ukuran file "' + file.name +
+                        '" melebihi batas maksimal 10 MB.'
+                    );
+
+                    input.focus();
+
+                    return;
+                }
+            }
+        }
+
+        /*
+         * Mencegah tombol diklik berulang kali.
+         */
+        const submitButton = document.getElementById('submitButton');
+
+        submitButton.disabled = true;
+        submitButton.innerHTML = 'Mengirim Laporan...';
+
+    });
+
+    /*
+     * Tampilkan kembali pilihan RC lama jika validasi gagal.
+     */
     updateRiskSection();
 
 });

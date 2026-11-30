@@ -15,8 +15,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        /* ===== GLOBAL LAYOUT ===== */
-
         * {
             box-sizing: border-box;
         }
@@ -33,8 +31,7 @@
             min-height: 100vh;
         }
 
-        /* ===== SIDEBAR ===== */
-
+        /* SIDEBAR */
         .sidebar {
             width: 255px;
             min-width: 255px;
@@ -65,13 +62,11 @@
             color: #2563eb;
         }
 
-        .brand-icon {
-            width: 300px;
-            height: 300px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 23px;
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+            flex-shrink: 0;
         }
 
         .sidebar-label {
@@ -131,19 +126,19 @@
         }
 
         .sidebar-bottom {
-    border-top: 1px solid #e8edf5;
-    padding-top: 12px;
-    margin-top: 15px; /* sebelumnya auto */
-    margin-bottom: 12px;
-}
+            border-top: 1px solid #e8edf5;
+            padding-top: 12px;
+            margin-top: 15px;
+            margin-bottom: 12px;
+        }
 
-.sidebar-bottom .sidebar-label {
-    margin-bottom: 8px;
-}
+        .sidebar-bottom .sidebar-label {
+            margin-bottom: 8px;
+        }
 
-.sidebar-bottom form {
-    margin: 3px 0 0;
-}
+        .sidebar-bottom form {
+            margin: 3px 0 0;
+        }
 
         .logout-link {
             color: #ef4444;
@@ -188,8 +183,7 @@
             margin-top: 4px;
         }
 
-        /* ===== MAIN AREA ===== */
-
+        /* MAIN AREA */
         .main-area {
             flex: 1;
             min-width: 0;
@@ -197,8 +191,7 @@
             flex-direction: column;
         }
 
-        /* ===== TOPBAR ===== */
-
+        /* TOPBAR */
         .topbar {
             min-height: 91px;
             display: flex;
@@ -257,8 +250,7 @@
             margin-top: 4px;
         }
 
-        /* ===== PAGE CONTENT ===== */
-
+        /* PAGE CONTENT */
         .page-content {
             flex: 1;
             padding: 30px 32px;
@@ -270,8 +262,7 @@
             margin: 0 auto;
         }
 
-        /* ===== RESPONSIVE ===== */
-
+        /* RESPONSIVE */
         @media (max-width: 900px) {
             .sidebar {
                 width: 220px;
@@ -310,7 +301,7 @@
                 font-size: 19px;
             }
 
-            .brand-icon {
+            .brand-logo {
                 width: 38px;
                 height: 38px;
             }
@@ -403,7 +394,6 @@
     </style>
 
     @stack('styles')
-
 </head>
 
 <body>
@@ -414,11 +404,14 @@
     <aside class="sidebar">
 
         {{-- BRAND --}}
-<div class="brand">
-    <div class="brand">
-        <img src="{{ asset('storage/logoapd.png') }}" alt="Logo APDMONITOR">
-    </div>
-</div>
+        <div class="brand">
+            <img
+                src="{{ asset('storage/logoapd.png') }}"
+                alt="Logo APDMONITOR"
+                class="brand-logo"
+            >
+            <div>APD<span>MONITOR</span></div>
+        </div>
 
         <div class="sidebar-label">MENU UTAMA</div>
 
@@ -429,67 +422,85 @@
 
                 {{-- MENU ADMIN --}}
 
+                {{-- 1. DASHBOARD --}}
                 <a href="{{ route('admin.dashboard') }}"
                    class="menu-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <span>⌂</span> Dashboard
+                    <span>⌂</span>
+                    Dashboard
                 </a>
 
-                <a href="{{ route('admin.apd-items.index') }}"
-                   class="menu-link {{ request()->routeIs('admin.apd-items.*') ? 'active' : '' }}">
-                    <span>▣</span> Data APD
-                </a>
-
-                <a href="{{ route('admin.workers.index') }}"
-                   class="menu-link {{ request()->routeIs('admin.workers.*') ? 'active' : '' }}">
-                    <span>♙</span> Data Pekerja
-                </a>
-
-                <a href="{{ route('admin.field-reports.index') }}"
-                   class="menu-link {{ request()->routeIs('admin.field-reports.*') ? 'active' : '' }}">
-                    <span>▤</span> Laporan Lapangan
-                </a>
-
-                {{-- MENU CCV ADMIN --}}
-                <a href="{{ route('admin.ccv.index') }}"
-                   class="menu-link {{ request()->routeIs('admin.ccv.*') ? 'active' : '' }}">
-                    <span>✓</span> CCV Monitoring
-                </a>
-
-                {{-- MENU PEMERIKSAAN KESEHATAN ADMIN --}}
+                {{-- 2. FORMULIR KESEHATAN --}}
                 <a href="{{ route('admin.health-check.index') }}"
                    class="menu-link {{ request()->routeIs('admin.health-check.*') ? 'active' : '' }}">
-                    <span>♡</span> Formulir Kesehatan
+                    <span>♡</span>
+                    Formulir Kesehatan
+                </a>
+
+                {{-- 3. TUNJUK SEBUT / LAPORAN LAPANGAN --}}
+                <a href="{{ route('admin.field-reports.index') }}"
+                   class="menu-link {{ request()->routeIs('admin.field-reports.*') ? 'active' : '' }}">
+                    <span>▤</span>
+                    Laporan Lapangan
+                </a>
+
+                {{-- 4. CCV --}}
+                <a href="{{ route('admin.ccv.index') }}"
+                   class="menu-link {{ request()->routeIs('admin.ccv.*') ? 'active' : '' }}">
+                    <span>✓</span>
+                    CCV
+                </a>
+
+                {{-- 5. DATA PEKERJA --}}
+                <a href="{{ route('admin.workers.index') }}"
+                   class="menu-link {{ request()->routeIs('admin.workers.*') ? 'active' : '' }}">
+                    <span>♙</span>
+                    Data Pekerja
+                </a>
+
+                {{-- 6. DATA APD --}}
+                <a href="{{ route('admin.apd-items.index') }}"
+                   class="menu-link {{ request()->routeIs('admin.apd-items.*') ? 'active' : '' }}">
+                    <span>▣</span>
+                    Data APD
                 </a>
 
             @else
 
                 {{-- MENU PEKERJA --}}
 
+                {{-- 1. DASHBOARD --}}
                 <a href="{{ route('pekerja.dashboard') }}"
                    class="menu-link {{ request()->routeIs('pekerja.dashboard') ? 'active' : '' }}">
-                    <span>⌂</span> Dashboard
+                    <span>⌂</span>
+                    Dashboard
                 </a>
 
-                <a href="{{ route('pekerja.monitoring') }}"
-                   class="menu-link {{ request()->routeIs('pekerja.monitoring') ? 'active' : '' }}">
-                    <span>▣</span> Monitoring APD
-                </a>
-
-                <a href="{{ route('pekerja.field-reports.index') }}"
-                   class="menu-link {{ request()->routeIs('pekerja.field-reports.*') ? 'active' : '' }}">
-                    <span>▤</span> Laporan Lapangan
-                </a>
-
-                {{-- MENU FORMULIR CCV PEKERJA --}}
-                <a href="{{ route('pekerja.ccv.create') }}"
-                   class="menu-link {{ request()->routeIs('pekerja.ccv.*') ? 'active' : '' }}">
-                    <span>✓</span> Formulir CCV
-                </a>
-
-                {{-- MENU PEMERIKSAAN KESEHATAN PEKERJA --}}
+                {{-- 2. PEMERIKSAAN KESEHATAN --}}
                 <a href="{{ route('pekerja.health-check.create') }}"
                    class="menu-link {{ request()->routeIs('pekerja.health-check.*') ? 'active' : '' }}">
-                    <span>♡</span> Pemeriksaan Kesehatan Petugas
+                    <span>♡</span>
+                    Pemeriksaan Kesehatan Petugas
+                </a>
+
+                {{-- 3. MONITORING APD --}}
+                <a href="{{ route('pekerja.monitoring') }}"
+                   class="menu-link {{ request()->routeIs('pekerja.monitoring') ? 'active' : '' }}">
+                    <span>▣</span>
+                    Monitoring APD
+                </a>
+
+                {{-- 4. LAPORAN LAPANGAN --}}
+                <a href="{{ route('pekerja.field-reports.index') }}"
+                   class="menu-link {{ request()->routeIs('pekerja.field-reports.*') ? 'active' : '' }}">
+                    <span>▤</span>
+                    Laporan Lapangan
+                </a>
+
+                {{-- 5. FORMULIR CCV --}}
+                <a href="{{ route('pekerja.ccv.create') }}"
+                   class="menu-link {{ request()->routeIs('pekerja.ccv.*') ? 'active' : '' }}">
+                    <span>✓</span>
+                    Formulir CCV
                 </a>
 
             @endif
@@ -503,14 +514,16 @@
 
             <a href="{{ route('profile.edit') }}"
                class="menu-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                <span>⚙</span> Pengaturan Profil
+                <span>⚙</span>
+                Pengaturan Profil
             </a>
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
 
                 <button type="submit" class="menu-link logout-link">
-                    <span>⇥</span> Logout
+                    <span>⇥</span>
+                    Logout
                 </button>
             </form>
 
@@ -556,7 +569,7 @@
                         Live Laporan Lapangan
 
                     @elseif(request()->routeIs('admin.field-reports.*'))
-                        Laporan Lapangan
+                        Tunjuk Sebut
 
                     @elseif(request()->routeIs('pekerja.monitoring'))
                         Monitoring APD

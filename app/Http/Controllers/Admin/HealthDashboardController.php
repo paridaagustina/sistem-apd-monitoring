@@ -34,6 +34,28 @@ class HealthDashboardController extends Controller
         // PENCARIAN RIWAYAT
         $search = trim($request->query('search', ''));
 
+        // FILTER BULAN
+        // Default: bulan berjalan.
+        $selectedMonth = $request->query(
+            'month',
+            now()->format('Y-m')
+        );
+
+        // Pastikan format bulan valid: YYYY-MM.
+        if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $selectedMonth)) {
+            $selectedMonth = now()->format('Y-m');
+        }
+
+        $monthStart = \Carbon\Carbon::createFromFormat(
+            'Y-m',
+            $selectedMonth
+        )->startOfMonth();
+
+        $monthEnd = \Carbon\Carbon::createFromFormat(
+            'Y-m',
+            $selectedMonth
+        )->endOfMonth();
+
         // DATA PETUGAS AKTIF
         $workers = Worker::where('is_active', true)
             ->orderBy('name')
@@ -85,7 +107,7 @@ class HealthDashboardController extends Controller
         $totalBelumDiperiksaHariIni =
             $notExaminedWorkersToday->count();
 
-        // PERSENTASE PEMERIKSAAN
+        // PERSENTASE PEMERIKSAAN HARI INI
         $persenSudahDiperiksa = $totalPetugas > 0
             ? round(
                 ($totalSudahDiperiksaHariIni / $totalPetugas) * 100,
@@ -149,10 +171,12 @@ class HealthDashboardController extends Controller
             : 0;
 
         // TOP 5 PETUGAS PALING RUTIN DIPERIKSA
-        $topPetugasCounts = HealthCheck::select(
-            'nama_petugas',
-            DB::raw('COUNT(*) as total_pemeriksaan')
-        )
+        // Dihitung berdasarkan seluruh riwayat.
+        $topPetugasCounts = HealthCheck::query()
+            ->select(
+                'nama_petugas',
+                DB::raw('COUNT(*) as total_pemeriksaan')
+            )
             ->whereNotNull('nama_petugas')
             ->where('nama_petugas', '!=', '')
             ->groupBy('nama_petugas')
@@ -170,15 +194,17 @@ class HealthDashboardController extends Controller
                 'name' => $item->nama_petugas,
                 'photo' => $worker->photo ?? null,
                 'worker_id' => $worker->id ?? null,
-                'total_pemeriksaan' => $item->total_pemeriksaan,
+                'total_pemeriksaan' => (int) $item->total_pemeriksaan,
             ];
         });
 
         // TOP 5 UNIT PALING AKTIF
-        $topUnit = HealthCheck::select(
-            'unit',
-            DB::raw('COUNT(*) as total_pemeriksaan')
-        )
+        // Berdasarkan seluruh riwayat pemeriksaan.
+        $topUnit = HealthCheck::query()
+            ->select(
+                'unit',
+                DB::raw('COUNT(*) as total_pemeriksaan')
+            )
             ->whereNotNull('unit')
             ->where('unit', '!=', '')
             ->groupBy('unit')
@@ -212,8 +238,13 @@ class HealthDashboardController extends Controller
             $notExaminedUnits->count();
 
         // RIWAYAT PEMERIKSAAN
+        // Data tabel difilter berdasarkan bulan dan pencarian.
         $healthChecks = HealthCheck::query()
             ->with('user')
+            ->whereBetween('tanggal_periksa', [
+                $monthStart->toDateString(),
+                $monthEnd->toDateString(),
+            ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where(
@@ -227,7 +258,8 @@ class HealthDashboardController extends Controller
                     );
                 });
             })
-            ->latest('tanggal_periksa')
+            ->orderByDesc('tanggal_periksa')
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -272,7 +304,8 @@ class HealthDashboardController extends Controller
             'totalUnitBelumMemeriksa',
 
             'healthChecks',
-            'search'
+            'search',
+            'selectedMonth'
         ));
     }
 

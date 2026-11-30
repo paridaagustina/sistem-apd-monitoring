@@ -18,7 +18,6 @@
         box-sizing: border-box;
     }
 
-    /* HEADER */
     .ccv-header {
         position: relative;
         overflow: hidden;
@@ -30,8 +29,6 @@
         box-shadow: 0 12px 30px rgba(37, 99, 235, .15);
     }
 
- 
-        
     .ccv-header::after {
         content: "";
         position: absolute;
@@ -74,7 +71,6 @@
         z-index: 1;
     }
 
-    /* ALERT */
     .ccv-alert {
         padding: 15px 18px;
         border-radius: 12px;
@@ -87,7 +83,6 @@
         margin-top: 8px;
     }
 
-    /* CARD */
     .ccv-card {
         background: #ffffff;
         padding: 27px;
@@ -123,7 +118,6 @@
         font-weight: 800;
     }
 
-    /* INPUT */
     .ccv-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,7 +181,6 @@
         color: #a0aec0;
     }
 
-    /* QUESTION */
     .question {
         padding: 21px 0;
         border-bottom: 1px solid #edf1f7;
@@ -224,7 +217,6 @@
         font-weight: 800;
     }
 
-    /* ANSWER */
     .answer-options {
         display: flex;
         align-items: center;
@@ -275,7 +267,6 @@
         color: #0e7490;
     }
 
-    /* EVIDENCE */
     .evidence-box {
         margin-top: 18px;
         padding: 17px;
@@ -317,7 +308,6 @@
         line-height: 1.5;
     }
 
-    /* DOCUMENTATION */
     .documentation-question {
         background: #f0fdfa;
         border: 1px solid #ccece8;
@@ -330,7 +320,6 @@
         color: #115e59;
     }
 
-    /* RISK CONTAINMENT */
     .risk-description {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
@@ -365,7 +354,6 @@
         margin: 7px 0 0;
     }
 
-    /* RC SECTION */
     .rc-section {
         display: none;
     }
@@ -374,7 +362,6 @@
         min-width: 0;
     }
 
-    /* BUTTON */
     .ccv-actions {
         display: flex;
         justify-content: flex-end;
@@ -408,7 +395,6 @@
         box-shadow: 0 8px 18px rgba(14, 116, 144, .23);
     }
 
-    /* RESPONSIVE */
     @media (max-width: 700px) {
         .ccv-wrapper {
             margin-top: 5px;
@@ -612,11 +598,27 @@
                         Pekerjaan pada Bagian
                     </label>
 
-                    <input type="text"
-                           name="department"
-                           class="ccv-input"
-                           placeholder="Masukkan bagian pekerjaan"
-                           value="{{ old('department') }}">
+                    <select name="department" class="ccv-select">
+                        <option value="">Pilih Bagian Pekerjaan</option>
+
+                        @foreach([
+                            'Bagian Jaringan',
+                            'Bagian Transaksi Energi',
+                            'Bagian Konstruksi',
+                            'Bagian Pemasaran & Pelayanan Pelanggan',
+                            'Bagian Pemeliharaan',
+                            'Bagian Opsdis',
+                            'Bagian Pemeliharaan GI 20 kV',
+                            'Bagian Fasilitas operasi'
+                        ] as $department)
+
+                            <option value="{{ $department }}"
+                                {{ old('department') == $department ? 'selected' : '' }}>
+                                {{ $department }}
+                            </option>
+
+                        @endforeach
+                    </select>
                 </div>
 
             </div>
@@ -689,16 +691,32 @@
                     </select>
                 </div>
 
+                {{-- DROPDOWN NAMA UNIT LAYANAN PELANGGAN --}}
                 <div class="ccv-field">
                     <label class="ccv-label">
                         Nama Unit Layanan Pelanggan
                     </label>
 
-                    <input type="text"
-                           name="customer_service_unit"
-                           class="ccv-input"
-                           placeholder="Masukkan nama unit layanan pelanggan"
-                           value="{{ old('customer_service_unit') }}">
+                    <select name="customer_service_unit" class="ccv-select">
+                        <option value="">Pilih Unit</option>
+
+                        @foreach([
+                            'ULP Gambut',
+                            'ULP Ahmad Yani',
+                            'ULP Lambung Mangkurat',
+                            'ULP Banjarbaru',
+                            'ULP Marabahan',
+                            'ULP Pelaihari',
+                            'ULP Martapura'
+                        ] as $unit)
+
+                            <option value="{{ $unit }}"
+                                {{ old('customer_service_unit') == $unit ? 'selected' : '' }}>
+                                {{ $unit }}
+                            </option>
+
+                        @endforeach
+                    </select>
                 </div>
 
             </div>
@@ -784,6 +802,19 @@
 
                         <span>
                             RC1 - Bekerja Pada Jaringan Tidak Bertegangan
+                        </span>
+                    </label>
+
+                    {{-- PILIHAN RC2 BARU --}}
+                    <label class="answer-option">
+                        <input type="radio"
+                               name="selected_rc"
+                               value="RC2"
+                               {{ old('selected_rc') == 'RC2' ? 'checked' : '' }}
+                               required>
+
+                        <span>
+                            RC2 - Bekerja Pada Ketinggian
                         </span>
                     </label>
 
@@ -915,7 +946,7 @@
 
             <h5>
                 <span class="section-number">05</span>
-                RC3 - Selesai Pekerjaan
+                RC3 - Bekerja Pada Jaringan Bertegangan
             </h5>
 
             <p style="font-size:13px;color:#475569;margin-bottom:20px;">
@@ -997,7 +1028,6 @@ document.addEventListener('DOMContentLoaded', function () {
         sectionRC3.style.display = rc === 'RC3' ? 'block' : 'none';
 
         // Nonaktifkan input pada RC yang tidak dipilih.
-        // Input yang tidak aktif tidak ikut divalidasi atau dikirim.
         fieldsetRC1.disabled = rc !== 'RC1';
         fieldsetRC3.disabled = rc !== 'RC3';
     }
@@ -1006,8 +1036,6 @@ document.addEventListener('DOMContentLoaded', function () {
         radio.addEventListener('change', updateRiskSection);
     });
 
-    // Saat pertama kali membuka formulir, tidak ada RC terpilih.
-    // Bagian RC1 dan RC3 tetap tersembunyi sampai pengguna memilih RC.
     updateRiskSection();
 
 });

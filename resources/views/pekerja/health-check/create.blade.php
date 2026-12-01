@@ -357,6 +357,40 @@
         line-height: 1.6;
     }
 
+    /* PERINGATAN SEBELUM MENYIMPAN */
+    .health-confirmation-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px 18px;
+        margin-top: 20px;
+        border-radius: 12px;
+        background: #fff8e7;
+        border: 1px solid #f5dfaa;
+        color: #854d0e;
+    }
+
+    .health-confirmation-icon {
+        flex-shrink: 0;
+        font-size: 20px;
+        line-height: 1.4;
+    }
+
+    .health-confirmation-note strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 5px;
+        color: #92400e;
+    }
+
+    .health-confirmation-note p {
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 0;
+        color: #92400e;
+    }
+
     /* TOMBOL */
     .health-actions {
         display: flex;
@@ -481,6 +515,10 @@
         .health-btn {
             width: 100%;
         }
+
+        .health-confirmation-note {
+            padding: 14px;
+        }
     }
 </style>
 @endpush
@@ -565,43 +603,6 @@
         @endif
 
 
-        {{-- DAFTAR NAMA PETUGAS --}}
-        @php
-            $petugas = [
-                'MUHAMMAD PAISAL ALPARISI',
-                'SAMSIR NUR ALAM',
-                'ALPI YANOOR',
-                'RAHMADI',
-                'TRIYONO',
-                'MUHAMMAD NOFIE',
-                'FAUZI',
-                'IMAN SAPUTRA',
-                'FAHRIANNOR',
-                'MASRI',
-                'NANANG ISWAHYUDI',
-                'MAKSUM',
-                'AGUS SUGIYONO',
-                'HANDOYO SAPUTRO',
-                'IWAN HARTONO',
-                'SUBHAN RAMADHAN PRATAMA',
-                'AHMAD RIFANI',
-                'HENDRA',
-                'MUHAMAD RENALDI',
-                'AKHMAD KAMAL FAHRIYANUR',
-                'AHMAD ANSOR',
-                'SLAMET SETIAWAN',
-                'MUHAMMAD KHALILUR RAHMAN',
-                'SUKMA KELANA PUTRA',
-                'ARJUN PRASETYO W',
-                'MUHAMMAD AGUS RIDANI',
-                'ABDUL MAJID',
-                "MUHAMMAD RAPI'I AKBAR",
-                'ASTIMAWANTO',
-                'DWI PUSPITA SARI',
-            ];
-        @endphp
-
-
         {{-- FORMULIR --}}
         <form action="{{ route('pekerja.health-check.store') }}"
               method="POST"
@@ -629,7 +630,7 @@
 
                 <div class="health-grid">
 
-                    {{-- UNIT: KOLOM KIRI --}}
+                    {{-- UNIT --}}
                     <div class="health-form-group">
 
                         <label for="unit">
@@ -652,7 +653,7 @@
                     </div>
 
 
-                    {{-- NAMA PETUGAS: KOLOM KANAN --}}
+                    {{-- NAMA PETUGAS --}}
                     <div class="health-form-group">
 
                         <label for="namaPetugas">
@@ -945,6 +946,28 @@
                     dan bukan pengganti penilaian tenaga kesehatan.
                 </p>
 
+
+                {{-- PERINGATAN SEBELUM MENYIMPAN --}}
+                <div class="health-confirmation-note">
+
+                    <div class="health-confirmation-icon">
+                        ⚠
+                    </div>
+
+                    <div>
+                        <strong>Periksa Kembali Sebelum Menyimpan</strong>
+
+                        <p>
+                            Apakah Anda yakin ingin menyimpan data pemeriksaan ini?
+                            Pastikan seluruh identitas dan hasil pemeriksaan sudah benar.
+                            Setelah data berhasil disimpan, data pemeriksaan tidak dapat
+                            diubah melalui formulir ini. Mohon periksa kembali data sebelum
+                            melanjutkan penyimpanan.
+                        </p>
+                    </div>
+
+                </div>
+
             </div>
 
 
@@ -973,7 +996,7 @@
 
 
 {{-- =====================================================
-     JAVASCRIPT PERHITUNGAN OTOMATIS
+     JAVASCRIPT
 ===================================================== --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -982,15 +1005,10 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     | DROPDOWN NAMA PETUGAS BERDASARKAN UNIT
     |--------------------------------------------------------------------------
-    | Daftar nama lama dipertahankan dari Blade.
-    | Hanya ULP Gambut yang memiliki data petugas.
+    | Data petugas diambil langsung dari database melalui controller.
     */
 
-    const petugasGambut = @json($petugas);
-
-    const petugasByUnit = {
-        'ULP Gambut': petugasGambut
-    };
+    const petugasByUnit = @json($petugasByUnit ?? []);
 
     const unitSelect = document.getElementById('unit');
     const namaPetugasSelect = document.getElementById('namaPetugas');
@@ -1016,11 +1034,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updatePetugasOptions(showNotification = false) {
         const selectedUnit = unitSelect.value;
-        const names = petugasByUnit[selectedUnit] || [];
+
+        const names = Array.isArray(petugasByUnit[selectedUnit])
+            ? petugasByUnit[selectedUnit]
+            : [];
 
         namaPetugasSelect.innerHTML = '';
 
-        // Belum memilih unit.
         if (!selectedUnit) {
             namaPetugasSelect.add(
                 new Option('Pilih unit terlebih dahulu', '')
@@ -1036,7 +1056,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Unit selain Gambut belum memiliki daftar nama.
         if (names.length === 0) {
             namaPetugasSelect.add(
                 new Option('Belum ada data petugas', '')
@@ -1045,26 +1064,27 @@ document.addEventListener('DOMContentLoaded', function () {
             namaPetugasSelect.disabled = true;
 
             petugasUnitInfo.textContent =
-                'Belum ada nama petugas yang terdaftar pada unit ini.';
+                'Belum ada nama petugas aktif yang terdaftar pada unit ini.';
 
             petugasUnitInfo.style.color = '#dc2626';
 
             if (showNotification) {
                 showUnitToast(
-                    'Belum ada data petugas untuk ' + selectedUnit + '.'
+                    'Belum ada data petugas aktif untuk ' + selectedUnit + '.'
                 );
             }
 
             return;
         }
 
-        // ULP Gambut: tampilkan daftar nama petugas lama.
         namaPetugasSelect.add(
             new Option('Pilih Nama Petugas', '')
         );
 
         names.forEach(function (name) {
-            namaPetugasSelect.add(new Option(name, name));
+            namaPetugasSelect.add(
+                new Option(name, name)
+            );
         });
 
         namaPetugasSelect.disabled = false;
@@ -1074,7 +1094,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         petugasUnitInfo.style.color = '#15803d';
 
-        // Pulihkan nama jika halaman kembali karena validasi gagal.
         if (oldNamaPetugas && names.includes(oldNamaPetugas)) {
             namaPetugasSelect.value = oldNamaPetugas;
         }
@@ -1084,7 +1103,6 @@ document.addEventListener('DOMContentLoaded', function () {
         updatePetugasOptions(true);
     });
 
-    // Saat halaman dibuka, ikuti unit yang sedang terpilih.
     updatePetugasOptions(false);
 
 
@@ -1109,6 +1127,30 @@ document.addEventListener('DOMContentLoaded', function () {
     const recommendationDescription = document.getElementById('recommendationDescription');
     const recommendationIcon = document.getElementById('recommendationIcon');
     const recommendationBox = document.getElementById('recommendationBox');
+
+    const healthCheckForm = document.getElementById('healthCheckForm');
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | KONFIRMASI SEBELUM MENYIMPAN
+    |--------------------------------------------------------------------------
+    | Jika petugas memilih Batal, formulir tidak akan dikirim.
+    */
+
+    healthCheckForm.addEventListener('submit', function (event) {
+
+        const confirmation = window.confirm(
+            'Apakah Anda yakin ingin menyimpan data pemeriksaan kesehatan ini?\n\n' +
+            'Pastikan seluruh identitas dan hasil pemeriksaan sudah benar.\n\n' +
+            'Data yang sudah disimpan tidak dapat diubah melalui formulir ini.\n\n' +
+            'Klik OK untuk menyimpan atau Batal untuk memeriksa kembali data.'
+        );
+
+        if (!confirmation) {
+            event.preventDefault();
+        }
+    });
 
 
     // ACUAN RENTANG TEKANAN DARAH

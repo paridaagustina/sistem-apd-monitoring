@@ -7,6 +7,7 @@ use App\Models\HealthCheck;
 use App\Models\Worker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class HealthDashboardController extends Controller
 {
@@ -31,30 +32,51 @@ class HealthDashboardController extends Controller
      */
     public function index(Request $request)
     {
+        $units = $this->units();
+
         // PENCARIAN RIWAYAT
         $search = trim($request->query('search', ''));
 
-        // FILTER BULAN
-        // Default: bulan berjalan.
-        $selectedMonth = $request->query(
-            'month',
-            now()->format('Y-m')
-        );
+        // FILTER UNIT KERJA
+        $selectedUnit = $request->query('unit', '');
 
-        // Pastikan format bulan valid: YYYY-MM.
-        if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $selectedMonth)) {
-            $selectedMonth = now()->format('Y-m');
+        if (!in_array($selectedUnit, $units, true)) {
+            $selectedUnit = '';
         }
 
-        $monthStart = \Carbon\Carbon::createFromFormat(
-            'Y-m',
-            $selectedMonth
-        )->startOfMonth();
+        // FILTER RENTANG TANGGAL
+        $dateFrom = $request->query('date_from', '');
+        $dateTo = $request->query('date_to', '');
 
-        $monthEnd = \Carbon\Carbon::createFromFormat(
-            'Y-m',
-            $selectedMonth
-        )->endOfMonth();
+        // Validasi tanggal awal.
+        if ($dateFrom !== '') {
+            try {
+                $dateFrom = Carbon::createFromFormat(
+                    'Y-m-d',
+                    $dateFrom
+                )->format('Y-m-d');
+            } catch (\Throwable $e) {
+                $dateFrom = '';
+            }
+        }
+
+        // Validasi tanggal akhir.
+        if ($dateTo !== '') {
+            try {
+                $dateTo = Carbon::createFromFormat(
+                    'Y-m-d',
+                    $dateTo
+                )->format('Y-m-d');
+            } catch (\Throwable $e) {
+                $dateTo = '';
+            }
+        }
+
+        // Jika tanggal awal lebih besar dari tanggal akhir,
+        // tanggal akhir dikosongkan.
+        if ($dateFrom && $dateTo && $dateTo < $dateFrom) {
+            $dateTo = '';
+        }
 
         // DATA PETUGAS AKTIF
         $workers = Worker::where('is_active', true)
@@ -152,6 +174,7 @@ class HealthDashboardController extends Controller
             })
             ->count();
 
+        // TOTAL PETUGAS DENGAN KESIMPULAN
         $totalPetugasDenganKesimpulan =
             $totalSiapBekerja + $totalTidakDisarankan;
 
@@ -171,7 +194,6 @@ class HealthDashboardController extends Controller
             : 0;
 
         // TOP 5 PETUGAS PALING RUTIN DIPERIKSA
-        // Dihitung berdasarkan seluruh riwayat.
         $topPetugasCounts = HealthCheck::query()
             ->select(
                 'nama_petugas',
@@ -199,7 +221,6 @@ class HealthDashboardController extends Controller
         });
 
         // TOP 5 UNIT PALING AKTIF
-        // Berdasarkan seluruh riwayat pemeriksaan.
         $topUnit = HealthCheck::query()
             ->select(
                 'unit',
@@ -213,8 +234,6 @@ class HealthDashboardController extends Controller
             ->get();
 
         // STATUS PEMERIKSAAN UNIT HARI INI
-        $units = $this->units();
-
         $examinedUnits = HealthCheck::whereDate(
             'tanggal_periksa',
             today()
@@ -238,13 +257,22 @@ class HealthDashboardController extends Controller
             $notExaminedUnits->count();
 
         // RIWAYAT PEMERIKSAAN
-        // Data tabel difilter berdasarkan bulan dan pencarian.
+        // Filter berdasarkan unit, rentang tanggal, dan pencarian.
         $healthChecks = HealthCheck::query()
             ->with('user')
-            ->whereBetween('tanggal_periksa', [
-                $monthStart->toDateString(),
-                $monthEnd->toDateString(),
-            ])
+
+            ->when($selectedUnit !== '', function ($query) use ($selectedUnit) {
+                $query->where('unit', $selectedUnit);
+            })
+
+            ->when($dateFrom !== '', function ($query) use ($dateFrom) {
+                $query->whereDate('tanggal_periksa', '>=', $dateFrom);
+            })
+
+            ->when($dateTo !== '', function ($query) use ($dateTo) {
+                $query->whereDate('tanggal_periksa', '<=', $dateTo);
+            })
+
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where(
@@ -258,12 +286,13 @@ class HealthDashboardController extends Controller
                     );
                 });
             })
+
             ->orderByDesc('tanggal_periksa')
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
-        // KIRIM DATA KE DASHBOARD
+        // KIRIM DATA KE VIEW
         return view('admin.health-check.index', compact(
             'workers',
             'workerNames',
@@ -305,7 +334,9 @@ class HealthDashboardController extends Controller
 
             'healthChecks',
             'search',
-            'selectedMonth'
+            'selectedUnit',
+            'dateFrom',
+            'dateTo'
         ));
     }
 

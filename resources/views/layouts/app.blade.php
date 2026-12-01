@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'APDMONITOR')</title>
+    <title>@yield('title', 'SIGAP')</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
@@ -40,32 +40,29 @@
             top: 0;
             display: flex;
             flex-direction: column;
-            padding: 25px 18px 15px;
+            padding: 20px 18px 15px;
             background: #ffffff;
             border-right: 1px solid #e9eef5;
             overflow-y: auto;
             z-index: 20;
         }
 
+        /* BRAND SIGAP */
         .brand {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 4px 4px 22px;
-            color: #142b50;
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -.6px;
-        }
-
-        .brand span {
-            color: #2563eb;
+            justify-content: center;
+            width: 100%;
+            padding: 5px 2px 22px;
         }
 
         .brand-logo {
-            width: 42px;
-            height: 42px;
+            display: block;
+            width: 100%;
+            max-width: 215px;
+            height: 90px;
             object-fit: contain;
+            object-position: center;
             flex-shrink: 0;
         }
 
@@ -155,16 +152,18 @@
             gap: 11px;
             border-top: 1px solid #e8edf5;
             padding: 17px 10px 4px;
+            margin-top: auto;
         }
 
         .footer-shield {
             width: 37px;
             height: 37px;
+            min-width: 37px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #e5f8ef;
-            color: #059669;
+            background: #e5f0ff;
+            color: #2563eb;
             border-radius: 11px;
             font-size: 18px;
             font-weight: 800;
@@ -172,14 +171,16 @@
 
         .sidebar-footer strong {
             display: block;
-            font-size: 11px;
+            font-size: 12px;
             color: #17345c;
+            font-weight: 800;
         }
 
         .sidebar-footer small {
             display: block;
             color: #94a3b8;
-            font-size: 10px;
+            font-size: 9px;
+            line-height: 1.5;
             margin-top: 4px;
         }
 
@@ -262,13 +263,18 @@
             margin: 0 auto;
         }
 
-        /* RESPONSIVE */
+        /* RESPONSIVE TABLET */
         @media (max-width: 900px) {
             .sidebar {
                 width: 220px;
                 min-width: 220px;
                 padding-left: 13px;
                 padding-right: 13px;
+            }
+
+            .brand-logo {
+                max-width: 190px;
+                height: 80px;
             }
 
             .topbar {
@@ -280,6 +286,7 @@
             }
         }
 
+        /* RESPONSIVE HP */
         @media (max-width: 650px) {
             .app-shell {
                 flex-direction: column;
@@ -297,13 +304,15 @@
             }
 
             .brand {
-                padding: 3px 7px 15px;
-                font-size: 19px;
+                justify-content: flex-start;
+                padding: 3px 7px 12px;
             }
 
             .brand-logo {
-                width: 38px;
-                height: 38px;
+                width: 175px;
+                max-width: 70%;
+                height: 65px;
+                object-position: left center;
             }
 
             .sidebar-label {
@@ -403,14 +412,13 @@
     {{-- SIDEBAR --}}
     <aside class="sidebar">
 
-        {{-- BRAND --}}
+        {{-- BRAND SIGAP --}}
         <div class="brand">
             <img
-                src="{{ asset('storage/logoapd.png') }}"
-                alt="Logo APDMONITOR"
+                src="{{ asset('images/logosigap1.png') }}"
+                alt="Logo SIGAP"
                 class="brand-logo"
             >
-            <div>APD<span>MONITOR</span></div>
         </div>
 
         <div class="sidebar-label">MENU UTAMA</div>
@@ -436,7 +444,7 @@
                     Formulir Kesehatan
                 </a>
 
-                {{-- 3. TUNJUK SEBUT / LAPORAN LAPANGAN --}}
+                {{-- 3. LAPORAN LAPANGAN --}}
                 <a href="{{ route('admin.field-reports.index') }}"
                    class="menu-link {{ request()->routeIs('admin.field-reports.*') ? 'active' : '' }}">
                     <span>▤</span>
@@ -535,8 +543,10 @@
             <div class="footer-shield">✓</div>
 
             <div>
-                <strong>APDMONITOR</strong>
-                <small>Workplace Safety System</small>
+                <strong>SIGAP</strong>
+                <small>
+                    Sistem Integrasi Garda Keselamatan dan Pengawasan Kerja
+                </small>
             </div>
 
         </div>
@@ -587,13 +597,13 @@
                         Dashboard
 
                     @else
-                        @yield('page-heading', 'APDMONITOR')
+                        @yield('page-heading', 'SIGAP')
                     @endif
 
                 </div>
 
                 <div class="topbar-subtitle">
-                    Sistem Monitoring Keselamatan Kerja
+                    Sistem Integrasi Garda Keselamatan dan Pengawasan Kerja
                 </div>
 
             </div>

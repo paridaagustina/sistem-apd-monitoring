@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Ccv;
 use App\Http\Controllers\Controller;
 use App\Models\CcvObservation;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -69,10 +71,6 @@ class CcvFormController extends Controller
     /**
      * PERTANYAAN RC3
      * Bekerja Pada Jaringan Bertegangan.
-     *
-     * Key disesuaikan dengan input pada Blade:
-     * rc3_answers[work_method]
-     * rc3_answers[insulated_tools]
      */
     private function questionsRC3(): array
     {
@@ -117,6 +115,17 @@ class CcvFormController extends Controller
      */
     public function store(Request $request)
     {
+        /*
+         * Pastikan pengguna sudah login.
+         */
+        $user = $request->user();
+
+        if (!$user) {
+            abort(401, 'Silakan login terlebih dahulu.');
+        }
+
+        $userId = $user->getAuthIdentifier();
+
         /*
          * Validasi pilihan RC.
          */
@@ -214,22 +223,13 @@ class CcvFormController extends Controller
 
         /*
          * Validasi jawaban pertanyaan.
-         *
-         * RC1: answers[key]
-         * RC2: rc2_answers[key]
-         * RC3: rc3_answers[key]
          */
         foreach ($selectedQuestions as $question) {
-
-            // Pertanyaan yang hanya membutuhkan dokumentasi foto
-            // tidak membutuhkan jawaban Ya/Tidak.
             if (isset($question['answer'])) {
                 continue;
             }
 
-            $rules[
-                $answerPrefix . '.' . $question['key']
-            ] = [
+            $rules[$answerPrefix . '.' . $question['key']] = [
                 'required',
                 Rule::in(['ya', 'tidak']),
             ];
@@ -239,12 +239,8 @@ class CcvFormController extends Controller
          * Validasi foto untuk setiap pertanyaan.
          */
         foreach ($selectedQuestions as $question) {
-
             if (!empty($question['evidence'])) {
-
-                $rules[
-                    'evidence.' . $question['evidence']
-                ] = [
+                $rules['evidence.' . $question['evidence']] = [
                     'required',
                     'image',
                     'mimes:jpg,jpeg,png,webp',
@@ -258,9 +254,7 @@ class CcvFormController extends Controller
          */
         $finalEvidenceKey = strtolower($selectedRC) . '_pelaksanaan';
 
-        $rules[
-            'evidence.' . $finalEvidenceKey
-        ] = [
+        $rules['evidence.' . $finalEvidenceKey] = [
             'required',
             'image',
             'mimes:jpg,jpeg,png,webp',
@@ -288,19 +282,17 @@ class CcvFormController extends Controller
 
         /*
          * Menampung file yang berhasil diunggah.
-         * Digunakan untuk menghapus file jika penyimpanan database gagal.
          */
         $storedFiles = [];
 
         DB::beginTransaction();
 
         try {
-
             /*
              * SIMPAN DATA OBSERVASI.
              */
             $observation = CcvObservation::create([
-                'user_id' => $request->user()->id,
+                'user_id' => $userId,
 
                 'observer_name' => $validated['observer_name'],
                 'company' => $validated['company'],
@@ -343,38 +335,38 @@ class CcvFormController extends Controller
                     "Laporan CCV {$selectedRC} berhasil dikirim."
                 );
 
-        
-} catch (\Throwable $e) {
+        } catch (\Throwable $e) {
+            DB::rollBack();
 
-    DB::rollBack();
+            /*
+             * Hapus foto jika penyimpanan database gagal.
+             */
+            if (!empty($storedFiles)) {
+                Storage::disk('public')->delete($storedFiles);
+            }
 
-    // Hapus foto jika penyimpanan database gagal.
-    if (!empty($storedFiles)) {
-        Storage::disk('public')->delete($storedFiles);
-    }
+            /*
+             * Catat error lengkap di log Laravel.
+             */
+            Log::error('Gagal menyimpan formulir CCV', [
+                'user_id' => $userId,
+                'risk_code' => $selectedRC,
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
 
-    // Catat error lengkap di log Laravel.
-    \Illuminate\Support\Facades\Log::error(
-        'Gagal menyimpan formulir CCV',
-        [
-            'user_id' => auth()->id(),
-            'risk_code' => $selectedRC ?? null,
-            'message' => $e->getMessage(),
-            'file' => $e->getFile(),
-            'line' => $e->getLine(),
-        ]
-    );
+            /*
+             * Tampilkan pesan error sesuai APP_DEBUG.
+             */
+            $message = config('app.debug')
+                ? 'Gagal menyimpan CCV: ' . $e->getMessage()
+                : 'Laporan CCV gagal disimpan. Silakan hubungi administrator.';
 
-    // Tampilkan pesan error asli hanya ketika APP_DEBUG aktif.
-    $message = config('app.debug')
-        ? 'Gagal menyimpan CCV: ' . $e->getMessage()
-        : 'Laporan CCV gagal disimpan. Silakan hubungi administrator.';
-
-    return back()
-        ->withInput()
-        ->with('error', $message);
-}
-
+            return back()
+                ->withInput()
+                ->with('error', $message);
+        }
     }
 
     /**
@@ -389,21 +381,13 @@ class CcvFormController extends Controller
         string $finalEvidenceKey,
         array &$storedFiles
     ): void {
-
         foreach ($questions as $index => $question) {
-
             /*
              * Ambil jawaban dari input sesuai RC.
-             *
-             * Untuk pertanyaan dokumentasi foto RC3,
-             * jawaban otomatis diisi foto_diunggah.
              */
             if (isset($question['answer'])) {
-
                 $answerValue = $question['answer'];
-
             } else {
-
                 $answerValue = $request->input(
                     $answerPrefix . '.' . $question['key']
                 );
@@ -423,12 +407,11 @@ class CcvFormController extends Controller
              * Simpan foto yang terkait dengan pertanyaan.
              */
             if (!empty($question['evidence'])) {
-
                 $file = $request->file(
                     'evidence.' . $question['evidence']
                 );
 
-                if ($file) {
+                if ($file instanceof UploadedFile) {
                     $this->saveEvidence(
                         $answer,
                         $file,
@@ -442,12 +425,11 @@ class CcvFormController extends Controller
              * pada jawaban pertanyaan terakhir.
              */
             if ($index === count($questions) - 1) {
-
                 $finalFile = $request->file(
                     'evidence.' . $finalEvidenceKey
                 );
 
-                if ($finalFile) {
+                if ($finalFile instanceof UploadedFile) {
                     $this->saveEvidence(
                         $answer,
                         $finalFile,
@@ -462,12 +444,17 @@ class CcvFormController extends Controller
      * Menyimpan file bukti ke storage public.
      */
     private function saveEvidence(
-        $answer,
-        $file,
+        object $answer,
+        UploadedFile $file,
         array &$storedFiles
     ): void {
-
         $path = $file->store('ccv-evidence', 'public');
+
+        if (!$path) {
+            throw new \RuntimeException(
+                'Gagal menyimpan file bukti CCV.'
+            );
+        }
 
         $storedFiles[] = $path;
 

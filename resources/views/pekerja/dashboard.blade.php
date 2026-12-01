@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Dashboard Pekerja - APDMONITOR')
@@ -8,7 +7,16 @@
 <style>
     .dashboard-pekerja {
         width: 100%;
+        max-width: 100%;
+        min-width: 0;
         color: #334155;
+        box-sizing: border-box;
+    }
+
+    .dashboard-pekerja *,
+    .dashboard-pekerja *::before,
+    .dashboard-pekerja *::after {
+        box-sizing: border-box;
     }
 
     /* HERO */
@@ -25,6 +33,7 @@
         justify-content: space-between;
         gap: 25px;
         min-height: 190px;
+        width: 100%;
         box-shadow: 0 12px 30px rgba(37, 99, 235, .15);
     }
 
@@ -43,6 +52,7 @@
         position: relative;
         z-index: 2;
         max-width: 650px;
+        min-width: 0;
     }
 
     .badge-pekerja {
@@ -67,14 +77,23 @@
         line-height: 1.8;
         margin: 0;
         font-size: 14px;
+        max-width: 620px;
     }
 
     .hero-button {
         position: relative;
         z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 12px 19px;
+        border-radius: 9px;
         background: white;
         color: #2055c9;
+        text-decoration: none;
         white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .hero-button:hover {
@@ -94,6 +113,7 @@
     /* SECTION */
     .dashboard-section {
         margin-bottom: 22px;
+        min-width: 0;
     }
 
     .section-heading {
@@ -117,12 +137,20 @@
         align-items: center;
         gap: 20px;
         border-left: 5px solid #5b91ff;
+        padding: 22px;
+        width: 100%;
     }
 
     .field-report-info {
         display: flex;
         align-items: center;
         gap: 17px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .field-report-info > div:last-child {
+        min-width: 0;
     }
 
     .field-report-icon {
@@ -136,12 +164,18 @@
         font-size: 26px;
     }
 
+    .field-report-card > a {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
     /* STATISTIK APD */
     .statistik-pekerja {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 18px;
         margin-bottom: 22px;
+        width: 100%;
     }
 
     .stat-card {
@@ -151,12 +185,19 @@
         align-items: center;
         gap: 17px;
         min-height: 125px;
+        padding: 22px;
+        width: 100%;
+        min-width: 0;
         transition: .2s ease;
     }
 
     .stat-card:hover {
         transform: translateY(-3px);
         box-shadow: 0 12px 25px rgba(34,65,120,.09);
+    }
+
+    .stat-card > div:last-child {
+        min-width: 0;
     }
 
     .stat-icon {
@@ -191,7 +232,7 @@
     }
 
     .stat-number {
-        font-size: 30px;
+        font-size: clamp(23px, 2.2vw, 30px);
         font-weight: 800;
         margin: 7px 0;
         color: #172554;
@@ -208,6 +249,18 @@
         justify-content: space-between;
         gap: 20px;
         background: linear-gradient(120deg, #ffffff, #f2f7ff);
+        padding: 24px;
+        width: 100%;
+    }
+
+    .monitoring-card > div:first-child {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .monitoring-card > a {
+        flex-shrink: 0;
+        white-space: nowrap;
     }
 
     .monitoring-icon {
@@ -231,7 +284,7 @@
     .tabel-dashboard {
         width: 100%;
         border-collapse: collapse;
-        min-width: 550px;
+        min-width: 600px;
     }
 
     .tabel-dashboard th {
@@ -255,6 +308,7 @@
     .pembungkus-tabel {
         width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .kosong {
@@ -300,16 +354,18 @@
     /* MONITORING KESEHATAN */
     .health-section {
         margin-bottom: 23px;
+        min-width: 0;
     }
 
     .health-panel {
         background: #fff;
         border: 1px solid #e8edf5;
         border-radius: 16px;
-        padding: 19px;
+        padding: 22px;
         box-shadow: 0 4px 15px rgba(30,64,110,.035);
         min-width: 0;
-        height: fit-content;
+        height: 100%;
+        width: 100%;
     }
 
     .health-panel-heading {
@@ -318,7 +374,8 @@
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
-        margin-bottom: 14px;
+        margin-bottom: 17px;
+        min-width: 0;
     }
 
     .health-panel-heading h2 {
@@ -326,52 +383,103 @@
         font-size: 15px;
         font-weight: 800;
         margin: 0;
+        line-height: 1.5;
     }
 
     .health-panel-heading span {
         color: #94a3b8;
         font-size: 11px;
+        flex-shrink: 0;
     }
 
-    .health-overview {
+    /* GRAFIK KESEHATAN */
+    .health-chart-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 16px;
-        margin-bottom: 18px;
-        align-items: start;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 20px;
     }
 
-    /* DIAGRAM DONAT */
+    .health-chart-card {
+        background: #fff;
+        border: 1px solid #e9eef5;
+        border-radius: 15px;
+        padding: 22px;
+        min-width: 0;
+        width: 100%;
+        box-shadow: 0 4px 15px rgba(30,64,110,.035);
+    }
+
+    .health-chart-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 22px;
+        min-width: 0;
+    }
+
+    .health-chart-heading > div {
+        min-width: 0;
+    }
+
+    .health-chart-heading h3 {
+        margin: 0 0 5px;
+        color: #17345c;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .health-chart-heading p {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .health-chart-heading .chart-date {
+        color: #94a3b8;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
     .health-chart-content {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 28px;
-        flex-wrap: wrap;
-        padding: 12px 0;
+        gap: 25px;
+        min-height: 195px;
+        width: 100%;
+        min-width: 0;
     }
 
     .health-donut {
-        width: 165px;
-        height: 165px;
-        flex-shrink: 0;
-        border-radius: 50%;
+        --percentage: 0%;
+        --main-color: #10b981;
+        --other-color: #f59e0b;
+
+        position: relative;
         display: grid;
         place-items: center;
-        position: relative;
+        width: 165px;
+        height: 165px;
+        min-width: 165px;
+        border-radius: 50%;
         background: conic-gradient(
-            #16a36a 0% {{ $persenSudahDiperiksa }}%,
-            #f59e0b {{ $persenSudahDiperiksa }}% 100%
+            var(--main-color) 0% var(--percentage),
+            var(--other-color) var(--percentage) 100%
         );
+        flex-shrink: 0;
     }
 
     .health-donut::before {
         content: "";
         position: absolute;
-        width: 108px;
-        height: 108px;
+        width: 118px;
+        height: 118px;
+        background: #fff;
         border-radius: 50%;
-        background: white;
     }
 
     .health-donut-center {
@@ -382,78 +490,77 @@
 
     .health-donut-center strong {
         display: block;
-        font-size: 26px;
-        font-weight: 800;
         color: #17345c;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.2;
     }
 
     .health-donut-center small {
         display: block;
-        font-size: 10px;
         color: #94a3b8;
-        margin-top: 3px;
+        font-size: 10px;
+        margin-top: 5px;
     }
 
-    .health-legend {
+    .health-chart-legend {
         display: grid;
-        gap: 14px;
-        min-width: 145px;
+        gap: 18px;
+        min-width: 0;
+        flex: 1;
     }
 
     .health-legend-item {
         display: flex;
         align-items: flex-start;
-        gap: 10px;
+        gap: 9px;
+        min-width: 0;
     }
 
     .health-legend-dot {
-        width: 10px;
-        height: 10px;
+        width: 11px;
+        height: 11px;
+        min-width: 11px;
         border-radius: 50%;
-        margin-top: 4px;
-        flex-shrink: 0;
+        margin-top: 3px;
     }
 
     .health-legend-item small {
         display: block;
-        color: #8492a6;
+        color: #94a3b8;
         font-size: 11px;
         margin-bottom: 4px;
+        line-height: 1.4;
     }
 
     .health-legend-item strong {
         display: block;
         color: #17345c;
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 800;
     }
 
-    /* RINGKASAN */
-    .health-summary-list {
-        display: grid;
-        gap: 8px;
+    .health-legend-item .legend-percent {
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 600;
+        margin-top: 3px;
     }
 
-    .health-summary-item {
+    .health-chart-footer {
+        margin-top: 18px;
+        padding-top: 13px;
+        border-top: 1px solid #edf1f7;
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 12px;
-        background: #f8fafc;
-        border: 1px solid #edf1f7;
-        border-radius: 9px;
+        flex-wrap: wrap;
+        gap: 10px;
+        color: #94a3b8;
+        font-size: 10px;
     }
 
-    .health-summary-item span {
+    .health-chart-footer strong {
         color: #17345c;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .health-summary-item strong {
-        color: #17345c;
-        font-size: 13px;
         font-weight: 800;
     }
 
@@ -461,9 +568,14 @@
     .health-ranking-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        margin-bottom: 18px;
-        align-items: start;
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 20px;
+        align-items: stretch;
+    }
+
+    .health-ranking-grid > .health-panel {
+        min-width: 0;
     }
 
     .health-ranking-list {
@@ -479,6 +591,7 @@
         border: 1px solid #edf1f7;
         border-radius: 10px;
         min-width: 0;
+        width: 100%;
     }
 
     .health-rank {
@@ -549,6 +662,7 @@
         gap: 10px;
         padding: 11px 10px;
         border-bottom: 1px solid #edf1f7;
+        min-width: 0;
     }
 
     .health-ranking-unit:last-child {
@@ -568,13 +682,20 @@
     .health-list-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        margin-bottom: 18px;
-        align-items: start;
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 20px;
+        align-items: stretch;
+    }
+
+    .health-list-grid > .health-panel {
+        min-width: 0;
     }
 
     .health-search {
+        display: block;
         width: 100%;
+        max-width: 100%;
         height: 42px;
         border: 1px solid #dce5f1;
         border-radius: 9px;
@@ -592,19 +713,12 @@
         box-shadow: 0 0 0 3px rgba(59,130,246,.09);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | DAFTAR NAMA PETUGAS
-    |--------------------------------------------------------------------------
-    | Dua kolom agar nama tidak menumpuk ke bawah.
-    | Pagination menampilkan maksimal 10 nama per halaman.
-    */
-
     .health-name-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
+        min-width: 0;
         align-content: start;
     }
 
@@ -689,62 +803,43 @@
         grid-column: 1 / -1;
     }
 
-    /* PAGINATION */
+    /* TOMBOL LIHAT SEMUA */
     .health-pagination {
         display: flex;
+        justify-content: center;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: 14px;
+        margin-top: 15px;
+        padding-top: 12px;
+        border-top: 1px solid #edf1f7;
     }
 
-    .health-pagination-info {
-        color: #94a3b8;
-        font-size: 11px;
-    }
-
-    .health-pagination-buttons {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        flex-wrap: wrap;
-    }
-
-    .health-page-button {
-        min-width: 30px;
-        height: 30px;
-        padding: 0 8px;
-        border: 1px solid #dce5f1;
-        border-radius: 7px;
-        background: white;
-        color: #475569;
-        font-size: 11px;
+    .health-pagination button {
+        border: none;
+        background: transparent;
+        color: #2563eb;
+        font-size: 12px;
         font-weight: 700;
         cursor: pointer;
+        padding: 8px 14px;
+        border-radius: 7px;
+        transition: .2s ease;
     }
 
-    .health-page-button:hover:not(:disabled) {
+    .health-pagination button:hover {
         background: #eff6ff;
-        border-color: #93c5fd;
-        color: #2563eb;
+        color: #1747bd;
     }
 
-    .health-page-button.active {
-        background: #2563eb;
-        border-color: #2563eb;
-        color: white;
+    .health-pagination button:focus {
+        outline: none;
     }
 
-    .health-page-button:disabled {
-        opacity: .4;
-        cursor: not-allowed;
-    }
-
-    /* UNIT */
+    /* STATUS UNIT */
     .health-unit-list {
         display: grid;
-        gap: 7px;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        width: 100%;
     }
 
     .health-unit-item {
@@ -752,10 +847,13 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        padding: 10px 12px;
+        padding: 11px 12px;
         background: #fff;
         border: 1px solid #edf1f7;
         border-radius: 9px;
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
     }
 
     .health-unit-name {
@@ -763,6 +861,8 @@
         font-size: 11px;
         font-weight: 700;
         overflow-wrap: anywhere;
+        line-height: 1.5;
+        min-width: 0;
     }
 
     .health-unit-status {
@@ -771,6 +871,7 @@
         font-size: 9px;
         font-weight: 800;
         white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .health-unit-status.done {
@@ -783,1199 +884,418 @@
         background: #ffedd5;
     }
 
-    /* RESPONSIVE */
-    @media(max-width: 950px) {
-        .statistik-pekerja {
-            grid-template-columns: 1fr;
-        }
-
-        .stat-card {
-            min-height: 105px;
-        }
-
-        .health-overview {
-            grid-template-columns: 1fr;
-        }
+    .unit-pending-total {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff7ed;
+        color: #c2410c !important;
+        font-size: 11px !important;
+        font-weight: 800;
+        white-space: nowrap;
     }
 
-    @media(max-width: 700px) {
-        .health-list-grid,
-        .health-ranking-grid {
+    .empty-message {
+        padding: 30px 15px;
+        text-align: center;
+        background: #f8fafc;
+        border: 1px dashed #dce5f1;
+        border-radius: 11px;
+    }
+
+    .empty-message strong {
+        display: block;
+        color: #17345c;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .empty-message p {
+        color: #94a3b8;
+        font-size: 11px;
+        margin: 7px 0 0;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width: 1100px) {
+        .health-chart-grid {
             grid-template-columns: 1fr;
         }
 
-        .health-panel {
-            padding: 16px;
+        .health-chart-card {
+            padding: 18px;
         }
 
         .health-chart-content {
-            gap: 20px;
+            gap: 15px;
         }
 
-        .health-name-list {
+        .health-donut {
+            width: 145px;
+            height: 145px;
+            min-width: 145px;
+        }
+
+        .health-donut::before {
+            width: 105px;
+            height: 105px;
+        }
+    }
+
+    @media(max-width: 950px) {
+        .statistik-pekerja {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media(max-width: 600px) {
+    @media(max-width: 850px) {
         .dashboard-header {
-            padding: 25px 20px;
+            padding: 25px;
+        }
+
+        .health-ranking-grid,
+        .health-list-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .health-panel {
+            padding: 17px;
+        }
+
+        .health-name-list {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 650px) {
+        .dashboard-header {
             flex-direction: column;
             align-items: flex-start;
+            justify-content: center;
+            padding: 25px 22px;
+            min-height: 0;
+            gap: 18px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 27px;
         }
 
         .dashboard-header p {
             font-size: 13px;
         }
 
+        .hero-button {
+            width: 100%;
+        }
+
         .hero-decoration {
             right: 5%;
+            bottom: 10px;
             font-size: 65px;
         }
 
         .field-report-card,
         .monitoring-card {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: stretch;
+            padding: 19px;
         }
 
         .field-report-info {
             align-items: flex-start;
         }
 
+        .field-report-card > a,
+        .monitoring-card > a {
+            width: 100%;
+            text-align: center;
+            white-space: normal;
+        }
+
         .statistik-pekerja {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-card {
+            min-height: 110px;
+            padding: 15px;
+            gap: 11px;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            border-radius: 12px;
+            font-size: 21px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+        }
+
+        .health-ranking-grid,
+        .health-list-grid {
             grid-template-columns: 1fr;
+            gap: 15px;
         }
 
-        .health-donut {
-            width: 150px;
-            height: 150px;
+        .health-panel {
+            padding: 19px;
+            height: auto;
         }
 
-        .health-donut::before {
-            width: 100px;
-            height: 100px;
+        .health-name-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .health-pagination {
-            align-items: flex-start;
-            flex-direction: column;
+        .health-chart-content {
+            gap: 25px;
         }
     }
 
-    @media(max-width: 400px) {
+    @media(max-width: 480px) {
+        .dashboard-header {
+            border-radius: 15px;
+            padding: 22px 18px;
+            margin-bottom: 17px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+            margin-top: 12px;
+        }
+
+        .badge-pekerja {
+            font-size: 10px;
+            padding: 7px 11px;
+        }
+
+        .dashboard-header p {
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .dashboard-section {
+            margin-bottom: 17px;
+        }
+
+        .section-heading {
+            font-size: 15px;
+        }
+
+        .section-description {
+            font-size: 12px;
+        }
+
+        .field-report-icon {
+            width: 48px;
+            min-width: 48px;
+            height: 48px;
+            font-size: 22px;
+        }
+
+        .statistik-pekerja {
+            gap: 10px;
+            margin-bottom: 17px;
+        }
+
+        .stat-card {
+            flex-direction: column;
+            align-items: flex-start;
+            min-height: 0;
+            padding: 14px;
+        }
+
+        .stat-number {
+            font-size: 23px;
+            margin: 5px 0;
+        }
+
+        .stat-card .status {
+            font-size: 9px;
+            white-space: normal;
+            line-height: 1.5;
+        }
+
+        .monitoring-card {
+            padding: 18px;
+        }
+
+        .health-chart-card {
+            padding: 16px;
+            border-radius: 13px;
+        }
+
+        .health-chart-heading {
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 17px;
+        }
+
+        .health-chart-heading h3 {
+            font-size: 13px;
+        }
+
+        .health-chart-heading p {
+            font-size: 10px;
+        }
+
+        .health-chart-content {
+            flex-direction: column;
+            min-height: 0;
+            padding: 10px 0;
+            gap: 20px;
+        }
+
+        .health-donut {
+            width: 145px;
+            height: 145px;
+            min-width: 145px;
+        }
+
+        .health-donut::before {
+            width: 105px;
+            height: 105px;
+        }
+
+        .health-donut-center strong {
+            font-size: 24px;
+        }
+
+        .health-chart-legend {
+            width: 100%;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .health-legend-item small {
+            font-size: 10px;
+        }
+
+        .health-legend-item strong {
+            font-size: 12px;
+        }
+
+        .health-chart-footer {
+            font-size: 9px;
+        }
+
+        .health-panel {
+            padding: 15px;
+            border-radius: 13px;
+        }
+
+        .health-panel-heading {
+            gap: 8px;
+        }
+
+        .health-panel-heading h2 {
+            font-size: 13px;
+        }
+
+        .health-panel-heading > span {
+            font-size: 10px;
+        }
+
+        .health-ranking-item {
+            padding: 9px;
+            gap: 8px;
+        }
+
+        .health-person-photo,
+        .health-person-avatar {
+            width: 32px;
+            height: 32px;
+        }
+
+        .health-person-info strong {
+            font-size: 10px;
+        }
+
+        .health-count {
+            font-size: 8px;
+            padding: 5px 6px;
+        }
+
         .health-name-list {
             grid-template-columns: 1fr;
         }
 
         .health-name-row {
-            min-height: 43px;
+            min-height: 42px;
+        }
+
+        .health-search {
+            height: 40px;
+            font-size: 11px;
+        }
+
+        .health-pagination {
+            align-items: center;
+        }
+
+        .health-unit-item {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .health-unit-name {
+            font-size: 11px;
+        }
+
+        .health-unit-status {
+            font-size: 9px;
+        }
+
+        .unit-pending-total {
+            font-size: 9px !important;
+            padding: 6px 8px;
+        }
+
+        .table-title {
+            font-size: 15px;
+        }
+
+        .table-subtitle {
+            font-size: 11px;
+            line-height: 1.6;
         }
     }
 
-/* ==========================================
-   DUA GRAFIK MONITORING KESEHATAN
-========================================== */
-
-.health-chart-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.health-chart-card {
-    background: #fff;
-    border: 1px solid #e9eef5;
-    border-radius: 15px;
-    padding: 22px;
-    min-width: 0;
-    box-shadow: 0 4px 15px rgba(30,64,110,.035);
-}
-
-.health-chart-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 22px;
-}
-
-.health-chart-heading h3 {
-    margin: 0 0 5px;
-    color: #17345c;
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.health-chart-heading p {
-    margin: 0;
-    color: #94a3b8;
-    font-size: 11px;
-    line-height: 1.5;
-}
-
-.health-chart-heading .chart-date {
-    color: #94a3b8;
-    font-size: 10px;
-    white-space: nowrap;
-}
-
-.health-chart-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 25px;
-    min-height: 195px;
-}
-
-.health-donut {
-    --percentage: 0%;
-    --main-color: #10b981;
-    --other-color: #f59e0b;
-
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 165px;
-    height: 165px;
-    min-width: 165px;
-    border-radius: 50%;
-    background: conic-gradient(
-        var(--main-color) 0% var(--percentage),
-        var(--other-color) var(--percentage) 100%
-    );
-    flex-shrink: 0;
-}
-
-.health-donut::before {
-    content: "";
-    position: absolute;
-    width: 118px;
-    height: 118px;
-    background: #fff;
-    border-radius: 50%;
-}
-
-.health-donut-center {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-}
-
-.health-donut-center strong {
-    display: block;
-    color: #17345c;
-    font-size: 27px;
-    font-weight: 800;
-    line-height: 1.2;
-}
-
-.health-donut-center small {
-    display: block;
-    color: #94a3b8;
-    font-size: 10px;
-    margin-top: 5px;
-}
-
-.health-chart-legend {
-    display: grid;
-    gap: 18px;
-    min-width: 0;
-}
-
-.health-legend-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-}
-
-.health-legend-dot {
-    width: 11px;
-    height: 11px;
-    min-width: 11px;
-    border-radius: 50%;
-    margin-top: 3px;
-}
-
-.health-legend-item small {
-    display: block;
-    color: #94a3b8;
-    font-size: 11px;
-    margin-bottom: 4px;
-    line-height: 1.4;
-}
-
-.health-legend-item strong {
-    display: block;
-    color: #17345c;
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.health-legend-item .legend-percent {
-    color: #94a3b8;
-    font-size: 10px;
-    font-weight: 600;
-    margin-top: 3px;
-}
-
-.health-chart-footer {
-    margin-top: 18px;
-    padding-top: 13px;
-    border-top: 1px solid #edf1f7;
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    color: #94a3b8;
-    font-size: 10px;
-}
-
-.health-chart-footer strong {
-    color: #17345c;
-    font-weight: 800;
-}
-
-@media(max-width: 1100px) {
-    .health-chart-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media(max-width: 600px) {
-    .health-chart-card {
-        padding: 16px;
-    }
-
-    .health-chart-content {
-        flex-direction: column;
-        padding: 10px 0;
-        gap: 22px;
-    }
-
-    .health-donut {
-        width: 150px;
-        height: 150px;
-        min-width: 150px;
-    }
-
-    .health-donut::before {
-        width: 108px;
-        height: 108px;
-    }
-
-    .health-chart-legend {
-        width: 100%;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .health-legend-item strong {
-        font-size: 12px;
-    }
-}
-
-@media(max-width: 380px) {
-    .health-chart-legend {
-        grid-template-columns: 1fr;
-    }
-
-    .health-chart-heading {
-        flex-direction: column;
-    }
-}
-
-
-/* ==========================================
-   RESPONSIVE DASHBOARD PEKERJA
-   PENYESUAIAN LAYOUT SECARA MENYELURUH
-========================================== */
-
-/* DASAR LAYOUT */
-.dashboard-pekerja {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-}
-
-.dashboard-pekerja *,
-.dashboard-pekerja *::before,
-.dashboard-pekerja *::after {
-    box-sizing: border-box;
-}
-
-.dashboard-section,
-.health-section,
-.health-panel,
-.health-chart-card,
-.kartu {
-    min-width: 0;
-}
-
-/* ==========================================
-   HERO
-========================================== */
-
-.dashboard-header {
-    width: 100%;
-    min-width: 0;
-    padding: 32px;
-    gap: 25px;
-}
-
-.hero-content {
-    min-width: 0;
-}
-
-.dashboard-header p {
-    max-width: 620px;
-}
-
-.hero-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 12px 19px;
-    border-radius: 9px;
-    text-decoration: none;
-    flex-shrink: 0;
-}
-
-/* ==========================================
-   LAPORAN LAPANGAN
-========================================== */
-
-.field-report-card {
-    width: 100%;
-    padding: 22px;
-    min-width: 0;
-}
-
-.field-report-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.field-report-info > div:last-child {
-    min-width: 0;
-}
-
-.field-report-card > a {
-    flex-shrink: 0;
-    white-space: nowrap;
-}
-
-/* ==========================================
-   STATISTIK APD
-========================================== */
-
-.statistik-pekerja {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    width: 100%;
-    margin-bottom: 22px;
-}
-
-.stat-card {
-    width: 100%;
-    min-width: 0;
-    padding: 22px;
-    min-height: 125px;
-}
-
-.stat-card > div:last-child {
-    min-width: 0;
-}
-
-.stat-number {
-    font-size: clamp(23px, 2.2vw, 30px);
-}
-
-/* ==========================================
-   MONITORING APD
-========================================== */
-
-.monitoring-card {
-    width: 100%;
-    padding: 24px;
-}
-
-.monitoring-card > div:first-child {
-    flex: 1;
-    min-width: 0;
-}
-
-.monitoring-card > a {
-    flex-shrink: 0;
-    white-space: nowrap;
-}
-
-/* ==========================================
-   GRAFIK KESEHATAN
-========================================== */
-
-.health-chart-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    width: 100%;
-    margin-bottom: 20px;
-}
-
-.health-chart-card {
-    width: 100%;
-    min-width: 0;
-    padding: 22px;
-}
-
-.health-chart-heading {
-    min-width: 0;
-}
-
-.health-chart-heading > div {
-    min-width: 0;
-}
-
-.health-chart-content {
-    width: 100%;
-    min-width: 0;
-    gap: clamp(15px, 2vw, 25px);
-    justify-content: center;
-}
-
-.health-donut {
-    flex-shrink: 0;
-}
-
-.health-chart-legend {
-    flex: 1;
-    min-width: 0;
-}
-
-.health-legend-item {
-    min-width: 0;
-}
-
-.health-chart-footer {
-    flex-wrap: wrap;
-}
-
-/* ==========================================
-   TOP 5
-========================================== */
-
-.health-ranking-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    width: 100%;
-    margin-bottom: 20px;
-}
-
-.health-ranking-grid > .health-panel {
-    width: 100%;
-    min-width: 0;
-}
-
-.health-ranking-item {
-    width: 100%;
-    min-width: 0;
-}
-
-.health-ranking-unit {
-    min-width: 0;
-}
-
-/* ==========================================
-   DAFTAR PETUGAS
-========================================== */
-
-.health-list-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    width: 100%;
-    margin-bottom: 20px;
-    align-items: stretch;
-}
-
-.health-list-grid > .health-panel {
-    width: 100%;
-    min-width: 0;
-}
-
-.health-panel {
-    width: 100%;
-    padding: 22px;
-    border-radius: 15px;
-    height: 100%;
-}
-
-.health-panel-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 17px;
-    min-width: 0;
-}
-
-.health-panel-heading h2 {
-    min-width: 0;
-    line-height: 1.5;
-}
-
-.health-panel-heading > span {
-    flex-shrink: 0;
-}
-
-/* PENCARIAN */
-.health-search {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-/* DAFTAR NAMA */
-.health-name-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    min-width: 0;
-}
-
-.health-name-row {
-    min-width: 0;
-}
-
-.health-name-left {
-    min-width: 0;
-}
-
-/* PAGINATION */
-.health-pagination {
-    width: 100%;
-}
-
-.health-pagination-info {
-    min-width: 0;
-}
-
-/* ==========================================
-   STATUS UNIT
-========================================== */
-
-.health-unit-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 9px;
-    width: 100%;
-}
-
-.health-unit-item {
-    width: 100%;
-    min-width: 0;
-    min-height: 46px;
-    padding: 11px 12px;
-}
-
-.health-unit-name {
-    min-width: 0;
-    line-height: 1.5;
-}
-
-.health-unit-status {
-    flex-shrink: 0;
-}
-
-.unit-pending-total {
-    flex-shrink: 0;
-}
-
-/* ==========================================
-   RIWAYAT PEMERIKSAAN
-========================================== */
-
-.dashboard-section > .table-title,
-.dashboard-section > .table-subtitle {
-    max-width: 100%;
-}
-
-.pembungkus-tabel {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-.tabel-dashboard {
-    width: 100%;
-    min-width: 600px;
-}
-
-/* ==========================================
-   LAPTOP / DESKTOP KECIL
-========================================== */
-
-@media (max-width: 1100px) {
-
-    .dashboard-header {
-        padding: 28px;
-    }
-
-    .statistik-pekerja {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .stat-card {
-        padding: 17px;
-        gap: 12px;
-    }
-
-    .stat-icon {
-        width: 52px;
-        height: 52px;
-        min-width: 52px;
-        font-size: 23px;
-    }
-
-    .health-chart-card {
-        padding: 18px;
-    }
-
-    .health-chart-content {
-        gap: 15px;
-    }
-
-    .health-donut {
-        width: 145px;
-        height: 145px;
-        min-width: 145px;
-    }
-
-    .health-donut::before {
-        width: 105px;
-        height: 105px;
-    }
-
-    .health-chart-legend {
-        gap: 14px;
-    }
-}
-
-/* ==========================================
-   TABLET
-========================================== */
-
-@media (max-width: 850px) {
-
-    .dashboard-header {
-        padding: 25px;
-    }
-
-    .statistik-pekerja {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .health-chart-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .health-chart-card {
-        padding: 22px;
-    }
-
-    .health-chart-content {
-        justify-content: center;
-        gap: 30px;
-    }
-
-    .health-ranking-grid,
-    .health-list-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .health-panel {
-        padding: 17px;
-    }
-
-    .health-panel-heading {
-        align-items: flex-start;
-    }
-
-    .health-name-list {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* ==========================================
-   TABLET KECIL / HP BESAR
-========================================== */
-
-@media (max-width: 650px) {
-
-    .dashboard-header {
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 25px 22px;
-        min-height: 0;
-        gap: 18px;
-    }
-
-    .dashboard-header h1 {
-        font-size: 27px;
-    }
-
-    .dashboard-header p {
-        font-size: 13px;
-    }
-
-    .hero-button {
-        width: 100%;
-    }
-
-    .hero-decoration {
-        right: 5%;
-        bottom: 10px;
-        font-size: 65px;
-    }
-
-    .field-report-card,
-    .monitoring-card {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 19px;
-    }
-
-    .field-report-info {
-        align-items: flex-start;
-    }
-
-    .field-report-card > a,
-    .monitoring-card > a {
-        width: 100%;
-        text-align: center;
-        white-space: normal;
-    }
-
-    .statistik-pekerja {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .stat-card {
-        min-height: 110px;
-        padding: 15px;
-        gap: 11px;
-    }
-
-    .stat-icon {
-        width: 45px;
-        height: 45px;
-        min-width: 45px;
-        border-radius: 12px;
-        font-size: 21px;
-    }
-
-    .stat-label {
-        font-size: 11px;
-    }
-
-    .stat-number {
-        font-size: 24px;
-    }
-
-    .health-ranking-grid,
-    .health-list-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
-
-    .health-panel {
-        padding: 19px;
-        height: auto;
-    }
-
-    .health-name-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .health-chart-content {
-        gap: 25px;
-    }
-}
-
-/* ==========================================
-   HP
-========================================== */
-
-@media (max-width: 480px) {
-
-    .dashboard-header {
-        border-radius: 15px;
-        padding: 22px 18px;
-        margin-bottom: 17px;
-    }
-
-    .dashboard-header h1 {
-        font-size: 24px;
-        margin-top: 12px;
-    }
-
-    .badge-pekerja {
-        font-size: 10px;
-        padding: 7px 11px;
-    }
-
-    .dashboard-header p {
-        font-size: 12px;
-        line-height: 1.7;
-    }
-
-    .dashboard-section {
-        margin-bottom: 17px;
-    }
-
-    .section-heading {
-        font-size: 15px;
-    }
-
-    .section-description {
-        font-size: 12px;
-    }
-
-    .field-report-icon {
-        width: 48px;
-        min-width: 48px;
-        height: 48px;
-        font-size: 22px;
-    }
-
-    .statistik-pekerja {
-        gap: 10px;
-        margin-bottom: 17px;
-    }
-
-    .stat-card {
-        flex-direction: column;
-        align-items: flex-start;
-        min-height: 0;
-        padding: 14px;
-    }
-
-    .stat-number {
-        font-size: 23px;
-        margin: 5px 0;
-    }
-
-    .stat-card .status {
-        font-size: 9px;
-        white-space: normal;
-        line-height: 1.5;
-    }
-
-    .monitoring-card {
-        padding: 18px;
-    }
-
-    .health-chart-card {
-        padding: 16px;
-        border-radius: 13px;
-    }
-
-    .health-chart-heading {
-        flex-direction: column;
-        gap: 7px;
-        margin-bottom: 17px;
-    }
-
-    .health-chart-heading h3 {
-        font-size: 13px;
-    }
-
-    .health-chart-heading p {
-        font-size: 10px;
-    }
-
-    .health-chart-content {
-        flex-direction: column;
-        min-height: 0;
-        padding: 10px 0;
-        gap: 20px;
-    }
-
-    .health-donut {
-        width: 145px;
-        height: 145px;
-        min-width: 145px;
-    }
-
-    .health-donut::before {
-        width: 105px;
-        height: 105px;
-    }
-
-    .health-donut-center strong {
-        font-size: 24px;
-    }
-
-    .health-chart-legend {
-        width: 100%;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px;
-    }
-
-    .health-legend-item small {
-        font-size: 10px;
-    }
-
-    .health-legend-item strong {
-        font-size: 12px;
-    }
-
-    .health-chart-footer {
-        font-size: 9px;
-    }
-
-    .health-panel {
-        padding: 15px;
-        border-radius: 13px;
-    }
-
-    .health-panel-heading {
-        gap: 8px;
-    }
-
-    .health-panel-heading h2 {
-        font-size: 13px;
-    }
-
-    .health-panel-heading > span {
-        font-size: 10px;
-    }
-
-    .health-ranking-item {
-        padding: 9px;
-        gap: 8px;
-    }
-
-    .health-person-photo,
-    .health-person-avatar {
-        width: 32px;
-        height: 32px;
-    }
-
-    .health-person-info strong {
-        font-size: 10px;
-    }
-
-    .health-count {
-        font-size: 8px;
-        padding: 5px 6px;
-    }
-
-    .health-name-list {
-        grid-template-columns: 1fr;
-    }
-
-    .health-name-row {
-        min-height: 42px;
-    }
-
-    .health-search {
-        height: 40px;
-        font-size: 11px;
-    }
-
-    .health-pagination {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .health-unit-item {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .health-unit-name {
-        font-size: 11px;
-    }
-
-    .health-unit-status {
-        font-size: 9px;
-    }
-
-    .unit-pending-total {
-        font-size: 9px !important;
-        padding: 6px 8px;
-    }
-
-    .table-title {
-        font-size: 15px;
-    }
-
-    .table-subtitle {
-        font-size: 11px;
-        line-height: 1.6;
-    }
-}
-
-/* ==========================================
-   HP KECIL
-========================================== */
-
-@media (max-width: 360px) {
-
-    .statistik-pekerja {
-        grid-template-columns: 1fr;
-    }
-
-    .stat-card {
-        flex-direction: row;
-        align-items: center;
-    }
-
-    .health-chart-legend {
-        grid-template-columns: 1fr;
-    }
-
-    .health-panel-heading {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .health-ranking-item {
-        flex-wrap: wrap;
-    }
-
-    .health-pagination-buttons {
-        max-width: 100%;
-    }
-}
-/* ==========================================
-   UNIT BELUM MELAKUKAN PEMERIKSAAN
-========================================== */
-
-.unit-pending-total {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: #fff7ed;
-    color: #c2410c !important;
-    font-size: 11px !important;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-/* DAFTAR UNIT */
-.name-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 10px;
-    width: 100%;
-}
-
-/* CHIP UNIT */
-.name-chip {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 9px;
-    width: 100%;
-    min-width: 0;
-    min-height: 45px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 11px;
-    line-height: 1.5;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-    box-sizing: border-box;
-}
-
-.chip-orange {
-    background: #fff7ed;
-    color: #c2410c;
-    border: 1px solid #fed7aa;
-    transition: all .2s ease;
-}
-
-.chip-orange:hover {
-    background: #ffedd5;
-    border-color: #fdba74;
-    transform: translateY(-2px);
-}
-
-/* TITIK STATUS */
-.unit-pending-dot {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    min-width: 9px;
-    border-radius: 50%;
-    background: #f59e0b;
-}
-
-/* KONDISI KOSONG */
-.unit-empty-icon {
-    display: grid;
-    place-items: center;
-    width: 43px;
-    height: 43px;
-    margin: 0 auto 12px;
-    border-radius: 50%;
-    background: #e7f9ef;
-    color: #059669;
-    font-size: 23px;
-    font-weight: 800;
-}
-
-.empty-message {
-    padding: 30px 15px;
-    text-align: center;
-    background: #f8fafc;
-    border: 1px dashed #dce5f1;
-    border-radius: 11px;
-}
-
-.empty-message strong {
-    display: block;
-    color: #17345c;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.empty-message p {
-    color: #94a3b8;
-    font-size: 11px;
-    margin: 7px 0 0;
-}
-
-/* RESPONSIVE */
-@media(max-width: 750px) {
-    .name-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media(max-width: 450px) {
-    .name-list {
-        grid-template-columns: 1fr;
-    }
-
-    .unit-pending-total {
-        font-size: 10px !important;
+    @media(max-width: 380px) {
+        .statistik-pekerja {
+            grid-template-columns: 1fr;
+        }
+
+        .stat-card {
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .health-chart-legend {
+            grid-template-columns: 1fr;
+        }
+
+        .health-panel-heading {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .health-ranking-item {
+            flex-wrap: wrap;
+        }
     }
-}
 </style>
 @endpush
 
@@ -2085,185 +1405,184 @@
     {{-- MONITORING KESEHATAN --}}
     <div class="health-section">
 
-        {{-- ==========================================
-     DUA DIAGRAM MONITORING KESEHATAN
-========================================== --}}
+        {{-- DUA DIAGRAM MONITORING KESEHATAN --}}
+        <div class="health-chart-grid">
 
-<div class="health-chart-grid">
+            {{-- DIAGRAM KIRI: PEMERIKSAAN HARI INI --}}
+            <div class="health-chart-card">
 
-    {{-- DIAGRAM KIRI: PEMERIKSAAN HARI INI --}}
-    <div class="health-chart-card">
-
-        <div class="health-chart-heading">
-            <div>
-                <h3>Monitoring Pemeriksaan</h3>
-                <p>Persentase pemeriksaan seluruh petugas hari ini</p>
-            </div>
-
-            <span class="chart-date">
-                {{ now()->format('d M Y') }}
-            </span>
-        </div>
-
-        <div class="health-chart-content">
-
-            <div
-                class="health-donut"
-                style="
-                    --percentage: {{ $persenSudahDiperiksa }}%;
-                    --main-color: #10b981;
-                    --other-color: #f59e0b;
-                "
-            >
-                <div class="health-donut-center">
-                    <strong>{{ $persenSudahDiperiksa }}%</strong>
-                    <small>Sudah diperiksa</small>
-                </div>
-            </div>
-
-            <div class="health-chart-legend">
-
-                <div class="health-legend-item">
-                    <span
-                        class="health-legend-dot"
-                        style="background:#10b981"
-                    ></span>
-
+                <div class="health-chart-heading">
                     <div>
-                        <small>Sudah diperiksa</small>
-                        <strong>
-                            {{ $totalSudahDiperiksaHariIni }} petugas
-                        </strong>
-                        <div class="legend-percent">
-                            {{ $persenSudahDiperiksa }}%
+                        <h3>Monitoring Pemeriksaan</h3>
+                        <p>Persentase pemeriksaan seluruh petugas hari ini</p>
+                    </div>
+
+                    <span class="chart-date">
+                        {{ now()->format('d M Y') }}
+                    </span>
+                </div>
+
+                <div class="health-chart-content">
+
+                    <div
+                        class="health-donut"
+                        style="
+                            --percentage: {{ $persenSudahDiperiksa }}%;
+                            --main-color: #10b981;
+                            --other-color: #f59e0b;
+                        "
+                    >
+                        <div class="health-donut-center">
+                            <strong>{{ $persenSudahDiperiksa }}%</strong>
+                            <small>Sudah diperiksa</small>
                         </div>
+                    </div>
+
+                    <div class="health-chart-legend">
+
+                        <div class="health-legend-item">
+                            <span
+                                class="health-legend-dot"
+                                style="background:#10b981"
+                            ></span>
+
+                            <div>
+                                <small>Sudah diperiksa</small>
+                                <strong>
+                                    {{ $totalSudahDiperiksaHariIni }} petugas
+                                </strong>
+                                <div class="legend-percent">
+                                    {{ $persenSudahDiperiksa }}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="health-legend-item">
+                            <span
+                                class="health-legend-dot"
+                                style="background:#f59e0b"
+                            ></span>
+
+                            <div>
+                                <small>Belum diperiksa</small>
+                                <strong>
+                                    {{ $totalBelumDiperiksaHariIni }} petugas
+                                </strong>
+                                <div class="legend-percent">
+                                    {{ $persenBelumDiperiksa }}%
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
-                <div class="health-legend-item">
-                    <span
-                        class="health-legend-dot"
-                        style="background:#f59e0b"
-                    ></span>
+                <div class="health-chart-footer">
+                    <span>Total petugas aktif</span>
+                    <strong>{{ $totalPetugas }} petugas</strong>
+                </div>
 
+            </div>
+
+            {{-- DIAGRAM KANAN: KESIAPAN BEKERJA --}}
+            <div class="health-chart-card">
+
+                <div class="health-chart-heading">
                     <div>
-                        <small>Belum diperiksa</small>
-                        <strong>
-                            {{ $totalBelumDiperiksaHariIni }} petugas
-                        </strong>
-                        <div class="legend-percent">
-                            {{ $persenBelumDiperiksa }}%
+                        <h3>Monitoring Kesiapan Bekerja</h3>
+                        <p>Berdasarkan hasil pemeriksaan terbaru hari ini</p>
+                    </div>
+
+                    <span class="chart-date">
+                        {{ now()->format('d M Y') }}
+                    </span>
+                </div>
+
+                <div class="health-chart-content">
+
+                    <div
+                        class="health-donut"
+                        style="
+                            --percentage: {{ $persenSiapBekerja }}%;
+                            --main-color: #10b981;
+                            --other-color: #ef4444;
+                        "
+                    >
+                        <div class="health-donut-center">
+                            <strong>{{ $persenSiapBekerja }}%</strong>
+                            <small>Siap bekerja</small>
                         </div>
+                    </div>
+
+                    <div class="health-chart-legend">
+
+                        <div class="health-legend-item">
+                            <span
+                                class="health-legend-dot"
+                                style="background:#10b981"
+                            ></span>
+
+                            <div>
+                                <small>Siap bekerja</small>
+                                <strong>
+                                    {{ $totalSiapBekerja }} petugas
+                                </strong>
+                                <div class="legend-percent">
+                                    {{ $persenSiapBekerja }}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="health-legend-item">
+                            <span
+                                class="health-legend-dot"
+                                style="background:#ef4444"
+                            ></span>
+
+                            <div>
+                                <small>Tidak disarankan bekerja</small>
+                                <strong>
+                                    {{ $totalTidakDisarankan }} petugas
+                                </strong>
+                                <div class="legend-percent">
+                                    {{ $persenTidakDisarankan }}%
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
-            </div>
-
-        </div>
-
-        <div class="health-chart-footer">
-            <span>Total petugas aktif</span>
-            <strong>{{ $totalPetugas }} petugas</strong>
-        </div>
-
-    </div>
-
-
-    {{-- DIAGRAM KANAN: KESIAPAN BEKERJA --}}
-    <div class="health-chart-card">
-
-        <div class="health-chart-heading">
-            <div>
-                <h3>Monitoring Kesiapan Bekerja</h3>
-                <p>Berdasarkan hasil pemeriksaan terbaru hari ini</p>
-            </div>
-
-            <span class="chart-date">
-                {{ now()->format('d M Y') }}
-            </span>
-        </div>
-
-        <div class="health-chart-content">
-
-            <div
-                class="health-donut"
-                style="
-                    --percentage: {{ $persenSiapBekerja }}%;
-                    --main-color: #10b981;
-                    --other-color: #ef4444;
-                "
-            >
-                <div class="health-donut-center">
-                    <strong>{{ $persenSiapBekerja }}%</strong>
-                    <small>Siap bekerja</small>
-                </div>
-            </div>
-
-            <div class="health-chart-legend">
-
-                <div class="health-legend-item">
-                    <span
-                        class="health-legend-dot"
-                        style="background:#10b981"
-                    ></span>
-
-                    <div>
-                        <small>Siap bekerja</small>
-                        <strong>
-                            {{ $totalSiapBekerja }} petugas
-                        </strong>
-                        <div class="legend-percent">
-                            {{ $persenSiapBekerja }}%
-                        </div>
-                    </div>
-                </div>
-
-                <div class="health-legend-item">
-                    <span
-                        class="health-legend-dot"
-                        style="background:#ef4444"
-                    ></span>
-
-                    <div>
-                        <small>Tidak disarankan bekerja</small>
-                        <strong>
-                            {{ $totalTidakDisarankan }} petugas
-                        </strong>
-                        <div class="legend-percent">
-                            {{ $persenTidakDisarankan }}%
-                        </div>
-                    </div>
+                <div class="health-chart-footer">
+                    <span>Petugas dengan kesimpulan pemeriksaan</span>
+                    <strong>
+                        {{ $totalPetugasDenganKesimpulan }} petugas
+                    </strong>
                 </div>
 
             </div>
 
         </div>
-
-        <div class="health-chart-footer">
-            <span>Petugas dengan kesimpulan pemeriksaan</span>
-            <strong>
-                {{ $totalPetugasDenganKesimpulan }} petugas
-            </strong>
-        </div>
-
-    </div>
-
-</div>
 
         {{-- TOP 5 --}}
         <div class="health-ranking-grid">
 
+            {{-- TOP 5 PETUGAS --}}
             <div class="health-panel">
+
                 <div class="health-panel-heading">
                     <h2>Top 5 Petugas Paling Rutin Diperiksa</h2>
                     <span>Seluruh riwayat</span>
                 </div>
 
                 <div class="health-ranking-list">
+
                     @forelse($topPetugas as $index => $petugas)
                         <div class="health-ranking-item">
 
-                            <span class="health-rank">{{ $index + 1 }}</span>
+                            <span class="health-rank">
+                                {{ $index + 1 }}
+                            </span>
 
                             @if($petugas->photo)
                                 <img
@@ -2285,16 +1604,20 @@
                             <span class="health-count">
                                 {{ $petugas->total_pemeriksaan }} kali
                             </span>
+
                         </div>
                     @empty
                         <div class="health-empty">
                             Belum ada data pemeriksaan petugas.
                         </div>
                     @endforelse
+
                 </div>
             </div>
 
+            {{-- TOP 5 UNIT --}}
             <div class="health-panel">
+
                 <div class="health-panel-heading">
                     <h2>Top 5 Unit Paling Rutin Diperiksa</h2>
                     <span>Seluruh riwayat</span>
@@ -2302,7 +1625,10 @@
 
                 @forelse($topUnit as $index => $unit)
                     <div class="health-ranking-unit">
-                        <span class="health-rank">{{ $index + 1 }}</span>
+
+                        <span class="health-rank">
+                            {{ $index + 1 }}
+                        </span>
 
                         <span class="health-ranking-unit-name">
                             {{ $unit->unit }}
@@ -2311,12 +1637,14 @@
                         <span class="health-count">
                             {{ $unit->total_pemeriksaan }} kali
                         </span>
+
                     </div>
                 @empty
                     <div class="health-empty">
                         Belum ada data pemeriksaan unit.
                     </div>
                 @endforelse
+
             </div>
 
         </div>
@@ -2343,11 +1671,14 @@
                 <div class="health-name-list" id="examined-list">
 
                     @forelse($todayExaminedWorkers as $worker)
-                        <div class="health-name-row green"
-                             data-name="{{ strtolower($worker->name) }}">
+                        <div
+                            class="health-name-row green"
+                            data-name="{{ strtolower($worker->name) }}"
+                        >
 
                             <div class="health-name-left">
                                 <span class="health-name-indicator"></span>
+
                                 <span class="health-name-text">
                                     {{ $worker->name }}
                                 </span>
@@ -2356,6 +1687,7 @@
                             <span class="health-name-status">
                                 Sudah
                             </span>
+
                         </div>
                     @empty
                         <div class="health-empty">
@@ -2365,8 +1697,11 @@
 
                 </div>
 
-                <div class="health-pagination"
-                     id="examined-pagination"></div>
+                <div
+                    class="health-pagination"
+                    id="examined-pagination"
+                ></div>
+
             </div>
 
             {{-- BELUM DIPERIKSA --}}
@@ -2388,11 +1723,14 @@
                 <div class="health-name-list" id="not-examined-list">
 
                     @forelse($notExaminedWorkersToday as $worker)
-                        <div class="health-name-row orange"
-                             data-name="{{ strtolower($worker->name) }}">
+                        <div
+                            class="health-name-row orange"
+                            data-name="{{ strtolower($worker->name) }}"
+                        >
 
                             <div class="health-name-left">
                                 <span class="health-name-indicator"></span>
+
                                 <span class="health-name-text">
                                     {{ $worker->name }}
                                 </span>
@@ -2401,6 +1739,7 @@
                             <span class="health-name-status">
                                 Belum
                             </span>
+
                         </div>
                     @empty
                         <div class="health-empty">
@@ -2410,8 +1749,11 @@
 
                 </div>
 
-                <div class="health-pagination"
-                     id="not-examined-pagination"></div>
+                <div
+                    class="health-pagination"
+                    id="not-examined-pagination"
+                ></div>
+
             </div>
 
         </div>
@@ -2419,61 +1761,78 @@
         {{-- STATUS UNIT --}}
         <div class="health-list-grid">
 
+            {{-- UNIT SUDAH DIPERIKSA --}}
             <div class="health-panel">
+
                 <div class="health-panel-heading">
                     <h2>Unit Sudah Melakukan Pemeriksaan</h2>
+
                     <span>
                         {{ $totalUnitSudahMemeriksa }} dari {{ $totalUnit }} unit
                     </span>
                 </div>
 
                 <div class="health-unit-list">
+
                     @forelse($examinedUnits as $unit)
                         <div class="health-unit-item">
-                            <span class="health-unit-name">{{ $unit }}</span>
+
+                            <span class="health-unit-name">
+                                {{ $unit }}
+                            </span>
+
                             <span class="health-unit-status done">
                                 Sudah memeriksa
                             </span>
+
                         </div>
                     @empty
                         <div class="health-empty">
                             Belum ada unit yang melakukan pemeriksaan hari ini.
                         </div>
                     @endforelse
+
                 </div>
+
             </div>
 
-           {{-- UNIT BELUM MELAKUKAN PEMERIKSAAN --}}
-<div class="health-panel">
+            {{-- UNIT BELUM DIPERIKSA --}}
+            <div class="health-panel">
 
-    <div class="health-panel-heading">
-        <h2>Unit Belum Melakukan Pemeriksaan</h2>
+                <div class="health-panel-heading">
+                    <h2>Unit Belum Melakukan Pemeriksaan</h2>
 
-        <span class="unit-pending-total">
-            {{ $totalUnitBelumMemeriksa }} dari {{ $totalUnit }} unit
-        </span>
-    </div>
+                    <span class="unit-pending-total">
+                        {{ $totalUnitBelumMemeriksa }} dari {{ $totalUnit }} unit
+                    </span>
+                </div>
 
-    <div class="health-unit-list">
-        @forelse($notExaminedUnits as $unit)
-            <div class="health-unit-item">
-                <span class="health-unit-name">
-                    {{ $unit }}
-                </span>
+                <div class="health-unit-list">
 
-                <span class="health-unit-status pending">
-                    Belum memeriksa
-                </span>
+                    @forelse($notExaminedUnits as $unit)
+                        <div class="health-unit-item">
+
+                            <span class="health-unit-name">
+                                {{ $unit }}
+                            </span>
+
+                            <span class="health-unit-status pending">
+                                Belum memeriksa
+                            </span>
+
+                        </div>
+                    @empty
+                        <div class="health-empty">
+                            <strong>✓ Seluruh unit sudah diperiksa</strong>
+                            <p>Tidak ada unit yang tertinggal hari ini.</p>
+                        </div>
+                    @endforelse
+
+                </div>
+
             </div>
-        @empty
-            <div class="health-empty">
-                <strong>✓ Seluruh unit sudah diperiksa</strong>
-                <p>Tidak ada unit yang tertinggal hari ini.</p>
-            </div>
-        @endforelse
-    </div>
 
-</div>
+        </div>
 
     </div>
 
@@ -2489,6 +1848,7 @@
         @if($inspections->isEmpty())
 
             <div class="kosong">
+
                 <div class="kosong-icon">📋</div>
 
                 <strong>Belum Ada Riwayat Pemeriksaan</strong>
@@ -2498,17 +1858,22 @@
                     Klik tombol di bawah untuk memulai.
                 </p>
 
-                <a href="{{ route('pekerja.monitoring') }}"
-                   class="tombol"
-                   style="margin-top:15px;">
+                <a
+                    href="{{ route('pekerja.monitoring') }}"
+                    class="tombol"
+                    style="margin-top:15px;"
+                >
                     Mulai Pemeriksaan →
                 </a>
+
             </div>
 
         @else
 
             <div class="pembungkus-tabel">
+
                 <table class="tabel-dashboard">
+
                     <thead>
                         <tr>
                             <th>No.</th>
@@ -2519,8 +1884,10 @@
                     </thead>
 
                     <tbody>
+
                         @foreach($inspections as $inspection)
                             <tr>
+
                                 <td>{{ $loop->iteration }}</td>
 
                                 <td>
@@ -2538,25 +1905,39 @@
                                 </td>
 
                                 <td>
+
                                     @if($inspection->status === 'lengkap')
+
                                         <span class="status hijau">
                                             ✓ Lengkap
                                         </span>
+
                                     @elseif($inspection->status === 'tidak_lengkap')
+
                                         <span class="status merah">
                                             ✕ Tidak Lengkap
                                         </span>
+
                                     @else
-                                        <span class="status"
-                                              style="background:#edf2f7;color:#64748b;">
+
+                                        <span
+                                            class="status"
+                                            style="background:#edf2f7;color:#64748b;"
+                                        >
                                             {{ ucfirst(str_replace('_', ' ', $inspection->status ?? 'Belum diketahui')) }}
                                         </span>
+
                                     @endif
+
                                 </td>
+
                             </tr>
                         @endforeach
+
                     </tbody>
+
                 </table>
+
             </div>
 
         @endif
@@ -2571,127 +1952,144 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
+    /*
+    |--------------------------------------------------------------------------
+    | DAFTAR PETUGAS
+    |--------------------------------------------------------------------------
+    | Awalnya menampilkan maksimal 6 nama.
+    | Tombol Lihat Semua menampilkan seluruh nama.
+    | Tidak menggunakan nomor halaman.
+    | Pencarian tetap menampilkan seluruh hasil yang cocok.
+    |--------------------------------------------------------------------------
+    */
+
     function setupHealthList(listId, paginationId, searchSelector) {
+
         const list = document.getElementById(listId);
         const pagination = document.getElementById(paginationId);
         const searchInput = document.querySelector(searchSelector);
 
-        if (!list || !pagination) return;
+        if (!list || !pagination) {
+            return;
+        }
 
         const allItems = Array.from(
             list.querySelectorAll('.health-name-row')
         );
 
-        // Maksimal 10 petugas dalam satu halaman.
-        const perPage = 10;
+        const initialLimit = 6;
 
-        let currentPage = 1;
+        let showAll = false;
         let filteredItems = [...allItems];
 
         function render() {
+
             const total = filteredItems.length;
-            const totalPages = Math.ceil(total / perPage);
 
-            if (currentPage > totalPages && totalPages > 0) {
-                currentPage = totalPages;
-            }
+            const isSearching = searchInput &&
+                searchInput.value.trim() !== '';
 
-            const start = (currentPage - 1) * perPage;
-            const end = start + perPage;
+            // Saat mencari, semua hasil pencarian ditampilkan.
+            const shouldShowAll = showAll || isSearching;
 
-            // Sembunyikan seluruh nama terlebih dahulu.
-            allItems.forEach(item => {
+            const visibleItems = shouldShowAll
+                ? filteredItems
+                : filteredItems.slice(0, initialLimit);
+
+            // Sembunyikan semua nama terlebih dahulu.
+            allItems.forEach(function (item) {
                 item.style.display = 'none';
             });
 
-            // Tampilkan nama sesuai halaman aktif.
-            filteredItems.slice(start, end).forEach(item => {
+            // Tampilkan nama sesuai kondisi.
+            visibleItems.forEach(function (item) {
                 item.style.display = 'flex';
             });
 
-            if (total === 0) {
+            // Tidak perlu tombol jika jumlah nama sedikit.
+            if (total <= initialLimit) {
                 pagination.innerHTML = '';
                 return;
             }
 
-            const showingStart = start + 1;
-            const showingEnd = Math.min(end, total);
-
-            let buttons = `
-                <div class="health-pagination-info">
-                    Menampilkan ${showingStart}–${showingEnd}
-                    dari ${total} petugas
-                </div>
-                <div class="health-pagination-buttons">
-            `;
-
-            buttons += `
-                <button type="button"
-                    class="health-page-button"
-                    data-page="${currentPage - 1}"
-                    ${currentPage === 1 ? 'disabled' : ''}>
-                    ‹
-                </button>
-            `;
-
-            for (let page = 1; page <= totalPages; page++) {
-                buttons += `
-                    <button type="button"
-                        class="health-page-button ${page === currentPage ? 'active' : ''}"
-                        data-page="${page}">
-                        ${page}
-                    </button>
-                `;
+            // Saat pencarian aktif, tombol tidak ditampilkan.
+            if (isSearching) {
+                pagination.innerHTML = '';
+                return;
             }
 
-            buttons += `
-                <button type="button"
-                    class="health-page-button"
-                    data-page="${currentPage + 1}"
-                    ${currentPage === totalPages ? 'disabled' : ''}>
-                    ›
-                </button>
-                </div>
-            `;
+            // Tombol tampilkan lebih sedikit.
+            if (shouldShowAll) {
 
-            pagination.innerHTML = buttons;
+                pagination.innerHTML = `
+                    <button type="button" class="health-toggle-button">
+                        Tampilkan lebih sedikit ↑
+                    </button>
+                `;
 
-            pagination.querySelectorAll('[data-page]').forEach(button => {
-                button.addEventListener('click', function () {
-                    const page = Number(this.dataset.page);
+            } else {
 
-                    if (page >= 1 && page <= totalPages) {
-                        currentPage = page;
-                        render();
-                    }
+                pagination.innerHTML = `
+                    <button type="button" class="health-toggle-button">
+                        Lihat semua (${total} petugas) →
+                    </button>
+                `;
+
+            }
+
+            const toggleButton = pagination.querySelector(
+                '.health-toggle-button'
+            );
+
+            if (toggleButton) {
+
+                toggleButton.addEventListener('click', function () {
+
+                    showAll = !showAll;
+
+                    render();
+
                 });
-            });
+
+            }
+
         }
 
         // Fitur pencarian nama petugas.
         if (searchInput) {
+
             searchInput.addEventListener('input', function () {
+
                 const keyword = this.value.trim().toLowerCase();
 
-                filteredItems = allItems.filter(item => {
+                filteredItems = allItems.filter(function (item) {
+
                     const name = item.dataset.name || '';
+
                     return name.includes(keyword);
+
                 });
 
-                currentPage = 1;
+                showAll = false;
+
                 render();
+
             });
+
         }
 
         render();
+
     }
 
+    // Daftar petugas yang sudah diperiksa.
     setupHealthList(
         'examined-list',
         'examined-pagination',
         '[data-search="examined"]'
     );
 
+    // Daftar petugas yang belum diperiksa.
     setupHealthList(
         'not-examined-list',
         'not-examined-pagination',

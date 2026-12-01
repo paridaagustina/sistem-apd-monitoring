@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Monitoring Kesehatan - APDMONITOR')
@@ -224,50 +223,84 @@
     .chip-green { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
     .chip-orange { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
 
+    /* DAFTAR PETUGAS */
     .worker-directory { display:flex; flex-direction:column; gap:10px; }
+
     .worker-directory-search {
         width:100%; box-sizing:border-box; padding:10px 12px;
         border:1px solid #e2e8f0; border-radius:9px;
         outline:none; color:#334155; font-size:12px; background:#fff;
     }
     .worker-directory-search:focus {
-        border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.08);
+        border-color:#2563eb;
+        box-shadow:0 0 0 3px rgba(37,99,235,.08);
     }
+
     .worker-directory-list { display:grid; gap:6px; }
+
     .worker-directory-row {
         display:flex; align-items:center; justify-content:space-between;
         gap:10px; min-width:0; min-height:35px; padding:8px 10px;
         border:1px solid #edf1f7; border-radius:8px; background:#fff;
     }
-    .worker-directory-row:hover { background:#f8fbff; border-color:#bfdbfe; }
-    .worker-directory-row[hidden] { display:none !important; }
+    .worker-directory-row:hover {
+        background:#f8fbff; border-color:#bfdbfe;
+    }
+    .worker-directory-row[hidden] {
+        display:none !important;
+    }
+
     .worker-directory-name {
         min-width:0; color:#17345c; font-size:11px;
         font-weight:750; text-decoration:none; overflow-wrap:anywhere;
     }
-    .worker-directory-name:hover { color:#2563eb; text-decoration:underline; }
+    .worker-directory-name:hover {
+        color:#2563eb; text-decoration:underline;
+    }
+
     .worker-directory-status {
         flex-shrink:0; padding:4px 7px; border-radius:7px;
         font-size:9px; font-weight:800; white-space:nowrap;
     }
-    .worker-directory-status.is-checked { background:#e7f9ef; color:#059669; }
-    .worker-directory-status.is-pending { background:#fff4e5; color:#c2410c; }
+    .worker-directory-status.is-checked {
+        background:#e7f9ef; color:#059669;
+    }
+    .worker-directory-status.is-pending {
+        background:#fff4e5; color:#c2410c;
+    }
+
     .worker-directory-footer {
         display:flex; align-items:center; justify-content:space-between;
-        gap:10px; flex-wrap:wrap; padding-top:4px;
+        gap:10px; flex-wrap:wrap; padding-top:5px;
     }
-    .worker-directory-info { color:#94a3b8; font-size:11px; }
-    .worker-directory-pages { display:flex; align-items:center; gap:5px; }
+
+    .worker-directory-info {
+        color:#94a3b8; font-size:11px;
+    }
+
+    .worker-directory-pages {
+        display:flex; align-items:center; justify-content:flex-end;
+    }
+
     .worker-directory-pages button {
-        min-width:30px; height:30px; padding:0 8px;
-        border:1px solid #e2e8f0; border-radius:7px;
-        background:#fff; color:#475569; font-size:11px;
-        font-weight:700; cursor:pointer;
+        display:inline-flex; align-items:center; justify-content:center;
+        gap:7px; min-height:34px; padding:8px 14px;
+        border:1px solid #dbeafe; border-radius:8px;
+        background:#eff6ff; color:#2563eb;
+        font-size:11px; font-weight:800; cursor:pointer;
+        transition:all .2s ease;
     }
-    .worker-directory-pages button.active {
-        border-color:#2563eb; background:#2563eb; color:#fff;
+    .worker-directory-pages button:hover {
+        background:#2563eb; border-color:#2563eb;
+        color:#fff; transform:translateY(-1px);
     }
-    .worker-directory-pages button:disabled { opacity:.4; cursor:not-allowed; }
+    .worker-directory-pages button:focus {
+        outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.12);
+    }
+    .worker-directory-pages button[hidden] {
+        display:none !important;
+    }
+
     .worker-directory-empty,.empty-message {
         padding:18px; text-align:center; color:#94a3b8;
         background:#f8fafc; border-radius:9px; font-size:12px;
@@ -299,55 +332,112 @@
         font-size:10px; font-weight:700; white-space:nowrap;
     }
     .detail-btn:hover { background:#1d4ed8; color:#fff; }
-    .empty-data { text-align:center; padding:30px !important; color:#94a3b8 !important; }
+    .empty-data {
+        text-align:center; padding:30px !important;
+        color:#94a3b8 !important;
+    }
     .pagination { margin-top:18px; }
 
-    /* FILTER RIWAYAT BULANAN */
-    .health-search {
-        display:flex; align-items:center; gap:9px;
-        flex-wrap:wrap; margin-bottom:18px;
+    /* FILTER UNIT DAN RENTANG TANGGAL */
+    .health-filter-box {
+        display:grid; grid-template-columns:1.2fr 1fr 1fr;
+        gap:15px; padding:18px; margin-bottom:15px;
+        background:#f8fafc; border:1px solid #e2e8f0;
+        border-radius:12px;
     }
-    .health-search input,
-    .health-search select {
+    .health-filter-group {
+        display:flex; flex-direction:column; gap:8px; min-width:0;
+    }
+    .health-filter-group label {
+        color:#334155; font-size:12px; font-weight:700;
+    }
+    .health-filter-group select,
+    .health-filter-group input {
+        width:100%; min-height:44px; box-sizing:border-box;
+        padding:10px 12px; border:1px solid #cbd5e1;
+        border-radius:8px; outline:none; background:#fff;
+        color:#475569; font-size:12px;
+    }
+    .health-filter-group select:focus,
+    .health-filter-group input:focus {
+        border-color:#2563eb;
+        box-shadow:0 0 0 3px rgba(37,99,235,.08);
+    }
+
+    .health-search {
+        display:flex; align-items:center; gap:9px; margin-bottom:15px;
+    }
+    .health-search input {
+        width:100%; min-height:44px; box-sizing:border-box;
         padding:11px 13px; border:1px solid #e2e8f0;
         border-radius:9px; outline:none; color:#334155;
-        font-size:12px; background:#fff; box-sizing:border-box;
+        font-size:12px; background:#fff;
     }
-    .health-search input { flex:1; min-width:220px; }
-    .health-search select { min-width:165px; }
-    .health-search input:focus,
-    .health-search select:focus {
-        border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.08);
+    .health-search input:focus {
+        border-color:#2563eb;
+        box-shadow:0 0 0 3px rgba(37,99,235,.08);
     }
-    .health-search button {
-        border:none; background:#2563eb; color:#fff;
-        padding:11px 16px; border-radius:9px;
+
+    .health-filter-bottom {
+        display:flex; align-items:center; justify-content:space-between;
+        gap:12px; margin-bottom:15px; width:100%;
+    }
+    .health-search-actions {
+        display:flex; align-items:center; justify-content:flex-end;
+        gap:9px; margin-bottom:0; flex-shrink:0;
+    }
+    .health-search-actions button {
+        min-height:40px; padding:10px 17px; border:none;
+        border-radius:8px; background:#2563eb; color:#fff;
         font-size:12px; font-weight:700; cursor:pointer;
     }
-    .health-search .reset-search {
-        display:inline-block; padding:11px 14px;
-        border-radius:9px; background:#f1f5f9;
-        color:#64748b; text-decoration:none;
+    .health-search-actions button:hover { background:#1d4ed8; }
+
+    .health-search-actions .reset-search {
+        display:inline-flex; align-items:center; justify-content:center;
+        min-height:40px; padding:10px 15px; border-radius:8px;
+        background:#f1f5f9; color:#64748b; text-decoration:none;
         font-size:12px; font-weight:700;
     }
+    .health-search-actions .reset-search:hover {
+        background:#e2e8f0; color:#334155;
+    }
+
     .selected-month-label {
         display:inline-flex; align-items:center; gap:6px;
         padding:7px 10px; border-radius:8px;
         background:#eff6ff; color:#2563eb;
-        font-size:10px; font-weight:700;
+        font-size:10px; font-weight:700; white-space:nowrap;
     }
 
     @media(max-width:1100px) {
         .health-chart-grid { grid-template-columns:1fr; }
         .health-chart-content { justify-content:flex-start; padding-left:8%; }
     }
+
     @media(max-width:1000px) {
         .health-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
+
     @media(max-width:750px) {
         .two-column { grid-template-columns:1fr; }
         .name-list { grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); }
     }
+
+    @media(max-width:700px) {
+        .health-filter-box { grid-template-columns:1fr; gap:12px; }
+        .health-filter-bottom {
+            align-items:flex-start; flex-direction:column;
+        }
+        .health-search-actions { width:100%; }
+        .health-search-actions button,
+        .health-search-actions .reset-search {
+            flex:1; text-align:center;
+        }
+        .selected-month-label { white-space:normal; }
+        .worker-directory-footer { align-items:flex-start; }
+    }
+
     @media(max-width:600px) {
         .health-banner {
             padding:24px 20px; align-items:flex-start;
@@ -366,18 +456,15 @@
         .health-donut { width:150px; height:150px; min-width:150px; }
         .health-donut::before { width:108px; height:108px; }
         .health-chart-legend {
-            width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+            width:100%; grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:12px;
         }
         .health-legend-item strong { font-size:12px; }
-        .health-search input { min-width:100%; }
-        .health-search select { width:100%; }
-        .health-search button,.health-search .reset-search {
-            flex:1; text-align:center;
-        }
         .name-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
         .name-chip { font-size:9px; padding:8px 6px; min-height:36px; }
         .worker-directory-status { font-size:9px; }
     }
+
     @media(max-width:380px) {
         .health-chart-legend { grid-template-columns:1fr; }
         .health-chart-heading { flex-direction:column; }
@@ -636,6 +723,7 @@
     {{-- PETUGAS SUDAH DAN BELUM DIPERIKSA --}}
     <div class="two-column">
 
+        {{-- PETUGAS SUDAH DIPERIKSA --}}
         <div class="health-panel">
             <div class="panel-heading">
                 <h3>Petugas Sudah Diperiksa Hari Ini</h3>
@@ -673,12 +761,20 @@
                 @if($todayExaminedWorkers->isNotEmpty())
                     <div class="worker-directory-footer">
                         <span class="worker-directory-info" data-directory-info></span>
-                        <div class="worker-directory-pages" data-directory-pages></div>
+
+                        <div class="worker-directory-pages">
+                            <button type="button"
+                                    data-view-all
+                                    hidden>
+                                Lihat Semua
+                            </button>
+                        </div>
                     </div>
                 @endif
             </div>
         </div>
 
+        {{-- PETUGAS BELUM DIPERIKSA --}}
         <div class="health-panel">
             <div class="panel-heading">
                 <h3>Petugas Belum Diperiksa Hari Ini</h3>
@@ -715,7 +811,14 @@
                 @if($notExaminedWorkersToday->isNotEmpty())
                     <div class="worker-directory-footer">
                         <span class="worker-directory-info" data-directory-info></span>
-                        <div class="worker-directory-pages" data-directory-pages></div>
+
+                        <div class="worker-directory-pages">
+                            <button type="button"
+                                    data-view-all
+                                    hidden>
+                                Lihat Semua
+                            </button>
+                        </div>
                     </div>
                 @endif
             </div>
@@ -770,40 +873,87 @@
             <span>{{ $healthChecks->total() }} pemeriksaan ditemukan</span>
         </div>
 
-        {{-- FILTER BULAN DAN PENCARIAN --}}
+        {{-- FORM FILTER --}}
         <form method="GET"
-              action="{{ route('admin.health-check.index') }}"
-              class="health-search">
+              action="{{ route('admin.health-check.index') }}">
 
-            <input
-                type="text"
-                name="search"
-                value="{{ $search }}"
-                placeholder="Cari berdasarkan nama petugas atau unit..."
-                autocomplete="off"
-            >
+            <div class="health-filter-box">
 
-            <input
-                type="month"
-                name="month"
-                value="{{ $selectedMonth }}"
-                aria-label="Pilih bulan pemeriksaan"
-            >
+                <div class="health-filter-group">
+                    <label for="filterUnit">Filter Unit Kerja</label>
 
-            <button type="submit">Tampilkan</button>
+                    <select name="unit" id="filterUnit">
+                        <option value="">-- Tampilkan Semua Unit --</option>
 
-            <a href="{{ route('admin.health-check.index') }}"
-               class="reset-search">
-                Reset
-            </a>
+                        @foreach($units as $unit)
+                            <option value="{{ $unit }}"
+                                {{ $selectedUnit === $unit ? 'selected' : '' }}>
+                                {{ $unit }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="health-filter-group">
+                    <label for="dateFrom">Mulai Tanggal</label>
+
+                    <input
+                        type="date"
+                        name="date_from"
+                        id="dateFrom"
+                        value="{{ $dateFrom }}"
+                    >
+                </div>
+
+                <div class="health-filter-group">
+                    <label for="dateTo">Sampai Tanggal</label>
+
+                    <input
+                        type="date"
+                        name="date_to"
+                        id="dateTo"
+                        value="{{ $dateTo }}"
+                        min="{{ $dateFrom }}"
+                    >
+                </div>
+
+            </div>
+
+            <div class="health-search">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Cari berdasarkan nama petugas atau unit..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="health-filter-bottom">
+
+                <div class="health-filter-label">
+                    <span class="selected-month-label">
+                        Unit: {{ $selectedUnit ?: 'Semua Unit' }}
+                        &nbsp; | &nbsp;
+                        Periode:
+                        {{ $dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('d/m/Y') : 'Semua tanggal' }}
+                        -
+                        {{ $dateTo ? \Carbon\Carbon::parse($dateTo)->format('d/m/Y') : 'Sekarang' }}
+                    </span>
+                </div>
+
+                <div class="health-search-actions">
+                    <button type="submit">Tampilkan</button>
+
+                    <a href="{{ route('admin.health-check.index') }}"
+                       class="reset-search">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+
         </form>
-
-        <div style="margin-bottom:15px">
-            <span class="selected-month-label">
-                Periode:
-                {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->translatedFormat('F Y') }}
-            </span>
-        </div>
 
         {{-- TABEL RIWAYAT --}}
         <div class="health-table-wrap">
@@ -850,7 +1000,6 @@
                             </td>
 
                             <td>{{ $healthCheck->unit ?? '-' }}</td>
-
                             <td>{{ $healthCheck->perusahaan ?? '-' }}</td>
 
                             <td>
@@ -898,13 +1047,11 @@
                     @empty
                         <tr>
                             <td colspan="10" class="empty-data">
-                                @if($search)
-                                    Tidak ditemukan riwayat pemeriksaan untuk
-                                    "{{ $search }}" pada bulan
-                                    {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->translatedFormat('F Y') }}.
+                                @if($search || $selectedUnit || $dateFrom || $dateTo)
+                                    Tidak ditemukan riwayat pemeriksaan
+                                    berdasarkan filter yang dipilih.
                                 @else
-                                    Belum ada data pemeriksaan pada bulan
-                                    {{ \Carbon\Carbon::createFromFormat('Y-m', $selectedMonth)->translatedFormat('F Y') }}.
+                                    Belum ada data pemeriksaan kesehatan.
                                 @endif
                             </td>
                         </tr>
@@ -921,7 +1068,7 @@
 
 </div>
 
-{{-- JAVASCRIPT PAGINATION DAN PENCARIAN DAFTAR PETUGAS --}}
+{{-- JAVASCRIPT TOMBOL LIHAT SEMUA DAN PENCARIAN --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -930,110 +1077,106 @@ document.addEventListener('DOMContentLoaded', function () {
         const searchInput = directory.querySelector('.worker-directory-search');
         const items = Array.from(directory.querySelectorAll('[data-worker-item]'));
         const info = directory.querySelector('[data-directory-info]');
-        const pages = directory.querySelector('[data-directory-pages]');
+        const viewAllButton = directory.querySelector('[data-view-all]');
 
         const pageSize = Math.max(
             1,
             Number(directory.dataset.pageSize) || 5
         );
 
-        let currentPage = 1;
+        let showAll = false;
 
-        if (!searchInput || !pages || !info) {
+        if (!searchInput || !info || !viewAllButton) {
             return;
         }
 
         function render() {
+
             const keyword = searchInput.value
                 .trim()
                 .toLocaleLowerCase('id');
 
+            // FILTER NAMA BERDASARKAN KATA KUNCI
             const filtered = items.filter(function (item) {
                 return item.textContent
                     .toLocaleLowerCase('id')
                     .includes(keyword);
             });
 
-            const totalPages = Math.max(
-                1,
-                Math.ceil(filtered.length / pageSize)
-            );
+            // TENTUKAN JUMLAH ITEM YANG DITAMPILKAN
+            const visibleItems = showAll
+                ? filtered
+                : filtered.slice(0, pageSize);
 
-            currentPage = Math.min(currentPage, totalPages);
-
+            // SEMBUNYIKAN SEMUA ITEM
             items.forEach(function (item) {
                 item.hidden = true;
             });
 
-            const firstIndex = (currentPage - 1) * pageSize;
-
-            filtered
-                .slice(firstIndex, firstIndex + pageSize)
-                .forEach(function (item) {
-                    item.hidden = false;
-                });
-
-            info.textContent = filtered.length
-                ? 'Menampilkan ' + (firstIndex + 1) + '–' +
-                  Math.min(firstIndex + pageSize, filtered.length) +
-                  ' dari ' + filtered.length + ' petugas'
-                : 'Tidak ada nama yang cocok dengan pencarian.';
-
-            pages.innerHTML = '';
-
-            const previous = document.createElement('button');
-            previous.type = 'button';
-            previous.textContent = '‹';
-            previous.setAttribute('aria-label', 'Halaman sebelumnya');
-            previous.disabled = currentPage <= 1;
-
-            previous.addEventListener('click', function () {
-                currentPage--;
-                render();
+            // TAMPILKAN ITEM YANG SESUAI
+            visibleItems.forEach(function (item) {
+                item.hidden = false;
             });
 
-            pages.appendChild(previous);
-
-            for (let page = 1; page <= totalPages; page++) {
-                const button = document.createElement('button');
-
-                button.type = 'button';
-                button.textContent = String(page);
-
-                if (page === currentPage) {
-                    button.classList.add('active');
-                    button.setAttribute('aria-current', 'page');
-                }
-
-                button.addEventListener('click', function () {
-                    currentPage = page;
-                    render();
-                });
-
-                pages.appendChild(button);
+            // INFORMASI JUMLAH PETUGAS
+            if (filtered.length === 0) {
+                info.textContent = 'Tidak ada nama yang cocok dengan pencarian.';
+            } else if (showAll || filtered.length <= pageSize) {
+                info.textContent = 'Menampilkan semua ' + filtered.length + ' petugas';
+            } else {
+                info.textContent = 'Menampilkan 1–' +
+                    Math.min(pageSize, filtered.length) +
+                    ' dari ' + filtered.length + ' petugas';
             }
 
-            const next = document.createElement('button');
-            next.type = 'button';
-            next.textContent = '›';
-            next.setAttribute('aria-label', 'Halaman berikutnya');
-            next.disabled = currentPage >= totalPages;
+            // TOMBOL HANYA MUNCUL JIKA JUMLAH PETUGAS LEBIH DARI 5
+            if (filtered.length > pageSize) {
 
-            next.addEventListener('click', function () {
-                currentPage++;
-                render();
-            });
+                viewAllButton.hidden = false;
 
-            pages.appendChild(next);
+                if (showAll) {
+                    viewAllButton.textContent = 'Tampilkan Lebih Sedikit';
+                } else {
+                    viewAllButton.textContent = 'Lihat Semua';
+                }
+
+            } else {
+                viewAllButton.hidden = true;
+            }
         }
 
+        // KLIK TOMBOL LIHAT SEMUA
+        viewAllButton.addEventListener('click', function () {
+            showAll = !showAll;
+            render();
+        });
+
+        // PENCARIAN NAMA PETUGAS
         searchInput.addEventListener('input', function () {
-            currentPage = 1;
+            showAll = false;
             render();
         });
 
         render();
     });
+
+    // VALIDASI RENTANG TANGGAL
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+
+    if (dateFrom && dateTo) {
+
+        dateFrom.addEventListener('change', function () {
+
+            dateTo.min = dateFrom.value;
+
+            if (dateTo.value && dateTo.value < dateFrom.value) {
+                dateTo.value = '';
+            }
+
+        });
+
+    }
 
 });
 </script>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\HealthCheck;
+use App\Models\Worker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -11,6 +12,10 @@ use Illuminate\Http\RedirectResponse;
 
 class HealthCheckController extends Controller
 {
+    /**
+     * Mengambil daftar unit dan nama petugas dari database.
+     * Kolom department pada tabel workers berisi nama ULP.
+     */
     private function formOptions(): array
     {
         $units = [
@@ -23,38 +28,22 @@ class HealthCheckController extends Controller
             'ULP Martapura',
         ];
 
-        $petugasGambut = [
-            'MUHAMMAD PAISAL ALPARISI',
-            'SAMSIR NUR ALAM',
-            'ALPI YANOOR',
-            'RAHMADI',
-            'TRIYONO',
-            'MUHAMMAD NOFIE',
-            'FAUZI',
-            'IMAN SAPUTRA',
-            'FAHRIANNOR',
-            'MASRI',
-            'NANANG ISWAHYUDI',
-            'MAKSUM',
-            'AGUS SUGIYONO',
-            'HANDOYO SAPUTRO',
-            'IWAN HARTONO',
-            'SUBHAN RAMADHAN PRATAMA',
-            'AHMAD RIFANI',
-            'HENDRA',
-            'MUHAMAD RENALDI',
-            'AKHMAD KAMAL FAHRIYANUR',
-            'AHMAD ANSOR',
-            'SLAMET SETIAWAN',
-            'MUHAMMAD KHALILUR RAHMAN',
-            'SUKMA KELANA PUTRA',
-            'ARJUN PRASETYO W',
-            'MUHAMMAD AGUS RIDANI',
-            'ABDUL MAJID',
-            "MUHAMMAD RAPI'I AKBAR",
-            'ASTIMAWANTO',
-            'DWI PUSPITA SARI',
-        ];
+        $workers = Worker::query()
+            ->where('is_active', true)
+            ->whereIn('department', $units)
+            ->orderBy('name')
+            ->get(['name', 'department']);
+
+        $petugasByUnit = [];
+
+        foreach ($units as $unit) {
+            $petugasByUnit[$unit] = $workers
+                ->where('department', $unit)
+                ->pluck('name')
+                ->filter()
+                ->values()
+                ->all();
+        }
 
         return [
             'units' => $units,
@@ -73,17 +62,7 @@ class HealthCheckController extends Controller
                 'Other',
             ],
 
-            // Hanya ULP Gambut yang memiliki daftar nama petugas.
-            // ULP lainnya sengaja dikosongkan.
-            'petugasByUnit' => [
-                'ULP Gambut' => $petugasGambut,
-                'ULP Ahmad Yani' => [],
-                'ULP Lambung Mangkurat' => [],
-                'ULP Banjarbaru' => [],
-                'ULP Marabahan' => [],
-                'ULP Pelaihari' => [],
-                'ULP Martapura' => [],
-            ],
+            'petugasByUnit' => $petugasByUnit,
         ];
     }
 
@@ -101,6 +80,8 @@ class HealthCheckController extends Controller
 
         $petugasByUnit = $options['petugasByUnit'];
 
+        $selectedUnit = $request->input('unit');
+
         $validated = $request->validate([
             'unit' => [
                 'required',
@@ -112,7 +93,7 @@ class HealthCheckController extends Controller
                 'required',
                 'string',
                 Rule::in(
-                    $petugasByUnit[$request->input('unit')] ?? []
+                    $petugasByUnit[$selectedUnit] ?? []
                 ),
             ],
 

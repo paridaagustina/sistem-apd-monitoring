@@ -115,9 +115,6 @@ class CcvFormController extends Controller
      */
     public function store(Request $request)
     {
-        /*
-         * Pastikan pengguna sudah login.
-         */
         $user = $request->user();
 
         if (!$user) {
@@ -207,7 +204,7 @@ class CcvFormController extends Controller
         $questionsRC3 = $this->questionsRC3();
 
         /*
-         * Tentukan kelompok jawaban berdasarkan RC.
+         * Tentukan pertanyaan dan prefix jawaban berdasarkan RC.
          */
         $answerPrefix = match ($selectedRC) {
             'RC1' => 'answers',
@@ -222,7 +219,7 @@ class CcvFormController extends Controller
         };
 
         /*
-         * Validasi jawaban pertanyaan.
+         * Validasi jawaban pertanyaan RC terpilih.
          */
         foreach ($selectedQuestions as $question) {
             if (isset($question['answer'])) {
@@ -232,6 +229,23 @@ class CcvFormController extends Controller
             $rules[$answerPrefix . '.' . $question['key']] = [
                 'required',
                 Rule::in(['ya', 'tidak']),
+            ];
+        }
+
+        /*
+         * VALIDASI PERTANYAAN TERAKHIR RC1.
+         *
+         * Pertanyaan ini berada di Blade dengan name="rc1_other_risk".
+         * Jawabannya akan disimpan ke kolom other_risk.
+         */
+        if ($selectedRC === 'RC1') {
+            $rules['rc1_other_risk'] = [
+                'required',
+                Rule::in([
+                    'Ada, Bekerja Pada Ketinggian',
+                    'Ada, Bekerja Pada Jaringan Bertegangan',
+                    'Tidak ada',
+                ]),
             ];
         }
 
@@ -278,7 +292,15 @@ class CcvFormController extends Controller
             'executing_unit' => 'Unit Pelaksana',
             'supervisor_present' => 'Fungsi Pengawas',
             'selected_rc' => 'Risk Containment',
+            'rc1_other_risk' => 'Pertanyaan risiko lainnya RC1',
         ]);
+
+        /*
+         * Ambil jawaban pertanyaan terakhir RC1.
+         */
+        $otherRisk = $selectedRC === 'RC1'
+            ? $validated['rc1_other_risk']
+            : null;
 
         /*
          * Menampung file yang berhasil diunggah.
@@ -309,7 +331,10 @@ class CcvFormController extends Controller
                 'supervisor_present' => $validated['supervisor_present'] === 'ya',
 
                 'risk_code' => $selectedRC,
-                'other_risk' => null,
+
+                // Simpan jawaban pertanyaan terakhir RC1.
+                'other_risk' => $otherRisk,
+
                 'submitted_at' => now(),
             ]);
 
@@ -356,9 +381,6 @@ class CcvFormController extends Controller
                 'line' => $e->getLine(),
             ]);
 
-            /*
-             * Tampilkan pesan error sesuai APP_DEBUG.
-             */
             $message = config('app.debug')
                 ? 'Gagal menyimpan CCV: ' . $e->getMessage()
                 : 'Laporan CCV gagal disimpan. Silakan hubungi administrator.';
@@ -382,6 +404,7 @@ class CcvFormController extends Controller
         array &$storedFiles
     ): void {
         foreach ($questions as $index => $question) {
+
             /*
              * Ambil jawaban dari input sesuai RC.
              */
@@ -422,7 +445,7 @@ class CcvFormController extends Controller
 
             /*
              * Foto dokumentasi pelaksanaan disimpan
-             * pada jawaban pertanyaan terakhir.
+             * pada jawaban pertanyaan terakhir dalam daftar RC.
              */
             if ($index === count($questions) - 1) {
                 $finalFile = $request->file(

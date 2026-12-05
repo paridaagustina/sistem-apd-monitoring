@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Formulir CCV')
@@ -18,7 +17,6 @@
         box-sizing: border-box;
     }
 
-    /* HEADER */
     .ccv-header {
         position: relative;
         overflow: hidden;
@@ -72,7 +70,6 @@
         z-index: 1;
     }
 
-    /* ALERT */
     .ccv-alert {
         padding: 15px 18px;
         border-radius: 12px;
@@ -85,7 +82,6 @@
         margin-top: 8px;
     }
 
-    /* CARD */
     .ccv-card {
         background: #fff;
         padding: 27px;
@@ -121,7 +117,6 @@
         font-weight: 800;
     }
 
-    /* FORM INPUT */
     .ccv-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -175,7 +170,8 @@
         box-shadow: 0 0 0 3px rgba(14, 116, 144, .10);
     }
 
-    .ccv-input:disabled {
+    .ccv-input:disabled,
+    .ccv-select:disabled {
         background: #f1f5f9;
         color: #64748b;
         cursor: not-allowed;
@@ -185,7 +181,6 @@
         color: #a0aec0;
     }
 
-    /* QUESTION */
     .question {
         padding: 21px 0;
         border-bottom: 1px solid #edf1f7;
@@ -222,7 +217,6 @@
         font-weight: 800;
     }
 
-    /* RADIO */
     .answer-options {
         display: flex;
         align-items: center;
@@ -273,7 +267,6 @@
         color: #0e7490;
     }
 
-    /* EVIDENCE */
     .evidence-box {
         margin-top: 18px;
         padding: 17px;
@@ -315,7 +308,6 @@
         line-height: 1.5;
     }
 
-    /* DOCUMENTATION */
     .documentation-question {
         background: #f0fdfa;
         border: 1px solid #ccece8;
@@ -328,7 +320,6 @@
         color: #115e59;
     }
 
-    /* RISK DESCRIPTION */
     .risk-description {
         background: #f8fafc;
         border: 1px solid #e2e8f0;
@@ -348,7 +339,6 @@
         margin-bottom: 0;
     }
 
-    /* RC SECTION */
     .rc-section {
         display: none;
         animation: rcFadeIn .3s ease;
@@ -369,7 +359,6 @@
         }
     }
 
-    /* SUBMIT */
     .ccv-actions {
         display: flex;
         justify-content: flex-end;
@@ -409,7 +398,6 @@
         transform: none;
     }
 
-    /* RESPONSIVE */
     @media (max-width: 700px) {
         .ccv-wrapper {
             margin-top: 5px;
@@ -514,7 +502,6 @@
     @if($errors->any())
         <div class="alert alert-danger ccv-alert">
             <strong>Periksa kembali formulir:</strong>
-
             <ul>
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -648,7 +635,6 @@
             </div>
         </div>
 
-
         {{-- =========================================
              2. INFORMASI PEKERJAAN
         ========================================== --}}
@@ -693,7 +679,11 @@
                         <span class="required-mark">*</span>
                     </label>
 
-                    <select name="executing_unit" class="ccv-select" required>
+                    <select name="executing_unit"
+                            id="executingUnit"
+                            class="ccv-select"
+                            required>
+
                         <option value="">Pilih Unit Pelaksana</option>
 
                         @foreach([
@@ -715,6 +705,7 @@
                             </option>
 
                         @endforeach
+
                     </select>
                 </div>
 
@@ -723,31 +714,18 @@
                         Nama Unit Layanan Pelanggan
                     </label>
 
-                    <select name="customer_service_unit" class="ccv-select">
-                        <option value="">Pilih Unit</option>
+                    <select name="customer_service_unit"
+                            id="customerServiceUnit"
+                            class="ccv-select"
+                            disabled>
 
-                        @foreach([
-                            'ULP Gambut',
-                            'ULP Ahmad Yani',
-                            'ULP Lambung Mangkurat',
-                            'ULP Banjarbaru',
-                            'ULP Marabahan',
-                            'ULP Pelaihari',
-                            'ULP Martapura'
-                        ] as $unit)
+                        <option value="">Pilih UP3 terlebih dahulu</option>
 
-                            <option value="{{ $unit }}"
-                                {{ old('customer_service_unit') == $unit ? 'selected' : '' }}>
-                                {{ $unit }}
-                            </option>
-
-                        @endforeach
                     </select>
                 </div>
 
             </div>
         </div>
-
 
         {{-- =========================================
              3. RISK CONTAINMENT
@@ -799,7 +777,6 @@
                                value="ya"
                                {{ old('supervisor_present') == 'ya' ? 'checked' : '' }}
                                required>
-
                         <span>YA</span>
                     </label>
 
@@ -809,7 +786,6 @@
                                value="tidak"
                                {{ old('supervisor_present') == 'tidak' ? 'checked' : '' }}
                                required>
-
                         <span>TIDAK</span>
                     </label>
 
@@ -833,10 +809,7 @@
                                value="RC1"
                                {{ old('selected_rc') == 'RC1' ? 'checked' : '' }}
                                required>
-
-                        <span>
-                            RC1 - Bekerja Pada Jaringan Tidak Bertegangan
-                        </span>
+                        <span>RC1 - Bekerja Pada Jaringan Tidak Bertegangan</span>
                     </label>
 
                     <label class="answer-option">
@@ -845,10 +818,7 @@
                                value="RC2"
                                {{ old('selected_rc') == 'RC2' ? 'checked' : '' }}
                                required>
-
-                        <span>
-                            RC2 - Bekerja Pada Ketinggian
-                        </span>
+                        <span>RC2 - Bekerja Pada Ketinggian</span>
                     </label>
 
                     <label class="answer-option">
@@ -857,17 +827,13 @@
                                value="RC3"
                                {{ old('selected_rc') == 'RC3' ? 'checked' : '' }}
                                required>
-
-                        <span>
-                            RC3 - Bekerja Pada Jaringan Bertegangan
-                        </span>
+                        <span>RC3 - Bekerja Pada Jaringan Bertegangan</span>
                     </label>
 
                 </div>
             </div>
 
         </div>
-
 
         {{-- =========================================
              4. RC1
@@ -879,18 +845,14 @@
                 RC1 - Bekerja Pada Jaringan Tidak Bertegangan
             </h5>
 
-            <fieldset id="fieldsetRC1"
-                      style="border:0;padding:0;margin:0;">
+            <fieldset id="fieldsetRC1" style="border:0;padding:0;margin:0;">
 
                 @foreach($questions as $index => $question)
 
                     <div class="question">
 
                         <div class="question-title">
-                            <span class="question-number">
-                                {{ $index + 1 }}
-                            </span>
-
+                            <span class="question-number">{{ $index + 1 }}</span>
                             {{ $question['text'] }}
                             <span class="required-mark">*</span>
                         </div>
@@ -903,7 +865,6 @@
                                        value="ya"
                                        {{ old('answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
                                        required>
-
                                 <span>Ya</span>
                             </label>
 
@@ -913,7 +874,6 @@
                                        value="tidak"
                                        {{ old('answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
                                        required>
-
                                 <span>Tidak</span>
                             </label>
 
@@ -948,7 +908,6 @@
 
                 @endforeach
 
-                {{-- DOKUMENTASI RC1 --}}
                 <div class="documentation-question">
 
                     <div class="question-title">
@@ -977,9 +936,49 @@
 
                 </div>
 
+                {{-- PERTANYAAN TERAKHIR RC1 --}}
+                <div class="question" style="margin-top:22px;">
+
+                    <div class="question-title">
+                        <span class="question-number">{{ count($questions) + 1 }}</span>
+                        Apakah Masih Ada Aktivitas Observasi Risiko Lainnya Pada Pekerjaan Ini Selain Bekerja Pada Jaringan Tidak Bertegangan?
+                        <span class="required-mark">*</span>
+                    </div>
+
+                    <div class="answer-options vertical">
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc1_other_risk"
+                                   value="Ada, Bekerja Pada Ketinggian"
+                                   {{ old('rc1_other_risk') == 'Ada, Bekerja Pada Ketinggian' ? 'checked' : '' }}
+                                   required>
+                            <span>Ada, Bekerja Pada Ketinggian</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc1_other_risk"
+                                   value="Ada, Bekerja Pada Jaringan Bertegangan"
+                                   {{ old('rc1_other_risk') == 'Ada, Bekerja Pada Jaringan Bertegangan' ? 'checked' : '' }}
+                                   required>
+                            <span>Ada, Bekerja Pada Jaringan Bertegangan</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="rc1_other_risk"
+                                   value="Tidak ada"
+                                   {{ old('rc1_other_risk') == 'Tidak ada' ? 'checked' : '' }}
+                                   required>
+                            <span>Tidak ada</span>
+                        </label>
+
+                    </div>
+                </div>
+
             </fieldset>
         </div>
-
 
         {{-- =========================================
              5. RC2
@@ -995,18 +994,14 @@
                 Observasi CCV: Bekerja Pada Ketinggian
             </p>
 
-            <fieldset id="fieldsetRC2"
-                      style="border:0;padding:0;margin:0;">
+            <fieldset id="fieldsetRC2" style="border:0;padding:0;margin:0;">
 
                 @foreach($questionsRC2 as $index => $question)
 
                     <div class="question">
 
                         <div class="question-title">
-                            <span class="question-number">
-                                {{ $index + 1 }}
-                            </span>
-
+                            <span class="question-number">{{ $index + 1 }}</span>
                             {{ $question['text'] }}
                             <span class="required-mark">*</span>
                         </div>
@@ -1019,7 +1014,6 @@
                                        value="ya"
                                        {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
                                        required>
-
                                 <span>Ya</span>
                             </label>
 
@@ -1029,7 +1023,6 @@
                                        value="tidak"
                                        {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
                                        required>
-
                                 <span>Tidak</span>
                             </label>
 
@@ -1064,7 +1057,6 @@
 
                 @endforeach
 
-                {{-- DOKUMENTASI RC2 --}}
                 <div class="documentation-question">
 
                     <div class="question-title">
@@ -1096,7 +1088,6 @@
             </fieldset>
         </div>
 
-
         {{-- =========================================
              6. RC3
         ========================================== --}}
@@ -1111,8 +1102,7 @@
                 Observasi CCV: Bekerja Pada Jaringan Bertegangan
             </p>
 
-            <fieldset id="fieldsetRC3"
-                      style="border:0;padding:0;margin:0;">
+            <fieldset id="fieldsetRC3" style="border:0;padding:0;margin:0;">
 
                 {{-- PERTANYAAN 1 --}}
                 <div class="question">
@@ -1136,7 +1126,6 @@
                                    value="ya"
                                    {{ old('rc3_answers.work_method') == 'ya' ? 'checked' : '' }}
                                    required>
-
                             <span>Ya</span>
                         </label>
 
@@ -1146,7 +1135,6 @@
                                    value="tidak"
                                    {{ old('rc3_answers.work_method') == 'tidak' ? 'checked' : '' }}
                                    required>
-
                             <span>Tidak</span>
                         </label>
 
@@ -1154,8 +1142,7 @@
 
                 </div>
 
-
-                {{-- PERTANYAAN 2: FOTO APD --}}
+                {{-- PERTANYAAN 2 --}}
                 <div class="question">
 
                     <div class="question-title">
@@ -1192,7 +1179,6 @@
 
                 </div>
 
-
                 {{-- PERTANYAAN 3 --}}
                 <div class="question">
 
@@ -1214,7 +1200,6 @@
                                    value="ya"
                                    {{ old('rc3_answers.insulated_tools') == 'ya' ? 'checked' : '' }}
                                    required>
-
                             <span>Ya</span>
                         </label>
 
@@ -1224,7 +1209,6 @@
                                    value="tidak"
                                    {{ old('rc3_answers.insulated_tools') == 'tidak' ? 'checked' : '' }}
                                    required>
-
                             <span>Tidak</span>
                         </label>
 
@@ -1232,8 +1216,7 @@
 
                 </div>
 
-
-                {{-- PERTANYAAN 4: FOTO PELAKSANAAN --}}
+                {{-- PERTANYAAN 4 --}}
                 <div class="question">
 
                     <div class="question-title">
@@ -1267,18 +1250,17 @@
             </fieldset>
         </div>
 
-
         {{-- =========================================
-             TOMBOL KIRIM
+             TOMBOL BERIKUTNYA / KIRIM
         ========================================== --}}
         <div class="ccv-actions">
 
-            <button type="submit"
+            <button type="button"
                     class="btn-submit"
-                    id="submitButton">
+                    id="nextButton">
 
-                <span>✓</span>
-                Kirim Laporan CCV
+                <span>→</span>
+                Berikutnya
 
             </button>
 
@@ -1287,19 +1269,123 @@
     </form>
 </div>
 
-
-{{-- =========================================
-     JAVASCRIPT PILIHAN RC
-========================================== --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
     const form = document.getElementById('ccvForm');
+    const nextButton = document.getElementById('nextButton');
 
-    const rcRadios = document.querySelectorAll(
-        'input[name="selected_rc"]'
-    );
+    const executingUnit = document.getElementById('executingUnit');
+    const customerServiceUnit = document.getElementById('customerServiceUnit');
 
+    /*
+     * DAFTAR ULP BERDASARKAN UP3
+     */
+    const ulpByUp3 = {
+        'UP3 BARABAI': [
+            'ULP Tanjung',
+            'ULP Rantau',
+            'ULP Amuntai',
+            'ULP Barabai Kota',
+            'ULP Kandangan',
+            'ULP Binuang',
+            'ULP Paringin',
+            'ULP Daha'
+        ],
+
+        'UP3 PALANGKARAYA': [
+            'ULP Palangka Raya Timur',
+            'ULP Palangka Raya Barat',
+            'ULP Kasongan',
+            'ULP Kuala Kurun'
+        ],
+
+        'UP3 KUALA KAPUAS': [
+            'ULP Kapuas Kota',
+            'ULP Pulang Pisau',
+            'ULP Muara Teweh',
+            'ULP Buntok',
+            'ULP Puruk Cahu',
+            'ULP Tamiang Layang'
+        ],
+
+        'UP3 TANAH BUMBU': [
+            'ULP Batulicin',
+            'ULP Satui',
+            'ULP Kotabaru Kota'
+        ],
+
+        'UP3 PANGKALAN BUN': [
+            'ULP Sampit',
+            'ULP Pangkalan Bun',
+            'ULP Nanga Bulik',
+            'ULP Sukamara',
+            'ULP Kuala Pembuang'
+        ],
+
+        'UP3 BANJARMASIN': [
+            'ULP Gambut',
+            'ULP Ahmad Yani',
+            'ULP Lambung Mangkurat',
+            'ULP Banjarbaru',
+            'ULP Marabahan',
+            'ULP Pelaihari',
+            'ULP Martapura'
+        ]
+    };
+
+    /*
+     * MENGUBAH PILIHAN ULP SESUAI UP3
+     */
+    function updateULP(selectedValue = '') {
+
+        const selectedUP3 = executingUnit.value;
+
+        customerServiceUnit.innerHTML = '';
+
+        const ulpList = ulpByUp3[selectedUP3];
+
+        if (!ulpList) {
+
+            customerServiceUnit.disabled = true;
+
+            customerServiceUnit.innerHTML =
+                '<option value="">Tidak ada daftar ULP untuk unit ini</option>';
+
+            return;
+        }
+
+        customerServiceUnit.disabled = false;
+
+        customerServiceUnit.innerHTML =
+            '<option value="">Pilih Unit Layanan Pelanggan</option>';
+
+        ulpList.forEach(function (ulp) {
+
+            const option = document.createElement('option');
+
+            option.value = ulp;
+            option.textContent = ulp;
+
+            if (selectedValue === ulp) {
+                option.selected = true;
+            }
+
+            customerServiceUnit.appendChild(option);
+
+        });
+    }
+
+    executingUnit.addEventListener('change', function () {
+        updateULP();
+    });
+
+    // Pulihkan pilihan lama jika validasi sebelumnya gagal.
+    updateULP(@json(old('customer_service_unit')));
+
+    /*
+     * PENGATURAN RC
+     */
     const sections = {
         RC1: {
             section: document.getElementById('sectionRC1'),
@@ -1315,8 +1401,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
+    // Tahap 1 = identitas dan pilihan RC.
+    // Tahap 2 = pertanyaan RC yang dipilih.
+    // Tahap 3 = tombol kirim sudah ditampilkan.
+    let currentStep = 1;
+
     /*
-     * Menampilkan hanya bagian RC yang dipilih.
+     * MENAMPILKAN RC YANG DIPILIH
      */
     function updateRiskSection() {
 
@@ -1328,7 +1419,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         Object.keys(sections).forEach(function (rc) {
 
-            const isActive = selectedRC === rc;
+            const isActive = currentStep >= 2 && selectedRC === rc;
 
             const section = sections[rc].section;
             const fieldset = sections[rc].fieldset;
@@ -1339,38 +1430,117 @@ document.addEventListener('DOMContentLoaded', function () {
 
             section.style.display = isActive ? 'block' : 'none';
 
-            // Input pada RC yang tidak dipilih dinonaktifkan.
+            // Pertanyaan RC lain dinonaktifkan agar tidak ikut divalidasi.
             fieldset.disabled = !isActive;
 
         });
     }
 
     /*
-     * Event ketika pilihan RC berubah.
+     * TOMBOL BERIKUTNYA DAN TAHAP KIRIM
      */
-    rcRadios.forEach(function (radio) {
+    nextButton.addEventListener('click', function () {
 
-        radio.addEventListener('change', function () {
+        const selectedRC = document.querySelector(
+            'input[name="selected_rc"]:checked'
+        );
+
+        if (!selectedRC) {
+            alert('Silakan pilih salah satu Risk Containment (RC).');
+            return;
+        }
+
+        // TAHAP 1: tampilkan pertanyaan RC yang dipilih.
+        if (currentStep === 1) {
+
+            // Validasi identitas, informasi pekerjaan, dan pilihan RC.
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            currentStep = 2;
             updateRiskSection();
-        });
+
+            const activeSection = sections[selectedRC.value].section;
+
+            if (activeSection) {
+                setTimeout(function () {
+                    activeSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 100);
+            }
+
+            return;
+        }
+
+        // TAHAP 2: validasi seluruh pertanyaan RC aktif terlebih dahulu.
+        // Untuk RC1, pertanyaan terakhir wajib dijawab sebelum tombol kirim muncul.
+        if (currentStep === 2) {
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            const activeFieldset = sections[selectedRC.value].fieldset;
+            const fileInputs = activeFieldset.querySelectorAll(
+                'input[type="file"]'
+            );
+
+            for (const input of fileInputs) {
+
+                if (
+                    input.files.length > 0 &&
+                    input.files[0].size > 10 * 1024 * 1024
+                ) {
+                    alert(
+                        'Ukuran file "' + input.files[0].name +
+                        '" melebihi batas maksimal 10 MB.'
+                    );
+
+                    input.focus();
+                    return;
+                }
+            }
+
+            // Tombol baru berubah menjadi Kirim setelah semua pertanyaan RC terisi.
+            currentStep = 3;
+            nextButton.type = 'submit';
+            nextButton.innerHTML = '<span>✓</span> Kirim Laporan CCV';
+        }
 
     });
 
     /*
-     * Validasi ukuran foto maksimal 10 MB.
+     * VALIDASI SEBELUM LAPORAN DIKIRIM
      */
     form.addEventListener('submit', function (event) {
 
-        const activeRC = document.querySelector(
-            'input[name="selected_rc"]:checked'
-        );
-
-        if (!activeRC) {
+        if (currentStep !== 3) {
+            event.preventDefault();
             return;
         }
 
-        const activeFieldset = sections[activeRC.value].fieldset;
+        const selectedRC = document.querySelector(
+            'input[name="selected_rc"]:checked'
+        );
 
+        if (!selectedRC) {
+            event.preventDefault();
+            alert('Silakan pilih Risk Containment terlebih dahulu.');
+            return;
+        }
+
+        const activeFieldset = sections[selectedRC.value].fieldset;
+
+        // Validasi seluruh jawaban dan foto pada RC aktif.
+        if (!form.reportValidity()) {
+            event.preventDefault();
+            return;
+        }
+
+        // Validasi ukuran foto maksimal 10 MB.
         const fileInputs = activeFieldset.querySelectorAll(
             'input[type="file"]'
         );
@@ -1391,24 +1561,20 @@ document.addEventListener('DOMContentLoaded', function () {
                     );
 
                     input.focus();
-
                     return;
                 }
             }
         }
 
-        /*
-         * Mencegah tombol diklik berulang kali.
-         */
-        const submitButton = document.getElementById('submitButton');
-
-        submitButton.disabled = true;
-        submitButton.innerHTML = 'Mengirim Laporan...';
+        // Cegah pengiriman laporan berulang kali.
+        nextButton.disabled = true;
+        nextButton.innerHTML = 'Mengirim Laporan...';
 
     });
 
     /*
-     * Tampilkan kembali pilihan RC lama jika validasi gagal.
+     * KONDISI AWAL
+     * Pertanyaan RC belum ditampilkan.
      */
     updateRiskSection();
 

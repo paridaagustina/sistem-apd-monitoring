@@ -170,10 +170,17 @@ Route::middleware(['auth', 'role:admin'])
         // PEMERIKSAAN KESEHATAN - DASHBOARD ADMIN
         // ------------------------------------------
 
+        // Dashboard monitoring kesehatan
         Route::get('/health-check', [
             HealthDashboardController::class,
             'index',
         ])->name('health-check.index');
+
+        // EXPORT EXCEL RIWAYAT PEMERIKSAAN
+        Route::get('/health-check/export', [
+            HealthDashboardController::class,
+            'exportExcel',
+        ])->name('health-check.export');
 
         // Riwayat seluruh pemeriksaan milik satu petugas
         Route::get('/health-check/petugas/{worker}', [

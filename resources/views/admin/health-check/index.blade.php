@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Monitoring Kesehatan - APDMONITOR')
@@ -410,6 +411,41 @@
         font-size:10px; font-weight:700; white-space:nowrap;
     }
 
+    /* TOMBOL EXPORT EXCEL */
+    .health-export-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:8px;
+        min-height:39px;
+        padding:10px 15px;
+        border-radius:9px;
+        background:#059669;
+        color:#fff;
+        text-decoration:none;
+        font-size:11px;
+        font-weight:800;
+        white-space:nowrap;
+        transition:all .2s ease;
+        box-shadow:0 3px 8px rgba(5,150,105,.12);
+    }
+    .health-export-btn:hover {
+        background:#047857;
+        color:#fff;
+        transform:translateY(-1px);
+        box-shadow:0 5px 12px rgba(5,150,105,.18);
+    }
+    .health-export-icon {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:20px;
+        height:20px;
+        border-radius:5px;
+        background:rgba(255,255,255,.17);
+        font-size:13px;
+    }
+
     @media(max-width:1100px) {
         .health-chart-grid { grid-template-columns:1fr; }
         .health-chart-content { justify-content:flex-start; padding-left:8%; }
@@ -469,6 +505,7 @@
         .health-chart-legend { grid-template-columns:1fr; }
         .health-chart-heading { flex-direction:column; }
         .person-count,.unit-count { font-size:9px; padding:5px 6px; }
+        .health-export-btn { width:100%; box-sizing:border-box; }
     }
 </style>
 
@@ -869,8 +906,20 @@
     <div class="health-panel">
 
         <div class="panel-heading">
-            <h3>Riwayat Pemeriksaan Kesehatan</h3>
-            <span>{{ $healthChecks->total() }} pemeriksaan ditemukan</span>
+            <div>
+                <h3>Riwayat Pemeriksaan Kesehatan</h3>
+                <span>{{ $healthChecks->total() }} pemeriksaan ditemukan</span>
+            </div>
+
+            {{-- TOMBOL EXPORT EXCEL --}}
+            <a
+                href="{{ route('admin.health-check.export', request()->query()) }}"
+                class="health-export-btn"
+                title="Export riwayat pemeriksaan ke Excel"
+            >
+                <span class="health-export-icon">↓</span>
+                Export Excel
+            </a>
         </div>
 
         {{-- FORM FILTER --}}

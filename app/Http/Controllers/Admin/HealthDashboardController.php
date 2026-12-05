@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Exports\HealthCheckExport;
 use App\Models\HealthCheck;
 use App\Models\Worker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use Carbon\Carbon;
 
 class HealthDashboardController extends Controller
@@ -338,6 +340,71 @@ class HealthDashboardController extends Controller
             'dateFrom',
             'dateTo'
         ));
+    }
+
+    /**
+     * Export riwayat pemeriksaan kesehatan ke Excel.
+     * Filter mengikuti filter pada halaman dashboard.
+     */
+    public function exportExcel(Request $request)
+    {
+        $units = $this->units();
+
+        // FILTER PENCARIAN
+        $search = trim($request->query('search', ''));
+
+        // FILTER UNIT
+        $unit = $request->query('unit', '');
+
+        if (!in_array($unit, $units, true)) {
+            $unit = '';
+        }
+
+        // FILTER TANGGAL AWAL
+        $dateFrom = $request->query('date_from', '');
+
+        if ($dateFrom !== '') {
+            try {
+                $dateFrom = Carbon::createFromFormat(
+                    'Y-m-d',
+                    $dateFrom
+                )->format('Y-m-d');
+            } catch (\Throwable $e) {
+                $dateFrom = '';
+            }
+        }
+
+        // FILTER TANGGAL AKHIR
+        $dateTo = $request->query('date_to', '');
+
+        if ($dateTo !== '') {
+            try {
+                $dateTo = Carbon::createFromFormat(
+                    'Y-m-d',
+                    $dateTo
+                )->format('Y-m-d');
+            } catch (\Throwable $e) {
+                $dateTo = '';
+            }
+        }
+
+        // Pastikan tanggal awal tidak lebih besar dari tanggal akhir.
+        if ($dateFrom && $dateTo && $dateTo < $dateFrom) {
+            $dateTo = '';
+        }
+
+        // DOWNLOAD FILE EXCEL
+        return Excel::download(
+            new HealthCheckExport(
+                $unit,
+                $dateFrom,
+                $dateTo,
+                $search
+            ),
+            'Riwayat_Pemeriksaan_Kesehatan_' .
+                now()->format('Ymd_His') .
+                '.xlsx'
+        );
     }
 
     /**

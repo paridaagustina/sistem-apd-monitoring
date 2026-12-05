@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Formulir CCV')
@@ -18,116 +19,86 @@
     }
 
     .ccv-header {
-        position: relative;
-        overflow: hidden;
-        background: linear-gradient(120deg, #1747bd, #3678ee);
-        color: #fff;
-        padding: 30px 32px;
-        border-radius: 18px;
-        margin-bottom: 24px;
-        box-shadow: 0 12px 30px rgba(37, 99, 235, .15);
-    }
-
-    .ccv-header::after {
-        content: "";
-        position: absolute;
-        width: 190px;
-        height: 190px;
-        border-radius: 50%;
-        background: rgba(255,255,255,.07);
-        right: -45px;
-        top: -80px;
+        margin-bottom: 25px;
     }
 
     .ccv-header h2 {
         font-size: 25px;
-        font-weight: 800;
-        margin: 0 0 9px;
-        position: relative;
-        z-index: 1;
+        font-weight: 750;
+        color: #172b4d;
+        margin-bottom: 5px;
     }
 
     .ccv-header p {
+        color: #64748b;
         font-size: 14px;
-        margin: 0 0 13px;
-        opacity: .95;
-        position: relative;
-        z-index: 1;
+        margin-bottom: 12px;
     }
 
     .ccv-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        background: rgba(255,255,255,.17);
-        border: 1px solid rgba(255,255,255,.25);
-        color: #fff;
-        padding: 8px 13px;
-        border-radius: 30px;
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        padding: 8px 14px;
+        border-radius: 8px;
         font-size: 12px;
         font-weight: 700;
-        position: relative;
-        z-index: 1;
+        border: 1px solid #bfdbfe;
     }
 
     .ccv-alert {
-        padding: 15px 18px;
-        border-radius: 12px;
+        padding: 14px 18px;
+        border-radius: 10px;
         margin-bottom: 20px;
         font-size: 13px;
     }
 
     .ccv-alert ul {
-        padding-left: 20px;
-        margin-top: 8px;
+        margin: 8px 0 0 18px;
+        padding: 0;
     }
 
     .ccv-card {
-        background: #fff;
-        padding: 27px;
-        border-radius: 17px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 25px;
         margin-bottom: 22px;
-        border: 1px solid #e7edf5;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .035);
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
     }
 
     .ccv-card h5 {
         display: flex;
         align-items: center;
         gap: 11px;
-        color: #164e63;
         font-size: 16px;
-        font-weight: 800;
-        margin: 0 0 24px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid #edf1f7;
+        font-weight: 750;
+        color: #172b4d;
+        margin: 0 0 23px;
     }
 
     .section-number {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
         display: inline-flex;
-        align-items: center;
         justify-content: center;
+        align-items: center;
         flex-shrink: 0;
-        background: #e8f5f9;
-        color: #0e7490;
-        border-radius: 10px;
-        font-size: 14px;
+        border-radius: 8px;
+        background: #eaf2ff;
+        color: #2563eb;
+        font-size: 13px;
         font-weight: 800;
     }
 
     .ccv-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 21px 24px;
+        gap: 19px;
     }
 
     .ccv-field {
         min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
     }
 
     .ccv-field.full-width {
@@ -136,227 +107,217 @@
 
     .ccv-label {
         display: block;
+        margin-bottom: 8px;
         color: #334155;
         font-size: 13px;
-        font-weight: 700;
-        line-height: 1.5;
+        font-weight: 650;
     }
 
     .required-mark {
-        color: #ef4444;
-        margin-left: 2px;
+        color: #dc2626;
+        font-weight: 800;
     }
 
     .ccv-input,
     .ccv-select {
         display: block;
         width: 100%;
-        min-width: 0;
-        height: 46px;
-        padding: 11px 14px;
-        border: 1px solid #dce4ef;
-        border-radius: 10px;
-        background: #fff;
-        color: #26364d;
-        font-family: inherit;
+        min-height: 43px;
+        padding: 10px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #172b4d;
         font-size: 13px;
         outline: none;
-        transition: .2s ease;
+        transition: border-color .2s, box-shadow .2s;
     }
 
     .ccv-input:focus,
     .ccv-select:focus {
-        border-color: #0e7490;
-        box-shadow: 0 0 0 3px rgba(14, 116, 144, .10);
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
     }
 
-    .ccv-input:disabled,
-    .ccv-select:disabled {
+    .ccv-input[readonly] {
         background: #f1f5f9;
-        color: #64748b;
+        color: #475569;
         cursor: not-allowed;
     }
 
-    .ccv-input::placeholder {
-        color: #a0aec0;
-    }
-
-    .question {
-        padding: 21px 0;
-        border-bottom: 1px solid #edf1f7;
-    }
-
-    .question:first-of-type {
-        padding-top: 0;
-    }
-
-    .question:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-
-    .question-title {
-        color: #26364d;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.7;
-        margin-bottom: 15px;
-    }
-
-    .question-number {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 25px;
-        height: 25px;
-        background: #e8f5f9;
-        color: #0e7490;
-        border-radius: 7px;
-        margin-right: 7px;
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .answer-options {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 5px;
-    }
-
-    .answer-options.vertical {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .answer-option {
-        display: inline-flex;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 9px;
-        min-width: 105px;
-        padding: 11px 17px;
-        border: 1px solid #dce4ef;
-        border-radius: 10px;
-        background: #fff;
-        color: #475569;
-        font-size: 13px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all .2s ease;
-    }
-
-    .answer-option:hover {
-        border-color: #0e7490;
-        background: #f0fdfa;
-    }
-
-    .answer-option input {
-        width: 16px;
-        height: 16px;
-        margin: 0;
-        accent-color: #0e7490;
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-
-    .answer-option:has(input:checked) {
-        background: #e8f5f9;
-        border-color: #0e7490;
-        color: #0e7490;
-    }
-
-    .evidence-box {
-        margin-top: 18px;
-        padding: 17px;
-        background: #f8fafc;
-        border: 1px dashed #cbd5e1;
-        border-radius: 12px;
-    }
-
-    .evidence-label {
-        display: block;
-        color: #334155;
-        font-size: 12px;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
-
-    .ccv-file {
-        display: block;
-        width: 100%;
-        padding: 11px;
-        background: #fff;
-        border: 1px solid #dce4ef;
-        border-radius: 9px;
-        color: #475569;
-        font-size: 12px;
-        cursor: pointer;
-    }
-
-    .ccv-file:focus {
-        outline: 2px solid rgba(14,116,144,.2);
-        border-color: #0e7490;
-    }
-
-    .evidence-help {
-        display: block;
-        margin-top: 8px;
-        color: #94a3b8;
-        font-size: 11px;
-        line-height: 1.5;
-    }
-
-    .documentation-question {
-        background: #f0fdfa;
-        border: 1px solid #ccece8;
-        border-radius: 13px;
-        padding: 20px;
-        margin-top: 20px;
-    }
-
-    .documentation-question .question-title {
-        color: #115e59;
-    }
-
     .risk-description {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 19px;
+        padding: 17px 19px;
+        border-radius: 9px;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
         color: #334155;
         font-size: 13px;
         line-height: 1.8;
-        margin-bottom: 20px;
+        margin-bottom: 22px;
     }
 
     .risk-description p {
-        margin: 0 0 15px;
+        margin: 0 0 12px;
     }
 
     .risk-description p:last-child {
         margin-bottom: 0;
     }
 
-    .rc-section {
-        display: none;
-        animation: rcFadeIn .3s ease;
+    .question {
+        padding: 20px 0;
+        border-bottom: 1px solid #e9eef5;
     }
 
-    .rc-section fieldset {
-        min-width: 0;
+    .question:first-child {
+        padding-top: 0;
     }
 
-    @keyframes rcFadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .question:last-child {
+        border-bottom: 0;
+    }
+
+    .question-title {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        color: #26374f;
+        font-size: 13px;
+        line-height: 1.7;
+        font-weight: 650;
+        margin-bottom: 15px;
+    }
+
+    .question-number {
+        width: 25px;
+        height: 25px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .answer-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-left: 34px;
+    }
+
+    .answer-options.vertical {
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .answer-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 15px;
+        min-width: 110px;
+        border: 1px solid #dbe3ed;
+        background: #ffffff;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #334155;
+        font-size: 13px;
+        transition: all .2s;
+    }
+
+    .answer-option:hover {
+        border-color: #93c5fd;
+        background: #f8fbff;
+    }
+
+    .answer-option:has(input:checked) {
+        border-color: #3b82f6;
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .answer-option input {
+        accent-color: #2563eb;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .evidence-box {
+        margin: 17px 0 0 34px;
+        padding: 15px;
+        border: 1px dashed #93a4bb;
+        background: #f8fafc;
+        border-radius: 9px;
+    }
+
+    .evidence-label {
+        display: block;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .ccv-file {
+        display: block;
+        width: 100%;
+        font-size: 12px;
+        color: #475569;
+    }
+
+    .ccv-file::file-selector-button {
+        border: 0;
+        background: #eaf2ff;
+        color: #1d4ed8;
+        padding: 9px 13px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-right: 10px;
+        cursor: pointer;
+    }
+
+    .evidence-help {
+        display: block;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 9px;
+    }
+
+    .documentation-question {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+    .documentation-question .question-title {
+        margin-bottom: 0;
+        font-weight: 750;
+    }
+
+    .documentation-question .evidence-box {
+        margin-left: 0;
+        background: #ffffff;
+    }
+
+    .closing-info {
+        padding: 15px 17px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 9px;
+        font-size: 12px;
+        line-height: 1.8;
+        color: #166534;
+        margin-bottom: 20px;
     }
 
     .ccv-actions {
@@ -364,32 +325,29 @@
         justify-content: flex-end;
         align-items: center;
         gap: 12px;
-        margin: 27px 0 40px;
+        margin: 25px 0 40px;
     }
 
     .btn-submit {
         display: inline-flex;
-        justify-content: center;
         align-items: center;
-        gap: 10px;
-        min-height: 48px;
-        padding: 13px 25px;
-        background: linear-gradient(135deg, #0e7490, #164e63);
-        color: #fff;
-        border: none;
-        border-radius: 11px;
-        font-family: inherit;
+        justify-content: center;
+        gap: 8px;
+        min-height: 43px;
+        padding: 11px 22px;
+        border: 0;
+        border-radius: 8px;
+        background: #2563eb;
+        color: #ffffff;
         font-size: 13px;
-        font-weight: 800;
+        font-weight: 700;
         cursor: pointer;
-        box-shadow: 0 5px 14px rgba(14, 116, 144, .17);
-        transition: all .2s ease;
+        transition: background .2s, transform .2s;
     }
 
     .btn-submit:hover {
-        background: linear-gradient(135deg, #164e63, #0c4a6e);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgba(14, 116, 144, .23);
+        background: #1d4ed8;
+        transform: translateY(-1px);
     }
 
     .btn-submit:disabled {
@@ -398,13 +356,27 @@
         transform: none;
     }
 
+    .btn-back {
+        background: #64748b;
+    }
+
+    .btn-back:hover {
+        background: #475569;
+    }
+
+    .rc-section,
+    .closing-section {
+        display: none;
+    }
+
+    fieldset:disabled {
+        opacity: .65;
+    }
+
     @media (max-width: 700px) {
         .ccv-wrapper {
             margin-top: 5px;
-        }
-
-        .ccv-header {
-            padding: 23px 20px;
+            padding: 0 2px;
         }
 
         .ccv-header h2 {
@@ -412,62 +384,47 @@
         }
 
         .ccv-card {
-            padding: 20px 17px;
+            padding: 18px 15px;
         }
 
         .ccv-grid {
             grid-template-columns: 1fr;
-            gap: 17px;
+            gap: 16px;
         }
 
         .ccv-field.full-width {
             grid-column: auto;
         }
 
-        .ccv-card h5 {
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-
         .answer-options {
-            gap: 9px;
+            margin-left: 0;
         }
 
-        .answer-option {
-            flex: 1;
-            min-width: 90px;
-        }
-
-        .answer-options.vertical {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .answer-options.vertical .answer-option {
-            justify-content: flex-start;
-            width: 100%;
-        }
-
-        .ccv-actions {
-            justify-content: stretch;
-        }
-
-        .btn-submit {
-            width: 100%;
-        }
-
-        .rc-section {
-            width: 100%;
-        }
-    }
-
-    @media (max-width: 400px) {
-        .ccv-header .ccv-badge {
-            font-size: 10px;
+        .evidence-box {
+            margin-left: 0;
         }
 
         .question-title {
-            font-size: 13px;
+            font-size: 12px;
+        }
+
+        .answer-option {
+            min-width: 100px;
+        }
+
+        .ccv-actions {
+            position: sticky;
+            bottom: 10px;
+            z-index: 20;
+            padding: 10px;
+            background: rgba(255,255,255,.96);
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(15,23,42,.1);
+        }
+
+        .btn-submit {
+            flex: 1;
         }
     }
 </style>
@@ -484,21 +441,19 @@
         </span>
     </div>
 
-    {{-- NOTIFIKASI SUCCESS --}}
+    {{-- NOTIFIKASI --}}
     @if(session('success'))
         <div class="alert alert-success ccv-alert">
             ✓ {{ session('success') }}
         </div>
     @endif
 
-    {{-- NOTIFIKASI ERROR --}}
     @if(session('error'))
         <div class="alert alert-danger ccv-alert">
             {{ session('error') }}
         </div>
     @endif
 
-    {{-- VALIDASI ERROR --}}
     @if($errors->any())
         <div class="alert alert-danger ccv-alert">
             <strong>Periksa kembali formulir:</strong>
@@ -517,9 +472,10 @@
 
         @csrf
 
-        {{-- =========================================
-             1. IDENTITAS OBSERVER
-        ========================================== --}}
+        {{-- =====================================================
+             01. IDENTITAS OBSERVER
+        ====================================================== --}}
+
         <div class="ccv-card">
 
             <h5>
@@ -535,9 +491,10 @@
                     </label>
 
                     <input type="text"
+                           name="unit_induk"
                            class="ccv-input"
-                           value="UID KALSELTENG"
-                           disabled>
+                           value="{{ old('unit_induk', 'UID KALSELTENG') }}"
+                           readonly>
                 </div>
 
                 <div class="ccv-field">
@@ -635,9 +592,10 @@
             </div>
         </div>
 
-        {{-- =========================================
-             2. INFORMASI PEKERJAAN
-        ========================================== --}}
+        {{-- =====================================================
+             02. INFORMASI PEKERJAAN
+        ====================================================== --}}
+
         <div class="ccv-card">
 
             <h5>
@@ -649,8 +607,7 @@
 
                 <div class="ccv-field">
                     <label class="ccv-label">
-                        Lokasi Pekerjaan
-                        <span class="required-mark">*</span>
+                        Lokasi Pekerjaan <span class="required-mark">*</span>
                     </label>
 
                     <input type="text"
@@ -705,7 +662,6 @@
                             </option>
 
                         @endforeach
-
                     </select>
                 </div>
 
@@ -719,7 +675,9 @@
                             class="ccv-select"
                             disabled>
 
-                        <option value="">Pilih UP3 terlebih dahulu</option>
+                        <option value="">
+                            Pilih UP3 terlebih dahulu
+                        </option>
 
                     </select>
                 </div>
@@ -727,9 +685,10 @@
             </div>
         </div>
 
-        {{-- =========================================
-             3. RISK CONTAINMENT
-        ========================================== --}}
+        {{-- =====================================================
+             03. RISK CONTAINMENT
+        ====================================================== --}}
+
         <div class="ccv-card">
 
             <h5>
@@ -743,16 +702,17 @@
                     Mohon pengisian berdasarkan
                     <strong>kondisi aktual di lapangan</strong>.
                     Observasi ini dilakukan untuk mendapatkan data risiko
-                    yang terjadi di lapangan/area pekerjaan. Data yang Anda
-                    masukkan akan sangat berguna dalam tujuan kita
-                    <strong>mengendalikan risiko pekerjaan dan mencegah
+                    yang terjadi di lapangan/area pekerjaan.
+                    Data yang Anda masukkan akan sangat berguna dalam tujuan
+                    kita <strong>mengendalikan risiko pekerjaan dan mencegah
                     terjadinya kecelakaan kerja.</strong>
                 </p>
 
                 <p>
                     <strong>Catatan Pengisian:</strong><br>
-                    <strong>Ya</strong>, apabila pada aktual pekerjaan sesuai
-                    dengan list observasi yang ditanyakan.<br>
+
+                    <strong>Ya</strong>, apabila pada aktual pekerjaan
+                    sesuai dengan list observasi yang ditanyakan.<br>
 
                     <strong>Tidak</strong>, apabila pada aktual pekerjaan
                     tidak sesuai dengan list observasi yang ditanyakan.
@@ -760,7 +720,7 @@
 
             </div>
 
-            {{-- PERTANYAAN PENGAWAS --}}
+            {{-- PENGAWAS --}}
             <div class="question">
 
                 <div class="question-title">
@@ -777,6 +737,7 @@
                                value="ya"
                                {{ old('supervisor_present') == 'ya' ? 'checked' : '' }}
                                required>
+
                         <span>YA</span>
                     </label>
 
@@ -786,6 +747,7 @@
                                value="tidak"
                                {{ old('supervisor_present') == 'tidak' ? 'checked' : '' }}
                                required>
+
                         <span>TIDAK</span>
                     </label>
 
@@ -803,41 +765,35 @@
 
                 <div class="answer-options vertical">
 
-                    <label class="answer-option">
-                        <input type="radio"
-                               name="selected_rc"
-                               value="RC1"
-                               {{ old('selected_rc') == 'RC1' ? 'checked' : '' }}
-                               required>
-                        <span>RC1 - Bekerja Pada Jaringan Tidak Bertegangan</span>
-                    </label>
+                    @foreach([
+                        'RC1' => 'RC1 - Bekerja Pada Jaringan Tidak Bertegangan',
+                        'RC2' => 'RC2 - Bekerja Pada Ketinggian',
+                        'RC3' => 'RC3 - Bekerja Pada Jaringan Bertegangan'
+                    ] as $value => $label)
 
-                    <label class="answer-option">
-                        <input type="radio"
-                               name="selected_rc"
-                               value="RC2"
-                               {{ old('selected_rc') == 'RC2' ? 'checked' : '' }}
-                               required>
-                        <span>RC2 - Bekerja Pada Ketinggian</span>
-                    </label>
+                        <label class="answer-option">
 
-                    <label class="answer-option">
-                        <input type="radio"
-                               name="selected_rc"
-                               value="RC3"
-                               {{ old('selected_rc') == 'RC3' ? 'checked' : '' }}
-                               required>
-                        <span>RC3 - Bekerja Pada Jaringan Bertegangan</span>
-                    </label>
+                            <input type="radio"
+                                   name="selected_rc"
+                                   value="{{ $value }}"
+                                   {{ old('selected_rc') == $value ? 'checked' : '' }}
+                                   required>
+
+                            <span>{{ $label }}</span>
+
+                        </label>
+
+                    @endforeach
 
                 </div>
             </div>
 
         </div>
 
-        {{-- =========================================
-             4. RC1
-        ========================================== --}}
+        {{-- =====================================================
+             04. RC1
+        ====================================================== --}}
+
         <div class="ccv-card rc-section" id="sectionRC1">
 
             <h5>
@@ -845,41 +801,54 @@
                 RC1 - Bekerja Pada Jaringan Tidak Bertegangan
             </h5>
 
-            <fieldset id="fieldsetRC1" style="border:0;padding:0;margin:0;">
+            <fieldset id="fieldsetRC1"
+                      style="border:0;padding:0;margin:0;">
 
                 @foreach($questions as $index => $question)
 
                     <div class="question">
 
                         <div class="question-title">
-                            <span class="question-number">{{ $index + 1 }}</span>
+
+                            <span class="question-number">
+                                {{ $index + 1 }}
+                            </span>
+
                             {{ $question['text'] }}
+
                             <span class="required-mark">*</span>
+
                         </div>
 
                         <div class="answer-options">
 
                             <label class="answer-option">
+
                                 <input type="radio"
                                        name="answers[{{ $question['key'] }}]"
                                        value="ya"
                                        {{ old('answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
                                        required>
+
                                 <span>Ya</span>
+
                             </label>
 
                             <label class="answer-option">
+
                                 <input type="radio"
                                        name="answers[{{ $question['key'] }}]"
                                        value="tidak"
                                        {{ old('answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
                                        required>
+
                                 <span>Tidak</span>
+
                             </label>
 
                         </div>
 
-                        @if($question['evidence'])
+                        @if(!empty($question['evidence']))
 
                             <div class="evidence-box">
 
@@ -908,10 +877,12 @@
 
                 @endforeach
 
+                {{-- FOTO DOKUMENTASI RC1 --}}
                 <div class="documentation-question">
 
                     <div class="question-title">
                         📸 Dokumentasi Pelaksanaan Pekerjaan RC1
+                        <span class="required-mark">*</span>
                     </div>
 
                     <div class="evidence-box">
@@ -933,56 +904,15 @@
                         </small>
 
                     </div>
-
-                </div>
-
-                {{-- PERTANYAAN TERAKHIR RC1 --}}
-                <div class="question" style="margin-top:22px;">
-
-                    <div class="question-title">
-                        <span class="question-number">{{ count($questions) + 1 }}</span>
-                        Apakah Masih Ada Aktivitas Observasi Risiko Lainnya Pada Pekerjaan Ini Selain Bekerja Pada Jaringan Tidak Bertegangan?
-                        <span class="required-mark">*</span>
-                    </div>
-
-                    <div class="answer-options vertical">
-
-                        <label class="answer-option">
-                            <input type="radio"
-                                   name="rc1_other_risk"
-                                   value="Ada, Bekerja Pada Ketinggian"
-                                   {{ old('rc1_other_risk') == 'Ada, Bekerja Pada Ketinggian' ? 'checked' : '' }}
-                                   required>
-                            <span>Ada, Bekerja Pada Ketinggian</span>
-                        </label>
-
-                        <label class="answer-option">
-                            <input type="radio"
-                                   name="rc1_other_risk"
-                                   value="Ada, Bekerja Pada Jaringan Bertegangan"
-                                   {{ old('rc1_other_risk') == 'Ada, Bekerja Pada Jaringan Bertegangan' ? 'checked' : '' }}
-                                   required>
-                            <span>Ada, Bekerja Pada Jaringan Bertegangan</span>
-                        </label>
-
-                        <label class="answer-option">
-                            <input type="radio"
-                                   name="rc1_other_risk"
-                                   value="Tidak ada"
-                                   {{ old('rc1_other_risk') == 'Tidak ada' ? 'checked' : '' }}
-                                   required>
-                            <span>Tidak ada</span>
-                        </label>
-
-                    </div>
                 </div>
 
             </fieldset>
         </div>
 
-        {{-- =========================================
-             5. RC2
-        ========================================== --}}
+        {{-- =====================================================
+             05. RC2
+        ====================================================== --}}
+
         <div class="ccv-card rc-section" id="sectionRC2">
 
             <h5>
@@ -994,41 +924,54 @@
                 Observasi CCV: Bekerja Pada Ketinggian
             </p>
 
-            <fieldset id="fieldsetRC2" style="border:0;padding:0;margin:0;">
+            <fieldset id="fieldsetRC2"
+                      style="border:0;padding:0;margin:0;">
 
                 @foreach($questionsRC2 as $index => $question)
 
                     <div class="question">
 
                         <div class="question-title">
-                            <span class="question-number">{{ $index + 1 }}</span>
+
+                            <span class="question-number">
+                                {{ $index + 1 }}
+                            </span>
+
                             {{ $question['text'] }}
+
                             <span class="required-mark">*</span>
+
                         </div>
 
                         <div class="answer-options">
 
                             <label class="answer-option">
+
                                 <input type="radio"
                                        name="rc2_answers[{{ $question['key'] }}]"
                                        value="ya"
                                        {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
                                        required>
+
                                 <span>Ya</span>
+
                             </label>
 
                             <label class="answer-option">
+
                                 <input type="radio"
                                        name="rc2_answers[{{ $question['key'] }}]"
                                        value="tidak"
                                        {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
                                        required>
+
                                 <span>Tidak</span>
+
                             </label>
 
                         </div>
 
-                        @if($question['evidence'])
+                        @if(!empty($question['evidence']))
 
                             <div class="evidence-box">
 
@@ -1044,8 +987,8 @@
                                        required>
 
                                 <small class="evidence-help">
-                                    Unggah foto sebagai bukti observasi
-                                    {{ $question['text'] }}.
+                                    Unggah foto sebagai bukti observasi.
+                                    Format JPG, JPEG, PNG, atau WEBP.
                                     Maksimal 10 MB.
                                 </small>
 
@@ -1057,10 +1000,12 @@
 
                 @endforeach
 
+                {{-- FOTO DOKUMENTASI RC2 --}}
                 <div class="documentation-question">
 
                     <div class="question-title">
                         📸 Dokumentasi Pelaksanaan Pekerjaan RC2
+                        <span class="required-mark">*</span>
                     </div>
 
                     <div class="evidence-box">
@@ -1082,15 +1027,15 @@
                         </small>
 
                     </div>
-
                 </div>
 
             </fieldset>
         </div>
 
-        {{-- =========================================
-             6. RC3
-        ========================================== --}}
+        {{-- =====================================================
+             06. RC3
+        ====================================================== --}}
+
         <div class="ccv-card rc-section" id="sectionRC3">
 
             <h5>
@@ -1102,59 +1047,101 @@
                 Observasi CCV: Bekerja Pada Jaringan Bertegangan
             </p>
 
-            <fieldset id="fieldsetRC3" style="border:0;padding:0;margin:0;">
+            <fieldset id="fieldsetRC3"
+                      style="border:0;padding:0;margin:0;">
 
                 {{-- PERTANYAAN 1 --}}
                 <div class="question">
 
                     <div class="question-title">
+
                         <span class="question-number">1</span>
+
                         Metode Pekerjaan dalam Keadaan Bertegangan
+
                         <span class="required-mark">*</span>
+
                     </div>
 
                     <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:15px;">
-                        Memastikan memiliki metode pekerjaan dalam keadaan
-                        bertegangan pada (SR / JTR / JTM).
+                        Memastikan memiliki metode pekerjaan yang sesuai
+                        dengan jenis pekerjaan SR/JTR/JTM.
                     </p>
 
                     <div class="answer-options">
 
                         <label class="answer-option">
+
                             <input type="radio"
                                    name="rc3_answers[work_method]"
                                    value="ya"
                                    {{ old('rc3_answers.work_method') == 'ya' ? 'checked' : '' }}
                                    required>
+
                             <span>Ya</span>
+
                         </label>
 
                         <label class="answer-option">
+
                             <input type="radio"
                                    name="rc3_answers[work_method]"
                                    value="tidak"
                                    {{ old('rc3_answers.work_method') == 'tidak' ? 'checked' : '' }}
                                    required>
+
                             <span>Tidak</span>
+
                         </label>
 
                     </div>
-
                 </div>
 
-                {{-- PERTANYAAN 2 --}}
+                {{-- PERTANYAAN 2 / APD --}}
                 <div class="question">
 
                     <div class="question-title">
+
                         <span class="question-number">2</span>
-                        Foto Penggunaan APD
+
+                        Menggunakan APD sesuai standar keselamatan kerja.
+
                         <span class="required-mark">*</span>
+
                     </div>
 
                     <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:15px;">
-                        Foto penggunaan APD (Sarung Tangan Berisolasi,
-                        Sepatu Safety, Helm) pada saat pekerjaan.
+                        Pastikan pekerja menggunakan sarung tangan berisolasi,
+                        sepatu safety, dan helm sesuai standar keselamatan kerja.
                     </p>
+
+                    <div class="answer-options">
+
+                        <label class="answer-option">
+
+                            <input type="radio"
+                                   name="rc3_answers[apd]"
+                                   value="ya"
+                                   {{ old('rc3_answers.apd') == 'ya' ? 'checked' : '' }}
+                                   required>
+
+                            <span>Ya</span>
+
+                        </label>
+
+                        <label class="answer-option">
+
+                            <input type="radio"
+                                   name="rc3_answers[apd]"
+                                   value="tidak"
+                                   {{ old('rc3_answers.apd') == 'tidak' ? 'checked' : '' }}
+                                   required>
+
+                            <span>Tidak</span>
+
+                        </label>
+
+                    </div>
 
                     <div class="evidence-box">
 
@@ -1171,64 +1158,71 @@
 
                         <small class="evidence-help">
                             Upload foto penggunaan sarung tangan berisolasi,
-                            sepatu safety, dan helm.
-                            Maksimal 10 MB.
+                            sepatu safety, dan helm. Maksimal 10 MB.
                         </small>
 
                     </div>
-
                 </div>
 
                 {{-- PERTANYAAN 3 --}}
                 <div class="question">
 
                     <div class="question-title">
+
                         <span class="question-number">3</span>
-                        Penggunaan Alat Kerja Berisolasi
+
+                        Menggunakan peralatan kerja berisolasi sesuai standar.
+
                         <span class="required-mark">*</span>
+
                     </div>
 
                     <p style="font-size:13px;color:#475569;line-height:1.7;margin-bottom:15px;">
-                        Menggunakan alat kerja berisolasi.
+                        Pastikan seluruh peralatan kerja yang digunakan
+                        memenuhi standar isolasi.
                     </p>
 
                     <div class="answer-options">
 
                         <label class="answer-option">
+
                             <input type="radio"
                                    name="rc3_answers[insulated_tools]"
                                    value="ya"
                                    {{ old('rc3_answers.insulated_tools') == 'ya' ? 'checked' : '' }}
                                    required>
+
                             <span>Ya</span>
+
                         </label>
 
                         <label class="answer-option">
+
                             <input type="radio"
                                    name="rc3_answers[insulated_tools]"
                                    value="tidak"
                                    {{ old('rc3_answers.insulated_tools') == 'tidak' ? 'checked' : '' }}
                                    required>
+
                             <span>Tidak</span>
+
                         </label>
 
                     </div>
-
                 </div>
 
-                {{-- PERTANYAAN 4 --}}
-                <div class="question">
+                {{-- FOTO DOKUMENTASI RC3 --}}
+                <div class="documentation-question">
 
                     <div class="question-title">
-                        <span class="question-number">4</span>
-                        Foto Pelaksanaan Pekerjaan RC3
+                        📸 Dokumentasi Pelaksanaan Pekerjaan RC3
                         <span class="required-mark">*</span>
                     </div>
 
                     <div class="evidence-box">
 
                         <label class="evidence-label">
-                            📷 Upload Foto Pelaksanaan Pekerjaan
+                            Upload Foto Pelaksanaan
                             <span class="required-mark">*</span>
                         </label>
 
@@ -1239,28 +1233,120 @@
                                required>
 
                         <small class="evidence-help">
-                            Upload foto dokumentasi pelaksanaan pekerjaan RC3.
+                            Unggah foto dokumentasi pelaksanaan pekerjaan RC3.
                             Maksimal 10 MB.
                         </small>
 
                     </div>
-
                 </div>
 
             </fieldset>
         </div>
 
-        {{-- =========================================
-             TOMBOL BERIKUTNYA / KIRIM
-        ========================================== --}}
+        {{-- =====================================================
+             07. SELESAI PEKERJAAN
+        ====================================================== --}}
+
+        <div class="ccv-card closing-section"
+             id="sectionClosing">
+
+            <h5>
+                <span class="section-number">07</span>
+                Selesai Pekerjaan
+            </h5>
+
+            <div class="closing-info">
+
+                <strong>Konfirmasi penyelesaian pekerjaan</strong><br>
+
+                Jawab pertanyaan berikut berdasarkan kondisi aktual
+                setelah pekerjaan selesai dilakukan.
+
+            </div>
+
+            
+@foreach(['RC1', 'RC2', 'RC3'] as $rc)
+
+    <fieldset
+        id="closingFieldset{{ $rc }}"
+        class="closing-fieldset"
+        style="border:0;padding:0;margin:0;display:none;"
+        disabled
+    >
+
+        @if(isset($closingQuestions[$rc]))
+
+            @foreach($closingQuestions[$rc] as $index => $closingQuestion)
+
+                <div class="question">
+
+                    <div class="question-title">
+
+                        <span class="question-number">
+                            {{ $index + 1 }}
+                        </span>
+
+                        {{ $closingQuestion['text'] }}
+
+                        <span class="required-mark">*</span>
+
+                    </div>
+
+                    <div class="answer-options vertical">
+
+                        @foreach($closingQuestion['options'] as $option)
+
+                            <label class="answer-option">
+
+                                <input
+                                    type="radio"
+                                    name="closing_answers[{{ $closingQuestion['key'] }}]"
+                                    value="{{ $option }}"
+                                    {{ old('closing_answers.'.$closingQuestion['key']) == $option ? 'checked' : '' }}
+                                    required
+                                >
+
+                                <span>{{ $option }}</span>
+
+                            </label>
+
+                        @endforeach
+
+                    </div>
+
+                </div>
+
+            @endforeach
+
+        @endif
+
+    </fieldset>
+
+@endforeach
+
+
+        </div>
+
+        {{-- =====================================================
+             NAVIGASI FORMULIR
+        ====================================================== --}}
+
         <div class="ccv-actions">
+
+            <button type="button"
+                    class="btn-submit btn-back"
+                    id="backButton"
+                    style="display:none;">
+
+                ← Kembali
+
+            </button>
 
             <button type="button"
                     class="btn-submit"
                     id="nextButton">
 
-                <span>→</span>
-                Berikutnya
+                Berikutnya →
 
             </button>
 
@@ -1269,18 +1355,29 @@
     </form>
 </div>
 
+{{-- =============================================================
+     JAVASCRIPT
+============================================================= --}}
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
     const form = document.getElementById('ccvForm');
+
     const nextButton = document.getElementById('nextButton');
 
+    const backButton = document.getElementById('backButton');
+
     const executingUnit = document.getElementById('executingUnit');
+
     const customerServiceUnit = document.getElementById('customerServiceUnit');
 
     /*
-     * DAFTAR ULP BERDASARKAN UP3
-     */
+    |--------------------------------------------------------------------------
+    | DATA UNIT PELAKSANA DAN ULP
+    |--------------------------------------------------------------------------
+    */
+
     const ulpByUp3 = {
         'UP3 BARABAI': [
             'ULP Tanjung',
@@ -1335,15 +1432,18 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     /*
-     * MENGUBAH PILIHAN ULP SESUAI UP3
-     */
+    |--------------------------------------------------------------------------
+    | UPDATE UNIT LAYANAN PELANGGAN
+    |--------------------------------------------------------------------------
+    */
+
     function updateULP(selectedValue = '') {
 
         const selectedUP3 = executingUnit.value;
 
-        customerServiceUnit.innerHTML = '';
-
         const ulpList = ulpByUp3[selectedUP3];
+
+        customerServiceUnit.innerHTML = '';
 
         if (!ulpList) {
 
@@ -1365,6 +1465,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const option = document.createElement('option');
 
             option.value = ulp;
+
             option.textContent = ulp;
 
             if (selectedValue === ulp) {
@@ -1380,168 +1481,148 @@ document.addEventListener('DOMContentLoaded', function () {
         updateULP();
     });
 
-    // Pulihkan pilihan lama jika validasi sebelumnya gagal.
     updateULP(@json(old('customer_service_unit')));
 
     /*
-     * PENGATURAN RC
-     */
+    |--------------------------------------------------------------------------
+    | REFERENSI SECTION RC
+    |--------------------------------------------------------------------------
+    */
+
     const sections = {
+
         RC1: {
             section: document.getElementById('sectionRC1'),
-            fieldset: document.getElementById('fieldsetRC1')
+            fieldset: document.getElementById('fieldsetRC1'),
+            closing: document.getElementById('closingFieldsetRC1')
         },
+
         RC2: {
             section: document.getElementById('sectionRC2'),
-            fieldset: document.getElementById('fieldsetRC2')
+            fieldset: document.getElementById('fieldsetRC2'),
+            closing: document.getElementById('closingFieldsetRC2')
         },
+
         RC3: {
             section: document.getElementById('sectionRC3'),
-            fieldset: document.getElementById('fieldsetRC3')
+            fieldset: document.getElementById('fieldsetRC3'),
+            closing: document.getElementById('closingFieldsetRC3')
         }
+
     };
 
-    // Tahap 1 = identitas dan pilihan RC.
-    // Tahap 2 = pertanyaan RC yang dipilih.
-    // Tahap 3 = tombol kirim sudah ditampilkan.
+    const closingSection = document.getElementById('sectionClosing');
+
     let currentStep = 1;
 
     /*
-     * MENAMPILKAN RC YANG DIPILIH
-     */
-    function updateRiskSection() {
+    |--------------------------------------------------------------------------
+    | MENDAPATKAN RC YANG DIPILIH
+    |--------------------------------------------------------------------------
+    */
+
+    function getSelectedRC() {
 
         const selected = document.querySelector(
             'input[name="selected_rc"]:checked'
         );
 
-        const selectedRC = selected ? selected.value : '';
-
-        Object.keys(sections).forEach(function (rc) {
-
-            const isActive = currentStep >= 2 && selectedRC === rc;
-
-            const section = sections[rc].section;
-            const fieldset = sections[rc].fieldset;
-
-            if (!section || !fieldset) {
-                return;
-            }
-
-            section.style.display = isActive ? 'block' : 'none';
-
-            // Pertanyaan RC lain dinonaktifkan agar tidak ikut divalidasi.
-            fieldset.disabled = !isActive;
-
-        });
+        return selected ? selected.value : null;
     }
 
     /*
-     * TOMBOL BERIKUTNYA DAN TAHAP KIRIM
-     */
-    nextButton.addEventListener('click', function () {
+    |--------------------------------------------------------------------------
+    | UPDATE TAMPILAN FORMULIR
+    |--------------------------------------------------------------------------
+    */
 
-        const selectedRC = document.querySelector(
-            'input[name="selected_rc"]:checked'
-        );
+    function updateSections() {
 
-        if (!selectedRC) {
-            alert('Silakan pilih salah satu Risk Containment (RC).');
-            return;
-        }
+        const selectedRC = getSelectedRC();
 
-        // TAHAP 1: tampilkan pertanyaan RC yang dipilih.
-        if (currentStep === 1) {
+        Object.keys(sections).forEach(function (rc) {
 
-            // Validasi identitas, informasi pekerjaan, dan pilihan RC.
-            if (!form.reportValidity()) {
-                return;
-            }
+            const active = selectedRC === rc;
 
-            currentStep = 2;
-            updateRiskSection();
+            // Tampilkan pertanyaan RC hanya pada tahap kedua.
+            sections[rc].section.style.display =
+                (currentStep === 2 && active) ? 'block' : 'none';
 
-            const activeSection = sections[selectedRC.value].section;
+            // Jawaban RC tetap aktif pada tahap 2 dan 3.
+            sections[rc].fieldset.disabled =
+                !(currentStep >= 2 && active);
 
-            if (activeSection) {
-                setTimeout(function () {
-                    activeSection.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }, 100);
-            }
+            // Pertanyaan penutup hanya ditampilkan untuk RC yang dipilih.
+sections[rc].closing.disabled =
+    !(currentStep === 3 && active);
 
-            return;
-        }
+sections[rc].closing.style.display =
+    (currentStep === 3 && active) ? 'block' : 'none';
 
-        // TAHAP 2: validasi seluruh pertanyaan RC aktif terlebih dahulu.
-        // Untuk RC1, pertanyaan terakhir wajib dijawab sebelum tombol kirim muncul.
-        if (currentStep === 2) {
+        });
 
-            if (!form.reportValidity()) {
-                return;
-            }
+        // Bagian penutup.
+        closingSection.style.display =
+            currentStep === 3 ? 'block' : 'none';
 
-            const activeFieldset = sections[selectedRC.value].fieldset;
-            const fileInputs = activeFieldset.querySelectorAll(
-                'input[type="file"]'
-            );
+        // Tombol berikutnya.
+        nextButton.innerHTML = currentStep === 3
+            ? '<span>✓</span> Kirim Laporan CCV'
+            : 'Berikutnya →';
 
-            for (const input of fileInputs) {
+        nextButton.type =
+            currentStep === 3 ? 'submit' : 'button';
 
-                if (
-                    input.files.length > 0 &&
-                    input.files[0].size > 10 * 1024 * 1024
-                ) {
-                    alert(
-                        'Ukuran file "' + input.files[0].name +
-                        '" melebihi batas maksimal 10 MB.'
-                    );
-
-                    input.focus();
-                    return;
-                }
-            }
-
-            // Tombol baru berubah menjadi Kirim setelah semua pertanyaan RC terisi.
-            currentStep = 3;
-            nextButton.type = 'submit';
-            nextButton.innerHTML = '<span>✓</span> Kirim Laporan CCV';
-        }
-
-    });
+        // Tombol kembali.
+        backButton.style.display =
+            currentStep > 1 ? 'inline-flex' : 'none';
+    }
 
     /*
-     * VALIDASI SEBELUM LAPORAN DIKIRIM
-     */
-    form.addEventListener('submit', function (event) {
+    |--------------------------------------------------------------------------
+    | SCROLL KE BAGIAN AKTIF
+    |--------------------------------------------------------------------------
+    */
 
-        if (currentStep !== 3) {
-            event.preventDefault();
-            return;
+    function scrollToActiveSection() {
+
+        let target = null;
+
+        if (currentStep === 2) {
+
+            const rc = getSelectedRC();
+
+            target = rc ? sections[rc].section : null;
+
+        } else if (currentStep === 3) {
+
+            target = closingSection;
+
         }
 
-        const selectedRC = document.querySelector(
-            'input[name="selected_rc"]:checked'
-        );
+        if (target) {
 
-        if (!selectedRC) {
-            event.preventDefault();
-            alert('Silakan pilih Risk Containment terlebih dahulu.');
-            return;
+            setTimeout(function () {
+
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+
+            }, 100);
+
         }
+    }
 
-        const activeFieldset = sections[selectedRC.value].fieldset;
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDASI UKURAN FOTO
+    |--------------------------------------------------------------------------
+    */
 
-        // Validasi seluruh jawaban dan foto pada RC aktif.
-        if (!form.reportValidity()) {
-            event.preventDefault();
-            return;
-        }
+    function validateFileSize(fieldset) {
 
-        // Validasi ukuran foto maksimal 10 MB.
-        const fileInputs = activeFieldset.querySelectorAll(
+        const fileInputs = fieldset.querySelectorAll(
             'input[type="file"]'
         );
 
@@ -1553,30 +1634,246 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (file.size > 10 * 1024 * 1024) {
 
-                    event.preventDefault();
-
                     alert(
                         'Ukuran file "' + file.name +
                         '" melebihi batas maksimal 10 MB.'
                     );
 
                     input.focus();
-                    return;
+
+                    return false;
                 }
+
             }
+
         }
 
-        // Cegah pengiriman laporan berulang kali.
+        return true;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDASI FORMAT FOTO
+    |--------------------------------------------------------------------------
+    */
+
+    function validateFileType(fieldset) {
+
+        const fileInputs = fieldset.querySelectorAll(
+            'input[type="file"]'
+        );
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        for (const input of fileInputs) {
+
+            if (input.files.length > 0) {
+
+                const file = input.files[0];
+
+                if (!allowedTypes.includes(file.type)) {
+
+                    alert(
+                        'Format foto "' + file.name +
+                        '" tidak didukung. Gunakan JPG, PNG, atau WEBP.'
+                    );
+
+                    input.focus();
+
+                    return false;
+                }
+
+            }
+
+        }
+
+        return true;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOMBOL BERIKUTNYA
+    |--------------------------------------------------------------------------
+    */
+
+    nextButton.addEventListener('click', function () {
+
+        // TAHAP 1: IDENTITAS DAN INFORMASI PEKERJAAN.
+        if (currentStep === 1) {
+
+            if (!getSelectedRC()) {
+
+                alert(
+                    'Silakan pilih salah satu Risk Containment (RC).'
+                );
+
+                return;
+            }
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            currentStep = 2;
+
+            updateSections();
+
+            scrollToActiveSection();
+
+            return;
+        }
+
+        // TAHAP 2: PERTANYAAN RC.
+        if (currentStep === 2) {
+
+            const selectedRC = getSelectedRC();
+
+            if (!selectedRC) {
+
+                alert('Silakan pilih Risk Containment.');
+
+                return;
+            }
+
+            const activeFieldset = sections[selectedRC].fieldset;
+
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            if (!validateFileSize(activeFieldset)) {
+                return;
+            }
+
+            if (!validateFileType(activeFieldset)) {
+                return;
+            }
+
+            currentStep = 3;
+
+            updateSections();
+
+            scrollToActiveSection();
+
+            return;
+        }
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | TOMBOL KEMBALI
+    |--------------------------------------------------------------------------
+    */
+
+    backButton.addEventListener('click', function () {
+
+        if (currentStep === 3) {
+
+            currentStep = 2;
+
+        } else if (currentStep === 2) {
+
+            currentStep = 1;
+
+        }
+
+        updateSections();
+
+        window.scrollTo({
+            top: form.offsetTop,
+            behavior: 'smooth'
+        });
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | SUBMIT FORMULIR
+    |--------------------------------------------------------------------------
+    */
+
+    form.addEventListener('submit', function (event) {
+
+        if (currentStep !== 3) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        const selectedRC = getSelectedRC();
+
+        if (!selectedRC) {
+
+            event.preventDefault();
+
+            alert(
+                'Silakan pilih Risk Containment terlebih dahulu.'
+            );
+
+            return;
+        }
+
+        const activeFieldset = sections[selectedRC].fieldset;
+
+        const activeClosing = sections[selectedRC].closing;
+
+        // Pastikan validasi browser berhasil.
+        if (!form.reportValidity()) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        // Validasi ukuran seluruh foto RC.
+        if (!validateFileSize(activeFieldset)) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        // Validasi format seluruh foto RC.
+        if (!validateFileType(activeFieldset)) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        if (activeClosing.disabled) {
+
+            event.preventDefault();
+
+            alert(
+                'Pertanyaan penutup belum aktif. Silakan periksa kembali formulir.'
+            );
+
+            return;
+        }
+
+        // Cegah pengiriman berulang.
         nextButton.disabled = true;
+
+        backButton.disabled = true;
+
         nextButton.innerHTML = 'Mengirim Laporan...';
 
     });
 
     /*
-     * KONDISI AWAL
-     * Pertanyaan RC belum ditampilkan.
-     */
-    updateRiskSection();
+    |--------------------------------------------------------------------------
+    | KONDISI AWAL
+    |--------------------------------------------------------------------------
+    */
+
+    updateSections();
 
 });
 </script>

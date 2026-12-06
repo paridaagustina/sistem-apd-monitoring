@@ -451,21 +451,28 @@
                     Laporan Lapangan
                 </a>
 
-                {{-- 4. CCV --}}
+                {{-- 4. LAPORAN MONITORING APD --}}
+                <a href="{{ route('admin.apd-monitoring.index') }}"
+                   class="menu-link {{ request()->routeIs('admin.apd-monitoring.*') ? 'active' : '' }}">
+                    <span>▣</span>
+                    Laporan Monitoring APD
+                </a>
+
+                {{-- 5. CCV --}}
                 <a href="{{ route('admin.ccv.index') }}"
                    class="menu-link {{ request()->routeIs('admin.ccv.*') ? 'active' : '' }}">
                     <span>✓</span>
                     CCV
                 </a>
 
-                {{-- 5. DATA PEKERJA --}}
+                {{-- 6. DATA PEKERJA --}}
                 <a href="{{ route('admin.workers.index') }}"
                    class="menu-link {{ request()->routeIs('admin.workers.*') ? 'active' : '' }}">
                     <span>♙</span>
                     Data Pekerja
                 </a>
 
-                {{-- 6. DATA APD --}}
+                {{-- 7. DATA APD --}}
                 <a href="{{ route('admin.apd-items.index') }}"
                    class="menu-link {{ request()->routeIs('admin.apd-items.*') ? 'active' : '' }}">
                     <span>▣</span>
@@ -580,6 +587,9 @@
 
                     @elseif(request()->routeIs('admin.field-reports.*'))
                         Tunjuk Sebut
+
+                    @elseif(request()->routeIs('admin.apd-monitoring.*'))
+                        Laporan Monitoring APD
 
                     @elseif(request()->routeIs('pekerja.monitoring'))
                         Monitoring APD

@@ -1,0 +1,378 @@
+
+@extends('layouts.app')
+
+@section('title', 'Detail Monitoring APD - SIGAP')
+@section('page-heading', 'Detail Monitoring APD')
+
+@section('content')
+
+<style>
+    .detail-page {
+        color: #17345c;
+    }
+
+    .detail-banner {
+        padding: 25px;
+        margin-bottom: 20px;
+        border-radius: 15px;
+        color: white;
+        background: linear-gradient(115deg, #164e80, #087e9c);
+    }
+
+    .detail-banner h2 {
+        margin: 0 0 7px;
+        color: white;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    .detail-banner p {
+        margin: 0;
+        color: #e0f2fe;
+        font-size: 12px;
+    }
+
+    .detail-card {
+        padding: 22px;
+        margin-bottom: 20px;
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, .03);
+    }
+
+    .detail-card h3 {
+        margin: 0 0 18px;
+        color: #17345c;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .identity-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .identity-item small {
+        display: block;
+        margin-bottom: 6px;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .identity-item strong {
+        color: #334155;
+        font-size: 12px;
+    }
+
+    .detail-table-wrap {
+        overflow-x: auto;
+    }
+
+    .detail-table {
+        width: 100%;
+        min-width: 500px;
+        border-collapse: collapse;
+    }
+
+    .detail-table th {
+        padding: 12px;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 10px;
+        text-align: left;
+    }
+
+    .detail-table td {
+        padding: 13px 12px;
+        color: #475569;
+        font-size: 11px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .detail-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .detail-status.yes {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .detail-status.no {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .video-box {
+        width: 100%;
+        max-width: 750px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #0f172a;
+    }
+
+    .video-box video {
+        display: block;
+        width: 100%;
+        max-height: 450px;
+    }
+
+    .notes-box {
+        padding: 14px;
+        border-radius: 9px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 12px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+    }
+
+    .detail-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 15px;
+        border-radius: 8px;
+        background: #176b9c;
+        color: white;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .detail-btn.secondary {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    @media(max-width: 600px) {
+        .identity-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-card {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="detail-page">
+
+    <div class="detail-banner">
+        <h2>Detail Hasil Pemeriksaan APD</h2>
+        <p>
+            Informasi lengkap hasil monitoring kelengkapan APD pekerja.
+        </p>
+    </div>
+
+    {{-- IDENTITAS PEKERJA --}}
+    <div class="detail-card">
+
+        <h3>Identitas Pekerja</h3>
+
+        <div class="identity-grid">
+
+            <div class="identity-item">
+                <small>Nama Pekerja</small>
+                <strong>
+                    {{ $inspection->worker?->name ?? $inspection->user?->name ?? '-' }}
+                </strong>
+            </div>
+
+            <div class="identity-item">
+                <small>Nomor Identitas</small>
+                <strong>
+                    {{ $inspection->worker?->worker_code ?? '-' }}
+                </strong>
+            </div>
+
+            <div class="identity-item">
+                <small>Departemen / Bagian</small>
+                <strong>
+                    {{ $inspection->worker?->department ?? '-' }}
+                </strong>
+            </div>
+
+            <div class="identity-item">
+                <small>Jabatan</small>
+                <strong>
+                    {{ $inspection->worker?->position ?? '-' }}
+                </strong>
+            </div>
+
+            <div class="identity-item">
+                <small>Waktu Mulai</small>
+                <strong>
+                    {{ $inspection->started_at?->format('d/m/Y H:i:s') ?? '-' }}
+                </strong>
+            </div>
+
+            <div class="identity-item">
+                <small>Waktu Selesai</small>
+                <strong>
+                    {{ $inspection->ended_at?->format('d/m/Y H:i:s') ?? '-' }}
+                </strong>
+            </div>
+
+            <div class="identity-item">
+                <small>Status Pemeriksaan</small>
+
+                @if($inspection->status === 'complete')
+                    <strong style="color:#15803d;">APD LENGKAP</strong>
+                @else
+                    <strong style="color:#dc2626;">APD TIDAK LENGKAP</strong>
+                @endif
+            </div>
+
+            <div class="identity-item">
+                <small>Akun Pengirim</small>
+                <strong>
+                    {{ $inspection->user?->name ?? '-' }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- CHECKLIST APD --}}
+    <div class="detail-card">
+
+        <h3>Rincian Checklist Kelengkapan APD</h3>
+
+        <div class="detail-table-wrap">
+
+            <table class="detail-table">
+
+                <thead>
+                    <tr>
+                        <th>NO</th>
+                        <th>JENIS APD</th>
+                        <th>HASIL PEMERIKSAAN</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @forelse($inspection->details as $detail)
+
+                        <tr>
+
+                            <td>{{ $loop->iteration }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ $detail->apdItem?->name ?? 'Jenis APD tidak ditemukan' }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ $detail->is_detected ? 'Tercentang' : 'Tidak tercentang' }}
+                            </td>
+
+                            <td>
+                                @if($detail->is_detected)
+                                    <span class="detail-status yes">
+                                        LENGKAP
+                                    </span>
+                                @else
+                                    <span class="detail-status no">
+                                        BELUM LENGKAP
+                                    </span>
+                                @endif
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="4" style="text-align:center;padding:25px;">
+                                Belum ada rincian checklist APD.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {{-- CATATAN --}}
+    <div class="detail-card">
+
+        <h3>Catatan Pemeriksaan</h3>
+
+        <div class="notes-box">
+            {{ $inspection->notes ?: 'Tidak ada catatan pemeriksaan.' }}
+        </div>
+
+    </div>
+
+    {{-- VIDEO BUKTI --}}
+    <div class="detail-card">
+
+        <h3>Video Bukti Pemeriksaan</h3>
+
+        @if($inspection->evidence_path)
+
+            <div class="video-box">
+                <video controls preload="metadata">
+                    <source
+                        src="{{ route('admin.apd-monitoring.video', $inspection->id) }}"
+                        type="video/mp4"
+                    >
+                    Browser tidak mendukung pemutaran video.
+                </video>
+            </div>
+
+            <div class="detail-actions">
+
+                <a href="{{ route('admin.apd-monitoring.download', $inspection->id) }}"
+                   class="detail-btn">
+                    ↓ Unduh Video
+                </a>
+
+            </div>
+
+        @else
+
+            <p style="color:#94a3b8;font-size:12px;">
+                Tidak ada video bukti yang diunggah oleh pekerja.
+            </p>
+
+        @endif
+
+    </div>
+
+    <div class="detail-actions">
+
+        <a href="{{ route('admin.apd-monitoring.index') }}"
+           class="detail-btn secondary">
+            ← Kembali ke Laporan
+        </a>
+
+    </div>
+
+</div>
+
+@endsection

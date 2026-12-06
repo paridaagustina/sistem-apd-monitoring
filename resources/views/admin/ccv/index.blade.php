@@ -1,9 +1,43 @@
+
 @extends('layouts.app')
 
 @section('title', 'Dashboard CCV - APDMONITOR')
 @section('page-heading', 'CCV Monitoring')
 
 @section('content')
+
+@php
+    $totalJawaban = $totalYa + $totalTidak;
+
+    // Membuat bagian diagram berdasarkan persentase unit.
+    $unitGradientParts = [];
+    $unitOffset = 0;
+
+    foreach ($unitStats as $unit) {
+        if ($totalUnitReports > 0) {
+            $unitPercentage = ($unit['total'] / $totalUnitReports) * 100;
+            $nextOffset = $unitOffset + $unitPercentage;
+
+            $unitGradientParts[] = $unit['color'] . ' ' .
+                $unitOffset . '% ' . $nextOffset . '%';
+
+            $unitOffset = $nextOffset;
+        }
+    }
+
+    $unitDonutStyle = count($unitGradientParts) > 0
+        ? 'conic-gradient(' . implode(', ', $unitGradientParts) . ')'
+        : 'conic-gradient(#e2e8f0 0% 100%)';
+
+    // Persentase jawaban keseluruhan.
+    $persenYa = $totalJawaban > 0
+        ? round(($totalYa / $totalJawaban) * 100, 1)
+        : 0;
+
+    $persenTidak = $totalJawaban > 0
+        ? round(($totalTidak / $totalJawaban) * 100, 1)
+        : 0;
+@endphp
 
 <style>
     .ccv-page {
@@ -30,7 +64,6 @@
         margin-bottom: 23px;
         overflow: hidden;
         background: linear-gradient(115deg, #163f73 0%, #1f65b5 55%, #3188e8 100%);
-        border: none;
         border-radius: 18px;
         box-shadow: 0 10px 25px rgba(30, 91, 165, .16);
     }
@@ -76,14 +109,14 @@
         justify-content: center;
         border-radius: 16px;
         background: rgba(255, 255, 255, .15);
-        color: #ffffff;
+        color: #fff;
         font-size: 29px;
         box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
     }
 
     .ccv-banner-text h2 {
         margin: 0 0 7px;
-        color: #ffffff;
+        color: #fff;
         font-size: 23px;
         font-weight: 800;
         letter-spacing: -.5px;
@@ -108,7 +141,7 @@
         border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, .25);
         background: rgba(255, 255, 255, .13);
-        color: #ffffff;
+        color: #fff;
         backdrop-filter: blur(5px);
         font-size: 10px;
         font-weight: 800;
@@ -121,7 +154,7 @@
 
     .ccv-stats {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;
         margin-bottom: 23px;
     }
@@ -199,6 +232,11 @@
         color: #0f9488;
     }
 
+    .red-bg {
+        background: #fff0f0;
+        color: #dc2626;
+    }
+
     /* =========================
        PANEL
     ========================= */
@@ -250,45 +288,216 @@
     }
 
     /* =========================
-       RINGKASAN JAWABAN
+       DIAGRAM DONUT UNIT
     ========================= */
 
-    .answer-summary {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 25px;
+    .ccv-chart-card {
+        padding: 23px;
+        margin-bottom: 22px;
+        background: #fff;
+        border: 1px solid #e7edf5;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(30, 64, 110, .035);
     }
 
-    .answer-info {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 10px;
+    .ccv-chart-heading {
+        margin-bottom: 22px;
+    }
+
+    .ccv-chart-heading h3 {
+        margin: 0 0 6px;
+        color: #17345c;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .ccv-chart-heading p {
+        margin: 0;
+        color: #94a3b8;
         font-size: 11px;
-        font-weight: 700;
+        line-height: 1.6;
     }
 
-    .answer-bar {
+    .unit-chart-layout {
+        display: flex;
+        align-items: center;
+        gap: 45px;
+        flex-wrap: wrap;
+    }
+
+    .donut-chart {
+        width: 200px;
+        height: 200px;
+        flex: 0 0 200px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .donut-chart::before {
+        content: "";
+        position: absolute;
+        width: 132px;
+        height: 132px;
+        background: #fff;
+        border-radius: 50%;
+    }
+
+    .donut-center {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .donut-center strong {
+        color: #17345c;
+        font-size: 29px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .donut-center span {
+        margin-top: 5px;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .donut-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .donut-legend-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: #475569;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .donut-dot {
+        width: 11px;
+        height: 11px;
+        min-width: 11px;
+        margin-top: 4px;
+        border-radius: 50%;
+    }
+
+    .donut-legend-item strong {
+        display: block;
+        margin-top: 2px;
+        color: #17345c;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .chart-empty {
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       DIAGRAM DONUT RC
+    ========================= */
+
+    .rc-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .rc-chart-card {
+        min-width: 0;
+        padding: 19px 15px;
+        background: #f8fafc;
+        border: 1px solid #edf1f7;
+        border-radius: 14px;
+    }
+
+    .rc-chart-title {
+        margin: 0 0 17px;
+        color: #17345c;
+        font-size: 14px;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .rc-chart-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 17px;
+    }
+
+    .rc-donut {
+        width: 155px;
+        height: 155px;
+        flex: 0 0 155px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .rc-donut::before {
+        content: "";
+        position: absolute;
+        width: 101px;
+        height: 101px;
+        background: #f8fafc;
+        border-radius: 50%;
+    }
+
+    .rc-donut .donut-center strong {
+        font-size: 23px;
+    }
+
+    .rc-donut-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         width: 100%;
-        height: 10px;
-        overflow: hidden;
-        background: #edf1f7;
-        border-radius: 20px;
     }
 
-    .answer-fill {
-        height: 100%;
-        border-radius: 20px;
-        transition: width .4s ease;
+    .rc-legend-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: #64748b;
+        font-size: 11px;
     }
 
-    .answer-yes {
-        background: linear-gradient(90deg, #10b981, #34d399);
+    .rc-legend-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
     }
 
-    .answer-no {
-        background: linear-gradient(90deg, #ef4444, #fb7185);
+    .rc-legend-row strong {
+        color: #17345c;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .rc-legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
     }
 
     /* =========================
@@ -354,6 +563,11 @@
         color: #2563eb;
     }
 
+    .risk-rc2 {
+        background: #fff4e5;
+        color: #d97706;
+    }
+
     .risk-rc3 {
         background: #e0f7f5;
         color: #0f9488;
@@ -400,9 +614,9 @@
        RESPONSIVE
     ========================= */
 
-    @media(max-width: 1200px) {
-        .ccv-stats {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+    @media(max-width: 1100px) {
+        .rc-chart-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
@@ -413,6 +627,20 @@
 
         .ccv-banner {
             align-items: flex-start;
+        }
+
+        .rc-chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .rc-chart-content {
+            flex-direction: row;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .rc-donut-legend {
+            max-width: 190px;
         }
     }
 
@@ -466,13 +694,38 @@
             font-size: 17px;
         }
 
-        .ccv-panel {
+        .ccv-panel,
+        .ccv-chart-card {
             padding: 15px;
         }
 
-        .answer-summary {
-            grid-template-columns: 1fr;
-            gap: 18px;
+        .unit-chart-layout {
+            justify-content: center;
+            gap: 22px;
+        }
+
+        .donut-chart {
+            width: 175px;
+            height: 175px;
+            flex-basis: 175px;
+        }
+
+        .donut-chart::before {
+            width: 115px;
+            height: 115px;
+        }
+
+        .donut-legend {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .rc-chart-content {
+            flex-direction: column;
+        }
+
+        .rc-donut-legend {
+            max-width: none;
         }
     }
 
@@ -483,21 +736,11 @@
     }
 </style>
 
-@php
-    $totalJawaban = $totalYa + $totalTidak;
-
-    $persenYa = $totalJawaban > 0
-        ? round(($totalYa / $totalJawaban) * 100)
-        : 0;
-
-    $persenTidak = $totalJawaban > 0
-        ? round(($totalTidak / $totalJawaban) * 100)
-        : 0;
-@endphp
-
 <div class="ccv-page">
 
-    {{-- BANNER UTAMA --}}
+    {{-- =========================
+         BANNER UTAMA
+    ========================== --}}
     <div class="ccv-banner">
 
         <div class="ccv-banner-content">
@@ -523,7 +766,9 @@
 
     </div>
 
-    {{-- STATISTIK --}}
+    {{-- =========================
+         STATISTIK
+    ========================== --}}
     <div class="ccv-stats">
 
         <div class="ccv-stat">
@@ -552,6 +797,14 @@
 
         <div class="ccv-stat">
             <div class="ccv-stat-top">
+                <small>Laporan Risiko RC2</small>
+                <div class="ccv-stat-icon purple-bg">◆</div>
+            </div>
+            <h3>{{ $totalRC2 }}</h3>
+        </div>
+
+        <div class="ccv-stat">
+            <div class="ccv-stat-top">
                 <small>Laporan Risiko RC3</small>
                 <div class="ccv-stat-icon teal-bg">⚡</div>
             </div>
@@ -561,65 +814,182 @@
         <div class="ccv-stat">
             <div class="ccv-stat-top">
                 <small>Total Jawaban</small>
-                <div class="ccv-stat-icon purple-bg">✓</div>
+                <div class="ccv-stat-icon red-bg">✓</div>
             </div>
             <h3>{{ $totalJawaban }}</h3>
         </div>
 
     </div>
 
-    {{-- RINGKASAN JAWABAN --}}
-    <div class="ccv-panel">
+    {{-- =========================
+         DIAGRAM SEBARAN UNIT
+    ========================== --}}
+    <div class="ccv-chart-card">
 
-        <div class="ccv-panel-heading">
-            <div>
-                <h3>Ringkasan Hasil Verifikasi</h3>
-                <p>Persentase jawaban dari seluruh laporan CCV.</p>
-            </div>
-
-            <span>Seluruh laporan CCV</span>
+        <div class="ccv-chart-heading">
+            <h3>Sebaran Laporan Berdasarkan Unit</h3>
+            <p>
+                Persentase jumlah laporan CCV dari setiap unit pelaksana.
+            </p>
         </div>
 
-        <div class="answer-summary">
+        <div class="unit-chart-layout">
 
-            <div>
-                <div class="answer-info">
-                    <span style="color:#059669">Jawaban Ya</span>
-                    <span>{{ $totalYa }} ({{ $persenYa }}%)</span>
+            <div class="donut-chart"
+                 style="background: {{ $unitDonutStyle }};">
+
+                <div class="donut-center">
+                    <strong>{{ $totalUnitReports }}</strong>
+                    <span>Total Laporan</span>
                 </div>
 
-                <div class="answer-bar">
-                    <div class="answer-fill answer-yes"
-                         style="width: {{ $persenYa }}%">
-                    </div>
-                </div>
             </div>
 
-            <div>
-                <div class="answer-info">
-                    <span style="color:#ef4444">Jawaban Tidak</span>
-                    <span>{{ $totalTidak }} ({{ $persenTidak }}%)</span>
-                </div>
+            <div class="donut-legend">
 
-                <div class="answer-bar">
-                    <div class="answer-fill answer-no"
-                         style="width: {{ $persenTidak }}%">
+                @forelse($unitStats as $unit)
+
+                    <div class="donut-legend-item">
+
+                        <span class="donut-dot"
+                              style="background: {{ $unit['color'] }};">
+                        </span>
+
+                        <div>
+                            {{ $unit['unit'] }}
+
+                            <strong>
+                                {{ $unit['total'] }} laporan
+                                ({{ $unit['percentage'] }}%)
+                            </strong>
+                        </div>
+
                     </div>
-                </div>
+
+                @empty
+
+                    <div class="chart-empty">
+                        Belum ada data laporan berdasarkan unit.
+                    </div>
+
+                @endforelse
+
             </div>
 
         </div>
 
     </div>
 
-    {{-- TABEL LAPORAN --}}
+    {{-- =========================
+         DIAGRAM JAWABAN PER RC
+    ========================== --}}
+    <div class="ccv-chart-card">
+
+        <div class="ccv-chart-heading">
+            <h3>Persentase Jawaban Setiap Risk Containment</h3>
+            <p>
+                Perbandingan persentase jawaban Ya dan Tidak
+                pada masing-masing kategori risiko.
+            </p>
+        </div>
+
+        <div class="rc-chart-grid">
+
+            @foreach(['RC1', 'RC2', 'RC3'] as $rc)
+
+                @php
+                    $stats = $rcAnswerStats[$rc] ?? [
+                        'ya' => 0,
+                        'tidak' => 0,
+                        'total' => 0,
+                        'persen_ya' => 0,
+                        'persen_tidak' => 0,
+                    ];
+
+                    $donutStyle = $stats['total'] > 0
+                        ? 'conic-gradient(
+                            #10b981 0% ' . $stats['persen_ya'] . '%,
+                            #ef4444 ' . $stats['persen_ya'] . '% 100%
+                        )'
+                        : 'conic-gradient(#e2e8f0 0% 100%)';
+                @endphp
+
+                <div class="rc-chart-card">
+
+                    <h4 class="rc-chart-title">
+                        {{ $rc }}
+                    </h4>
+
+                    <div class="rc-chart-content">
+
+                        <div class="rc-donut"
+                             style="background: {{ $donutStyle }};">
+
+                            <div class="donut-center">
+                                <strong>{{ $stats['total'] }}</strong>
+                                <span>Total Jawaban</span>
+                            </div>
+
+                        </div>
+
+                        <div class="rc-donut-legend">
+
+                            <div class="rc-legend-row">
+
+                                <div class="rc-legend-label">
+                                    <span class="rc-legend-dot"
+                                          style="background:#10b981;">
+                                    </span>
+                                    <span>Jawaban Ya</span>
+                                </div>
+
+                                <strong>
+                                    {{ $stats['ya'] }}
+                                    ({{ $stats['persen_ya'] }}%)
+                                </strong>
+
+                            </div>
+
+                            <div class="rc-legend-row">
+
+                                <div class="rc-legend-label">
+                                    <span class="rc-legend-dot"
+                                          style="background:#ef4444;">
+                                    </span>
+                                    <span>Jawaban Tidak</span>
+                                </div>
+
+                                <strong>
+                                    {{ $stats['tidak'] }}
+                                    ({{ $stats['persen_tidak'] }}%)
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            @endforeach
+
+        </div>
+
+    </div>
+
+    {{-- =========================
+         TABEL LAPORAN
+    ========================== --}}
     <div class="ccv-panel">
 
         <div class="ccv-panel-heading">
 
             <div>
                 <h3>Data Laporan CCV</h3>
-                <p>Kelola dan pantau hasil verifikasi pengendalian risiko.</p>
+                <p>
+                    Kelola dan pantau hasil verifikasi pengendalian risiko.
+                </p>
             </div>
 
             <span class="ccv-total-label">
@@ -674,7 +1044,7 @@
 
                             <td>
                                 <span class="risk-badge
-                                    {{ $riskCode === 'RC1' ? 'risk-rc1' : ($riskCode === 'RC3' ? 'risk-rc3' : 'risk-other') }}">
+                                    {{ $riskCode === 'RC1' ? 'risk-rc1' : ($riskCode === 'RC2' ? 'risk-rc2' : ($riskCode === 'RC3' ? 'risk-rc3' : 'risk-other')) }}">
                                     {{ $riskCode ?: '-' }}
                                 </span>
                             </td>

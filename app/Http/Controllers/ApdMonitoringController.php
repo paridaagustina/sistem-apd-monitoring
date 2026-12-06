@@ -6,6 +6,7 @@ use App\Models\ApdItem;
 use App\Models\ApdInspection;
 use App\Models\ApdInspectionDetail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -19,14 +20,25 @@ class ApdMonitoringController extends Controller
      */
     public function index(): View
     {
-        // Mengambil identitas pekerja dari akun yang sedang login.
-        $worker = auth()->user()->worker;
+        // Mengambil akun yang sedang login.
+        $user = Auth::user();
 
-        // Pastikan akun sudah terhubung dengan pekerja aktif.
-        if (!$worker || !$worker->is_active) {
-            abort(403, 'Akun Anda belum terhubung dengan data pekerja aktif.');
+        if (!$user) {
+            abort(401, 'Silakan login terlebih dahulu.');
         }
 
+        // Mengambil data pekerja yang terhubung dengan akun.
+        $worker = $user->worker;
+
+        // Memastikan pekerja terdaftar dan masih aktif.
+        if (!$worker || !$worker->is_active) {
+            abort(
+                403,
+                'Akun Anda belum terhubung dengan data pekerja aktif.'
+            );
+        }
+
+        // Mengambil seluruh APD yang masih aktif.
         $items = ApdItem::where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -39,11 +51,21 @@ class ApdMonitoringController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Mengambil akun yang sedang login.
+        $user = Auth::user();
+
+        if (!$user) {
+            abort(401, 'Silakan login terlebih dahulu.');
+        }
+
         // Identitas pekerja otomatis berdasarkan akun login.
-        $worker = $request->user()->worker;
+        $worker = $user->worker;
 
         if (!$worker || !$worker->is_active) {
-            abort(403, 'Akun Anda belum terhubung dengan data pekerja aktif.');
+            abort(
+                403,
+                'Akun Anda belum terhubung dengan data pekerja aktif.'
+            );
         }
 
         // Mengambil APD aktif yang wajib digunakan.
@@ -52,16 +74,24 @@ class ApdMonitoringController extends Controller
             ->orderBy('id')
             ->get();
 
+        // Memastikan tersedia APD wajib untuk diperiksa.
         if ($items->isEmpty()) {
             throw ValidationException::withMessages([
-                'checklist' => 'Belum ada APD wajib yang aktif.',
+                'checked_apd' => 'Belum ada APD wajib yang aktif.',
             ]);
         }
 
-        // Validasi checklist, video, dan catatan.
-        // worker_id tidak lagi dikirim dari form.
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI DATA
+        |--------------------------------------------------------------------------
+        */
+
         $data = $request->validate([
-            'checked_apd' => ['nullable', 'array'],
+            'checked_apd' => [
+                'nullable',
+                'array',
+            ],
 
             'checked_apd.*' => [
                 'integer',
@@ -76,10 +106,23 @@ class ApdMonitoringController extends Controller
                 'max:102400',
             ],
 
-            'notes' => ['nullable', 'string', 'max:2000'],
+            'notes' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
         ], [
+            'checked_apd.*.integer' =>
+                'Data checklist APD tidak valid.',
+
+            'checked_apd.*.distinct' =>
+                'Terdapat jenis APD yang dipilih lebih dari satu kali.',
+
             'checked_apd.*.exists' =>
                 'Terdapat jenis APD yang tidak ditemukan.',
+
+            'video.file' =>
+                'File bukti harus berupa video.',
 
             'video.mimes' =>
                 'Video harus berformat WEBM, MP4, MOV, atau AVI.',
@@ -88,17 +131,25 @@ class ApdMonitoringController extends Controller
                 'Ukuran video maksimal 100 MB.',
         ]);
 
-        // Mengubah ID checklist menjadi angka dan menghapus duplikat.
+        /*
+        |--------------------------------------------------------------------------
+        | MEMERIKSA CHECKLIST APD
+        |--------------------------------------------------------------------------
+        */
+
+        // Mengubah ID menjadi integer dan menghapus duplikat.
         $checkedIds = collect($data['checked_apd'] ?? [])
             ->map(fn ($id) => (int) $id)
-            ->unique();
+            ->unique()
+            ->values();
 
-        // Memastikan hanya APD aktif yang boleh dicentang.
+        // Mengambil ID APD yang aktif.
         $validIds = ApdItem::whereIn('id', $checkedIds)
             ->where('is_active', true)
             ->pluck('id')
             ->map(fn ($id) => (int) $id);
 
+        // Menolak APD yang tidak aktif atau tidak valid.
         if ($checkedIds->diff($validIds)->isNotEmpty()) {
             throw ValidationException::withMessages([
                 'checked_apd' =>
@@ -106,15 +157,27 @@ class ApdMonitoringController extends Controller
             ]);
         }
 
-        // Menentukan status berdasarkan seluruh APD wajib.
+        /*
+        |--------------------------------------------------------------------------
+        | MENENTUKAN STATUS PEMERIKSAAN
+        |--------------------------------------------------------------------------
+        */
+
+        // Seluruh ID APD wajib.
         $requiredIds = $items->pluck('id')
             ->map(fn ($id) => (int) $id);
 
+        // Status lengkap jika seluruh APD wajib dicentang.
         $status = $requiredIds->diff($checkedIds)->isEmpty()
             ? 'complete'
             : 'incomplete';
 
-        // Menyimpan video bukti jika tersedia.
+        /*
+        |--------------------------------------------------------------------------
+        | MENYIMPAN VIDEO BUKTI
+        |--------------------------------------------------------------------------
+        */
+
         $videoPath = null;
 
         if ($request->hasFile('video')) {
@@ -122,9 +185,15 @@ class ApdMonitoringController extends Controller
                 ->store('apd-videos', 'public');
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | MENYIMPAN DATA PEMERIKSAAN
+        |--------------------------------------------------------------------------
+        */
+
         try {
             DB::transaction(function () use (
-                $request,
+                $user,
                 $worker,
                 $data,
                 $items,
@@ -132,9 +201,9 @@ class ApdMonitoringController extends Controller
                 $status,
                 $videoPath
             ) {
-                // Menyimpan pemeriksaan dengan identitas pekerja otomatis.
+                // Menyimpan data utama pemeriksaan.
                 $inspection = ApdInspection::create([
-                    'user_id' => $request->user()->id,
+                    'user_id' => $user->id,
                     'worker_id' => $worker->id,
                     'started_at' => now(),
                     'ended_at' => now(),
@@ -143,7 +212,7 @@ class ApdMonitoringController extends Controller
                     'notes' => $data['notes'] ?? null,
                 ]);
 
-                // Menyimpan detail pemeriksaan setiap APD wajib.
+                // Menyimpan detail setiap APD wajib.
                 foreach ($items as $item) {
                     $checked = $checkedIds->contains(
                         (int) $item->id
@@ -161,6 +230,7 @@ class ApdMonitoringController extends Controller
                 }
             });
         } catch (\Throwable $e) {
+
             // Menghapus video jika penyimpanan database gagal.
             if ($videoPath) {
                 Storage::disk('public')->delete($videoPath);
@@ -168,6 +238,12 @@ class ApdMonitoringController extends Controller
 
             throw $e;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | REDIRECT SETELAH BERHASIL
+        |--------------------------------------------------------------------------
+        */
 
         return redirect()
             ->route('pekerja.dashboard')

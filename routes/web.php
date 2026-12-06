@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\HealthDashboardController;
 use App\Http\Controllers\ApdDashboardController;
 use App\Http\Controllers\ApdMonitoringController;
 use App\Http\Controllers\Admin\ApdItemController;
+use App\Http\Controllers\Admin\ApdMonitoringReportController;
 use App\Http\Controllers\Admin\WorkerController;
 use App\Http\Controllers\Worker\FieldReportController;
 use App\Http\Controllers\Admin\AdminFieldReportController;
@@ -70,48 +71,70 @@ Route::middleware(['auth', 'role:admin'])
             'admin',
         ])->name('dashboard');
 
+
         // ------------------------------------------
         // MASTER APD
         // ------------------------------------------
 
-        Route::get('/apd-items', [ApdItemController::class, 'index'])
-            ->name('apd-items.index');
+        Route::get('/apd-items', [
+            ApdItemController::class,
+            'index',
+        ])->name('apd-items.index');
 
-        Route::get('/apd-items/create', [ApdItemController::class, 'create'])
-            ->name('apd-items.create');
+        Route::get('/apd-items/create', [
+            ApdItemController::class,
+            'create',
+        ])->name('apd-items.create');
 
-        Route::post('/apd-items', [ApdItemController::class, 'store'])
-            ->name('apd-items.store');
+        Route::post('/apd-items', [
+            ApdItemController::class,
+            'store',
+        ])->name('apd-items.store');
 
-        Route::get('/apd-items/{apdItem}/edit', [ApdItemController::class, 'edit'])
-            ->name('apd-items.edit');
+        Route::get('/apd-items/{apdItem}/edit', [
+            ApdItemController::class,
+            'edit',
+        ])->name('apd-items.edit');
 
-        Route::put('/apd-items/{apdItem}', [ApdItemController::class, 'update'])
-            ->name('apd-items.update');
+        Route::put('/apd-items/{apdItem}', [
+            ApdItemController::class,
+            'update',
+        ])->name('apd-items.update');
 
         Route::patch(
             '/apd-items/{apdItem}/toggle-status',
             [ApdItemController::class, 'toggleStatus']
         )->name('apd-items.toggle-status');
 
+
         // ------------------------------------------
         // DATA PEKERJA
         // ------------------------------------------
 
-        Route::get('/workers', [WorkerController::class, 'index'])
-            ->name('workers.index');
+        Route::get('/workers', [
+            WorkerController::class,
+            'index',
+        ])->name('workers.index');
 
-        Route::get('/workers/create', [WorkerController::class, 'create'])
-            ->name('workers.create');
+        Route::get('/workers/create', [
+            WorkerController::class,
+            'create',
+        ])->name('workers.create');
 
-        Route::post('/workers', [WorkerController::class, 'store'])
-            ->name('workers.store');
+        Route::post('/workers', [
+            WorkerController::class,
+            'store',
+        ])->name('workers.store');
 
-        Route::get('/workers/{worker}/edit', [WorkerController::class, 'edit'])
-            ->name('workers.edit');
+        Route::get('/workers/{worker}/edit', [
+            WorkerController::class,
+            'edit',
+        ])->name('workers.edit');
 
-        Route::put('/workers/{worker}', [WorkerController::class, 'update'])
-            ->name('workers.update');
+        Route::put('/workers/{worker}', [
+            WorkerController::class,
+            'update',
+        ])->name('workers.update');
 
         Route::patch(
             '/workers/{worker}/toggle-status',
@@ -122,6 +145,7 @@ Route::middleware(['auth', 'role:admin'])
             WorkerController::class,
             'destroy',
         ])->name('workers.destroy');
+
 
         // ------------------------------------------
         // LAPORAN LAPANGAN
@@ -152,6 +176,36 @@ Route::middleware(['auth', 'role:admin'])
             'download',
         ])->name('field-reports.download');
 
+
+        // ------------------------------------------
+        // LAPORAN MONITORING APD PEKERJA
+        // ------------------------------------------
+
+        // Daftar seluruh laporan monitoring APD
+        Route::get('/apd-monitoring', [
+            ApdMonitoringReportController::class,
+            'index',
+        ])->name('apd-monitoring.index');
+
+        // Detail pemeriksaan APD
+        Route::get('/apd-monitoring/{inspection}', [
+            ApdMonitoringReportController::class,
+            'show',
+        ])->name('apd-monitoring.show');
+
+        // Melihat video bukti pemeriksaan
+        Route::get('/apd-monitoring/{inspection}/video', [
+            ApdMonitoringReportController::class,
+            'video',
+        ])->name('apd-monitoring.video');
+
+        // Mengunduh video bukti pemeriksaan
+        Route::get('/apd-monitoring/{inspection}/download', [
+            ApdMonitoringReportController::class,
+            'download',
+        ])->name('apd-monitoring.download');
+
+
         // ------------------------------------------
         // CCV - DASHBOARD ADMIN
         // ------------------------------------------
@@ -166,6 +220,7 @@ Route::middleware(['auth', 'role:admin'])
             'show',
         ])->name('ccv.show');
 
+
         // ------------------------------------------
         // PEMERIKSAAN KESEHATAN - DASHBOARD ADMIN
         // ------------------------------------------
@@ -176,7 +231,7 @@ Route::middleware(['auth', 'role:admin'])
             'index',
         ])->name('health-check.index');
 
-        // EXPORT EXCEL RIWAYAT PEMERIKSAAN
+        // Export Excel riwayat pemeriksaan
         Route::get('/health-check/export', [
             HealthDashboardController::class,
             'exportExcel',
@@ -196,6 +251,7 @@ Route::middleware(['auth', 'role:admin'])
 
     });
 
+
 // ==================================================
 // DASHBOARD PEKERJA LAPANGAN
 // ==================================================
@@ -214,6 +270,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             'pekerja',
         ])->name('dashboard');
 
+
         // ------------------------------------------
         // MONITORING APD
         // ------------------------------------------
@@ -228,6 +285,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             'store',
         ])->middleware('throttle:10,1')
           ->name('monitoring.store');
+
 
         // ------------------------------------------
         // LAPORAN VIDEO LAPANGAN
@@ -244,6 +302,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
         ])->middleware('throttle:5,1')
           ->name('field-reports.store');
 
+
         // ------------------------------------------
         // CCV - FORMULIR PEKERJA
         // ------------------------------------------
@@ -258,6 +317,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             'store',
         ])->middleware('throttle:10,1')
           ->name('ccv.store');
+
 
         // ------------------------------------------
         // PEMERIKSAAN KESEHATAN PETUGAS
@@ -276,6 +336,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
         ])->middleware('throttle:10,1')
           ->name('health-check.store');
 
+
         // ------------------------------------------
         // RIWAYAT PEMERIKSAAN KESEHATAN
         // ------------------------------------------
@@ -284,6 +345,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             HealthCheckController::class,
             'history',
         ])->name('health-check.history');
+
 
         // ------------------------------------------
         // DETAIL PEMERIKSAAN KESEHATAN
@@ -296,6 +358,7 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
           ->name('health-check.detail');
 
     });
+
 
 // ==================================================
 // AUTHENTICATION

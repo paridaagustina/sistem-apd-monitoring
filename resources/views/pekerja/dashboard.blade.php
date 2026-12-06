@@ -1,7 +1,64 @@
+
 @extends('layouts.app')
 
 @section('title', 'Dashboard Pekerja - APDMONITOR')
 @section('page-heading', 'Dashboard Pekerja')
+
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | NILAI CADANGAN
+    |--------------------------------------------------------------------------
+    | Mencegah error jika data dari controller belum tersedia.
+    */
+
+    $stats = $stats ?? [
+        'total' => 0,
+        'lengkap' => 0,
+        'tidak_lengkap' => 0,
+    ];
+
+    $persenSudahDiperiksa = $persenSudahDiperiksa ?? 0;
+    $persenBelumDiperiksa = $persenBelumDiperiksa ?? 0;
+
+    $totalSudahDiperiksaHariIni = $totalSudahDiperiksaHariIni ?? 0;
+    $totalBelumDiperiksaHariIni = $totalBelumDiperiksaHariIni ?? 0;
+    $totalPetugas = $totalPetugas ?? 0;
+
+    $persenSiapBekerja = $persenSiapBekerja ?? 0;
+    $persenTidakDisarankan = $persenTidakDisarankan ?? 0;
+
+    $totalSiapBekerja = $totalSiapBekerja ?? 0;
+    $totalTidakDisarankan = $totalTidakDisarankan ?? 0;
+    $totalPetugasDenganKesimpulan = $totalPetugasDenganKesimpulan ?? 0;
+
+    $topPetugas = $topPetugas ?? collect();
+    $topUnit = $topUnit ?? collect();
+
+    $todayExaminedWorkers = $todayExaminedWorkers ?? collect();
+    $notExaminedWorkersToday = $notExaminedWorkersToday ?? collect();
+
+    $examinedUnits = $examinedUnits ?? collect();
+    $notExaminedUnits = $notExaminedUnits ?? collect();
+
+    $totalUnitSudahMemeriksa = $totalUnitSudahMemeriksa ?? 0;
+    $totalUnitBelumMemeriksa = $totalUnitBelumMemeriksa ?? 0;
+    $totalUnit = $totalUnit ?? 0;
+
+    $inspections = $inspections ?? collect();
+
+    /*
+    |--------------------------------------------------------------------------
+    | BATASI PERSENTASE DIAGRAM
+    |--------------------------------------------------------------------------
+    */
+
+    $persenSudahDiperiksa = max(0, min(100, (float) $persenSudahDiperiksa));
+    $persenBelumDiperiksa = max(0, min(100, (float) $persenBelumDiperiksa));
+
+    $persenSiapBekerja = max(0, min(100, (float) $persenSiapBekerja));
+    $persenTidakDisarankan = max(0, min(100, (float) $persenTidakDisarankan));
+@endphp
 
 @push('styles')
 <style>
@@ -1524,12 +1581,7 @@
 
                             <div>
                                 <small>Siap bekerja</small>
-                                <strong>
-                                    {{ $totalSiapBekerja }} petugas
-                                </strong>
-                                <div class="legend-percent">
-                                    {{ $persenSiapBekerja }}%
-                                </div>
+                                <strong>{{ $persenSiapBekerja }}%</strong>
                             </div>
                         </div>
 
@@ -1541,12 +1593,7 @@
 
                             <div>
                                 <small>Tidak disarankan bekerja</small>
-                                <strong>
-                                    {{ $totalTidakDisarankan }} petugas
-                                </strong>
-                                <div class="legend-percent">
-                                    {{ $persenTidakDisarankan }}%
-                                </div>
+                                <strong>{{ $persenTidakDisarankan }}%</strong>
                             </div>
                         </div>
 
@@ -1906,13 +1953,14 @@
 
                                 <td>
 
-                                    @if($inspection->status === 'lengkap')
+                                    {{-- STATUS DATABASE: complete / incomplete --}}
+                                    @if($inspection->status === 'complete')
 
                                         <span class="status hijau">
                                             ✓ Lengkap
                                         </span>
 
-                                    @elseif($inspection->status === 'tidak_lengkap')
+                                    @elseif($inspection->status === 'incomplete')
 
                                         <span class="status merah">
                                             ✕ Tidak Lengkap
@@ -1958,7 +2006,6 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     | Awalnya menampilkan maksimal 6 nama.
     | Tombol Lihat Semua menampilkan seluruh nama.
-    | Tidak menggunakan nomor halaman.
     | Pencarian tetap menampilkan seluruh hasil yang cocok.
     |--------------------------------------------------------------------------
     */
@@ -2018,7 +2065,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            // Tombol tampilkan lebih sedikit.
             if (shouldShowAll) {
 
                 pagination.innerHTML = `

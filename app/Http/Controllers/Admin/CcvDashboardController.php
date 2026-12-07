@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CcvObservation;
+<<<<<<< HEAD
 use App\Models\CcvAnswer;
 use Illuminate\Support\Facades\DB;
+=======
+use Illuminate\Http\Request;
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -14,10 +18,11 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 class CcvDashboardController extends Controller
 {
     /**
-     * Dashboard monitoring CCV untuk admin.
+     * Daftar ULP yang menjadi acuan pengisian laporan.
      */
-    public function index()
+    private function getUlpList(): array
     {
+<<<<<<< HEAD
         $observations = CcvObservation::with([
             'user',
             'answers.evidences',
@@ -48,6 +53,101 @@ class CcvDashboardController extends Controller
             ->get();
 
         $totalUnitReports = $unitCounts->sum('total');
+=======
+        return [
+            'ULP Gambut',
+            'ULP Ahmad Yani',
+            'ULP Lambung Mangkurat',
+            'ULP Banjarbaru',
+            'ULP Marabahan',
+            'ULP Pelaihari',
+            'ULP Martapura',
+        ];
+    }
+
+    /**
+     * Query laporan berdasarkan filter tanggal.
+     */
+    private function observationQuery(Request $request)
+    {
+        return CcvObservation::query()
+            ->with(['user', 'answers.evidences'])
+            ->when($request->filled('tanggal_mulai'), function ($query) use ($request) {
+                $query->whereDate(
+                    'submitted_at',
+                    '>=',
+                    $request->tanggal_mulai
+                );
+            })
+            ->when($request->filled('tanggal_akhir'), function ($query) use ($request) {
+                $query->whereDate(
+                    'submitted_at',
+                    '<=',
+                    $request->tanggal_akhir
+                );
+            });
+    }
+
+    /**
+     * Dashboard monitoring CCV.
+     */
+    public function index(Request $request)
+    {
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_akhir' => [
+                'nullable',
+                'date',
+                'after_or_equal:tanggal_mulai',
+            ],
+        ]);
+
+        // Data laporan sesuai filter tanggal.
+        $filteredObservations = $this->observationQuery($request)
+            ->orderByDesc('submitted_at')
+            ->get();
+
+        // Tabel laporan menggunakan filter yang sama.
+        $observations = $this->observationQuery($request)
+            ->orderByDesc('submitted_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        $totalObservations = $filteredObservations->count();
+
+        $totalToday = $filteredObservations->filter(function ($item) {
+            return $item->submitted_at
+                && $item->submitted_at->isToday();
+        })->count();
+
+        $totalRC1 = $filteredObservations
+            ->where('risk_code', 'RC1')
+            ->count();
+
+        $totalRC2 = $filteredObservations
+            ->where('risk_code', 'RC2')
+            ->count();
+
+        $totalRC3 = $filteredObservations
+            ->where('risk_code', 'RC3')
+            ->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | SEBARAN LAPORAN BERDASARKAN ULP
+        |--------------------------------------------------------------------------
+        */
+
+        $ulpList = $this->getUlpList();
+
+        $unitCounts = $filteredObservations
+            ->filter(function ($observation) {
+                return !empty($observation->customer_service_unit);
+            })
+            ->groupBy(function ($observation) {
+                return trim($observation->customer_service_unit);
+            });
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
         $unitColors = [
             '#2563eb',
@@ -57,6 +157,7 @@ class CcvDashboardController extends Controller
             '#ec4899',
             '#0891b2',
             '#65a30d',
+<<<<<<< HEAD
             '#ea580c',
             '#6366f1',
             '#64748b',
@@ -96,10 +197,56 @@ class CcvDashboardController extends Controller
 
                 return $answer;
             });
+=======
+        ];
+
+        $totalUnitReports = 0;
+        $unitStats = [];
+
+        foreach ($ulpList as $index => $ulp) {
+            $total = isset($unitCounts[$ulp])
+                ? $unitCounts[$ulp]->count()
+                : 0;
+
+            $totalUnitReports += $total;
+
+            $unitStats[] = [
+                'unit' => $ulp,
+                'total' => $total,
+                'percentage' => 0,
+                'color' => $unitColors[$index % count($unitColors)],
+            ];
+        }
+
+        foreach ($unitStats as $index => $unit) {
+            $unitStats[$index]['percentage'] = $totalUnitReports > 0
+                ? round(($unit['total'] / $totalUnitReports) * 100, 1)
+                : 0;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | UNIT SUDAH MENGISI DAN BELUM MENGISI
+        |--------------------------------------------------------------------------
+        */
+
+        $unitSudahMengisi = collect($unitStats)
+            ->filter(fn ($unit) => $unit['total'] > 0)
+            ->count();
+
+        $unitBelumMengisi = count($ulpList) - $unitSudahMengisi;
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATUS TERKENDALI DAN TIDAK TERKENDALI PER RC
+        |--------------------------------------------------------------------------
+        */
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
         $rcAnswerStats = [];
 
         foreach (['RC1', 'RC2', 'RC3'] as $rc) {
+<<<<<<< HEAD
             $rcAnswers = $answers->where('risk_code', $rc);
 
             $totalYa = $rcAnswers
@@ -136,6 +283,89 @@ class CcvDashboardController extends Controller
         $totalTidak = $answers
             ->where('normalized_answer', 'tidak')
             ->count();
+=======
+            $totalTerkendali = 0;
+            $totalTidakTerkendali = 0;
+
+            foreach ($filteredObservations as $observation) {
+                foreach ($observation->answers as $answer) {
+                    if (strtoupper(trim((string) $answer->risk_code)) !== $rc) {
+                        continue;
+                    }
+
+                    $jawaban = strtolower(trim((string) $answer->answer));
+
+                    if ($jawaban === 'ya') {
+                        $totalTerkendali++;
+                    } elseif ($jawaban === 'tidak') {
+                        $totalTidakTerkendali++;
+                    }
+                }
+            }
+
+            $total = $totalTerkendali + $totalTidakTerkendali;
+
+            $rcAnswerStats[$rc] = [
+                'terkendali' => $totalTerkendali,
+                'tidak_terkendali' => $totalTidakTerkendali,
+                'total' => $total,
+                'persen_terkendali' => $total > 0
+                    ? round(($totalTerkendali / $total) * 100, 1)
+                    : 0,
+                'persen_tidak_terkendali' => $total > 0
+                    ? round(($totalTidakTerkendali / $total) * 100, 1)
+                    : 0,
+            ];
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | JUMLAH RC TERKENDALI DAN TIDAK TERKENDALI PER ULP
+        |--------------------------------------------------------------------------
+        */
+
+        $ulpRcStats = [];
+
+        foreach ($ulpList as $ulp) {
+            $terkendali = 0;
+            $tidakTerkendali = 0;
+
+            foreach ($filteredObservations as $observation) {
+                if (trim((string) $observation->customer_service_unit) !== $ulp) {
+                    continue;
+                }
+
+                foreach ($observation->answers as $answer) {
+                    $jawaban = strtolower(trim((string) $answer->answer));
+                    $riskCode = strtoupper(trim((string) $answer->risk_code));
+
+                    if (!in_array($riskCode, ['RC1', 'RC2', 'RC3'], true)) {
+                        continue;
+                    }
+
+                    if ($jawaban === 'ya') {
+                        $terkendali++;
+                    } elseif ($jawaban === 'tidak') {
+                        $tidakTerkendali++;
+                    }
+                }
+            }
+
+            $ulpRcStats[] = [
+                'unit' => $ulp,
+                'terkendali' => $terkendali,
+                'tidak_terkendali' => $tidakTerkendali,
+            ];
+        }
+
+        $totalTerkendali = collect($rcAnswerStats)
+            ->sum('terkendali');
+
+        $totalTidakTerkendali = collect($rcAnswerStats)
+            ->sum('tidak_terkendali');
+
+        $totalJawaban = $totalTerkendali + $totalTidakTerkendali;
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
         return view('admin.ccv.index', compact(
             'observations',
@@ -144,16 +374,29 @@ class CcvDashboardController extends Controller
             'totalRC1',
             'totalRC2',
             'totalRC3',
+<<<<<<< HEAD
             'totalYa',
             'totalTidak',
             'unitStats',
             'totalUnitReports',
             'rcAnswerStats'
+=======
+            'totalJawaban',
+            'totalTerkendali',
+            'totalTidakTerkendali',
+            'unitStats',
+            'totalUnitReports',
+            'unitSudahMengisi',
+            'unitBelumMengisi',
+            'rcAnswerStats',
+            'ulpRcStats',
+            'ulpList'
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
         ));
     }
 
     /**
-     * Menampilkan detail laporan CCV.
+     * Detail laporan CCV.
      */
     public function show(CcvObservation $observation)
     {
@@ -166,6 +409,7 @@ class CcvDashboardController extends Controller
     }
 
     /**
+<<<<<<< HEAD
      * Export seluruh laporan CCV ke Excel.
      *
      * Sheet 1: Rekap CCV
@@ -177,14 +421,37 @@ class CcvDashboardController extends Controller
             'user',
             'answers.evidences',
         ])
+=======
+     * Export Excel sesuai filter tanggal dashboard.
+     */
+    public function exportExcel(Request $request)
+    {
+        $request->validate([
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_akhir' => [
+                'nullable',
+                'date',
+                'after_or_equal:tanggal_mulai',
+            ],
+        ]);
+
+        $observations = $this->observationQuery($request)
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
             ->orderByDesc('submitted_at')
             ->get();
 
         $spreadsheet = new Spreadsheet();
 
         /*
+<<<<<<< HEAD
          * SHEET 1 - REKAP CCV
          */
+=======
+        |--------------------------------------------------------------------------
+        | SHEET 1 - REKAP CCV
+        |--------------------------------------------------------------------------
+        */
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
         $rekap = $spreadsheet->getActiveSheet();
         $rekap->setTitle('Rekap CCV');
@@ -238,6 +505,7 @@ class CcvDashboardController extends Controller
                 ? $observation->submitted_at->format('d-m-Y H:i')
                 : '-';
 
+<<<<<<< HEAD
             $rekap->fromArray([
                 [
                     $nomor,
@@ -261,13 +529,43 @@ class CcvDashboardController extends Controller
                     $totalBukti,
                 ],
             ], null, 'A' . ($nomor + 1));
+=======
+            $rekap->fromArray([[
+                $nomor,
+                $observation->id,
+                $observation->unit_induk ?? '-',
+                $observation->observer_name ?? '-',
+                $observation->company ?? '-',
+                $observation->position ?? '-',
+                $observation->department ?? '-',
+                $observation->work_location ?? '-',
+                $observation->work_order_number ?? '-',
+                $observation->executing_unit ?? '-',
+                $observation->customer_service_unit ?? '-',
+                $pengawasHadir,
+                $observation->risk_code ?? '-',
+                $observation->other_risk ?? '-',
+                $tanggal,
+                $answers->count(),
+                $totalYa,
+                $totalTidak,
+                $totalBukti,
+            ]], null, 'A' . ($nomor + 1));
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
             $nomor++;
         }
 
         /*
+<<<<<<< HEAD
          * SHEET 2 - DETAIL CCV
          */
+=======
+        |--------------------------------------------------------------------------
+        | SHEET 2 - DETAIL CCV
+        |--------------------------------------------------------------------------
+        */
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
         $detail = $spreadsheet->createSheet();
         $detail->setTitle('Detail CCV');
@@ -280,6 +578,10 @@ class CcvDashboardController extends Controller
             'Kode Pertanyaan',
             'Pertanyaan',
             'Jawaban',
+<<<<<<< HEAD
+=======
+            'Status',
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
             'Jumlah Bukti Foto',
             'Tanggal Pengamatan',
         ];
@@ -291,10 +593,24 @@ class CcvDashboardController extends Controller
 
         foreach ($observations as $observation) {
             foreach ($observation->answers as $answer) {
+<<<<<<< HEAD
+=======
+                $jawaban = strtolower(trim((string) $answer->answer));
+
+                if ($jawaban === 'ya') {
+                    $status = 'Terkendali';
+                } elseif ($jawaban === 'tidak') {
+                    $status = 'Tidak Terkendali';
+                } else {
+                    $status = '-';
+                }
+
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
                 $tanggal = $observation->submitted_at
                     ? $observation->submitted_at->format('d-m-Y H:i')
                     : '-';
 
+<<<<<<< HEAD
                 $jumlahBukti = $answer->evidences->count();
 
                 $detail->fromArray([
@@ -310,6 +626,20 @@ class CcvDashboardController extends Controller
                         $tanggal,
                     ],
                 ], null, 'A' . $baris);
+=======
+                $detail->fromArray([[
+                    $nomorDetail,
+                    $observation->id,
+                    $observation->observer_name ?? '-',
+                    $answer->risk_code ?? $observation->risk_code ?? '-',
+                    $answer->question_key ?? '-',
+                    $answer->question_text ?? '-',
+                    $answer->answer ?? '-',
+                    $status,
+                    $answer->evidences->count(),
+                    $tanggal,
+                ]], null, 'A' . $baris);
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
                 $nomorDetail++;
                 $baris++;
@@ -317,8 +647,15 @@ class CcvDashboardController extends Controller
         }
 
         /*
+<<<<<<< HEAD
          * FORMAT TAMPILAN EXCEL
          */
+=======
+        |--------------------------------------------------------------------------
+        | FORMAT EXCEL
+        |--------------------------------------------------------------------------
+        */
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
         foreach ([$rekap, $detail] as $sheet) {
             $lastColumn = $sheet->getHighestColumn();
@@ -327,6 +664,7 @@ class CcvDashboardController extends Controller
             $sheet->getStyle("A1:{$lastColumn}1")->applyFromArray([
                 'font' => [
                     'bold' => true,
+<<<<<<< HEAD
                     'color' => [
                         'rgb' => 'FFFFFF',
                     ],
@@ -336,6 +674,13 @@ class CcvDashboardController extends Controller
                     'startColor' => [
                         'rgb' => '2563EB',
                     ],
+=======
+                    'color' => ['rgb' => 'FFFFFF'],
+                ],
+                'fill' => [
+                    'fillType' => Fill::FILL_SOLID,
+                    'startColor' => ['rgb' => '2563EB'],
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
                 ],
                 'alignment' => [
                     'horizontal' => Alignment::HORIZONTAL_CENTER,
@@ -361,6 +706,7 @@ class CcvDashboardController extends Controller
             $sheet->freezePane('A2');
         }
 
+<<<<<<< HEAD
         /*
          * DOWNLOAD EXCEL
          */
@@ -368,11 +714,18 @@ class CcvDashboardController extends Controller
         $fileName = 'Laporan-CCV-' . now()->format('Ymd-His') . '.xlsx';
 
         // Bersihkan output buffer yang mungkin berisi karakter tambahan.
+=======
+        $fileName = 'Laporan-CCV-' . now()->format('Ymd-His') . '.xlsx';
+
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
 
+<<<<<<< HEAD
         // Pastikan tidak ada output yang dikirim sebelum file Excel.
+=======
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
         if (headers_sent()) {
             throw new \RuntimeException(
                 'Header sudah terkirim sebelum proses download Excel.'
@@ -382,9 +735,13 @@ class CcvDashboardController extends Controller
         return response()->streamDownload(
             function () use ($spreadsheet) {
                 $writer = new Xlsx($spreadsheet);
+<<<<<<< HEAD
 
                 $writer->save('php://output');
 
+=======
+                $writer->save('php://output');
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
                 $spreadsheet->disconnectWorksheets();
             },
             $fileName,

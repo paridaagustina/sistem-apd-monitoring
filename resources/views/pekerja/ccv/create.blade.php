@@ -1384,6 +1384,122 @@
 
             @endforeach
 
+<<<<<<< HEAD
+=======
+        @endif
+
+    </fieldset>
+
+@endforeach
+
+
+{{-- =====================================================
+     PERTANYAAN OBSERVASI RISIKO TAMBAHAN
+====================================================== --}}
+
+<div id="followupSection" style="display:none;">
+
+    <div class="closing-info">
+        <strong>Observasi Risiko Tambahan</strong><br>
+        Silakan lengkapi pertanyaan berikut berdasarkan jenis
+        risiko tambahan yang masih terdapat pada pekerjaan.
+    </div>
+
+    @foreach([
+        'RC1' => $questions,
+        'RC2' => $questionsRC2,
+        'RC3' => $questionsRC3
+    ] as $followRC => $followQuestions)
+
+        <fieldset
+            id="followupFieldset{{ $followRC }}"
+            class="followup-fieldset"
+            style="display:none;border:0;padding:0;margin:0;"
+            disabled
+        >
+
+            <h5 style="margin:20px 0;">
+                Observasi Tambahan - {{ $followRC }}
+            </h5>
+
+            @foreach($followQuestions as $index => $question)
+
+                <div class="question">
+
+                    <div class="question-title">
+                        <span class="question-number">
+                            {{ $index + 1 }}
+                        </span>
+
+                        {{ $question['text'] }}
+
+                        <span class="required-mark">*</span>
+                    </div>
+
+                    <div class="answer-options">
+
+                        <label class="answer-option">
+                            <input
+                                type="radio"
+                                name="followup_answers[{{ $followRC }}][{{ $question['key'] }}]"
+                                value="ya"
+                                {{ old('followup_answers.'.$followRC.'.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                                required
+                            >
+                            <span>Ya</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input
+                                type="radio"
+                                name="followup_answers[{{ $followRC }}][{{ $question['key'] }}]"
+                                value="tidak"
+                                {{ old('followup_answers.'.$followRC.'.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                                required
+                            >
+                            <span>Tidak</span>
+                        </label>
+
+                    </div>
+
+                    @if(!empty($question['evidence']))
+
+                        <div class="evidence-box">
+
+                            <label class="evidence-label">
+                                📷 Upload Foto Bukti
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input
+                                type="file"
+                                name="evidence[{{ $question['evidence'] }}]"
+                                class="ccv-file"
+                                accept="image/jpeg,image/png,image/webp"
+                                required
+                            >
+
+                            <small class="evidence-help">
+                                Unggah foto bukti observasi.
+                                Maksimal 10 MB.
+                            </small>
+
+                        </div>
+
+                    @endif
+
+                </div>
+
+            @endforeach
+
+        </fieldset>
+
+    @endforeach
+
+</div>
+
+
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
         </div>
 
         {{-- =====================================================
@@ -1595,47 +1711,157 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
-    function updateSections() {
+    
+const followupSection = document.getElementById('followupSection');
 
-        const selectedRC = getSelectedRC();
+function getOtherRiskValue() {
 
-        Object.keys(sections).forEach(function (rc) {
+    const selectedRC = getSelectedRC();
 
-            const active = selectedRC === rc;
+    if (!selectedRC) return null;
 
-            // Tampilkan pertanyaan RC hanya pada tahap kedua.
-            sections[rc].section.style.display =
-                (currentStep === 2 && active) ? 'block' : 'none';
+    const keys = {
+        RC1: 'rc1_other_risk',
+        RC2: 'rc2_other_risk',
+        RC3: 'rc3_other_risk'
+    };
 
-            // Jawaban RC tetap aktif pada tahap 2 dan 3.
-            sections[rc].fieldset.disabled =
-                !(currentStep >= 2 && active);
+    const input = document.querySelector(
+        'input[name="closing_answers[' + keys[selectedRC] + ']"]:checked'
+    );
 
+<<<<<<< HEAD
             // Pertanyaan penutup hanya ditampilkan untuk RC yang dipilih.
             sections[rc].closing.disabled =
                 !(currentStep === 3 && active);
 
             sections[rc].closing.style.display =
                 (currentStep === 3 && active) ? 'block' : 'none';
+=======
+    return input ? input.value : null;
+}
 
-        });
+function getFollowupRC() {
+>>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
-        // Bagian penutup.
-        closingSection.style.display =
-            currentStep === 3 ? 'block' : 'none';
+    const selectedRC = getSelectedRC();
+    const otherRisk = getOtherRiskValue();
 
-        // Tombol berikutnya.
-        nextButton.innerHTML = currentStep === 3
-            ? '<span>✓</span> Kirim Laporan CCV'
-            : 'Berikutnya →';
+    if (!otherRisk) return null;
 
-        nextButton.type =
-            currentStep === 3 ? 'submit' : 'button';
-
-        // Tombol kembali.
-        backButton.style.display =
-            currentStep > 1 ? 'inline-flex' : 'none';
+    if (otherRisk.toLowerCase() === 'tidak ada') {
+        return null;
     }
+
+    const mappings = {
+        RC1: {
+            'Ada, Bekerja Pada Ketinggian': 'RC2',
+            'Ada, Bekerja Pada Jaringan Bertegangan': 'RC3'
+        },
+
+        RC2: {
+            'Ada, Bekerja Pada Jaringan Tidak Bertegangan': 'RC1',
+            'Ada, Bekerja Pada Jaringan Bertegangan': 'RC3'
+        },
+
+        RC3: {
+            'Ada, Bekerja Pada Jaringan Tidak Bertegangan': 'RC1',
+            'Ada, Bekerja Pada Ketinggian': 'RC2'
+        }
+    };
+
+    return mappings[selectedRC]?.[otherRisk] ?? null;
+}
+
+function updateSections() {
+
+    const selectedRC = getSelectedRC();
+
+    const followupRC = getFollowupRC();
+
+    Object.keys(sections).forEach(function (rc) {
+
+        const active = selectedRC === rc;
+
+        // Pertanyaan RC utama.
+        sections[rc].section.style.display =
+            (currentStep === 2 && active) ? 'block' : 'none';
+
+        sections[rc].fieldset.disabled =
+            !(currentStep >= 2 && active);
+
+        // Pertanyaan penutup.
+        sections[rc].closing.style.display =
+    (currentStep >= 3 && active) ? 'block' : 'none';
+
+        sections[rc].closing.disabled =
+            !(currentStep >= 3 && active);
+
+    });
+
+    // Pertanyaan tambahan.
+    Object.keys(sections).forEach(function (rc) {
+
+        const fieldset = document.getElementById(
+            'followupFieldset' + rc
+        );
+
+        const activeFollowup =
+            currentStep === 4 && followupRC === rc;
+
+        fieldset.style.display =
+            activeFollowup ? 'block' : 'none';
+
+        fieldset.disabled = !activeFollowup;
+
+    });
+
+    followupSection.style.display =
+        currentStep === 4 ? 'block' : 'none';
+
+    // Bagian penutup.
+    closingSection.style.display =
+    currentStep >= 3 ? 'block' : 'none';
+
+    // Pengaturan tombol.
+    if (currentStep === 4) {
+
+        nextButton.innerHTML = '✓ Kirim Laporan CCV';
+        nextButton.type = 'submit';
+
+    } else if (currentStep === 3 && followupRC) {
+
+        nextButton.innerHTML = 'Berikutnya →';
+        nextButton.type = 'button';
+
+    } else if (currentStep === 3) {
+
+        nextButton.innerHTML = '✓ Kirim Laporan CCV';
+        nextButton.type = 'submit';
+
+    } else {
+
+        nextButton.innerHTML = 'Berikutnya →';
+        nextButton.type = 'button';
+
+    }
+
+    backButton.style.display =
+        currentStep > 1 ? 'inline-flex' : 'none';
+}
+
+
+form.addEventListener('change', function(event) {
+
+    if (
+        event.target.matches(
+            'input[name^="closing_answers"]'
+        )
+    ) {
+        updateSections();
+    }
+
+});
 
     /*
     |--------------------------------------------------------------------------
@@ -1759,69 +1985,95 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
-    nextButton.addEventListener('click', function () {
+    
+nextButton.addEventListener('click', function () {
 
-        // TAHAP 1: IDENTITAS DAN INFORMASI PEKERJAAN.
-        if (currentStep === 1) {
+    // TAHAP 1: IDENTITAS DAN INFORMASI PEKERJAAN.
+    if (currentStep === 1) {
 
-            if (!getSelectedRC()) {
-
-                alert(
-                    'Silakan pilih salah satu Risk Containment (RC).'
-                );
-
-                return;
-            }
-
-            if (!form.reportValidity()) {
-                return;
-            }
-
-            currentStep = 2;
-
-            updateSections();
-
-            scrollToActiveSection();
-
+        if (!getSelectedRC()) {
+            alert('Silakan pilih salah satu Risk Containment.');
             return;
         }
 
-        // TAHAP 2: PERTANYAAN RC.
-        if (currentStep === 2) {
+        if (!form.reportValidity()) return;
 
-            const selectedRC = getSelectedRC();
+        currentStep = 2;
 
-            if (!selectedRC) {
+        updateSections();
+        scrollToActiveSection();
 
-                alert('Silakan pilih Risk Containment.');
+        return;
+    }
 
-                return;
-            }
+    // TAHAP 2: OBSERVASI RC UTAMA.
+    if (currentStep === 2) {
 
-            const activeFieldset = sections[selectedRC].fieldset;
+        const selectedRC = getSelectedRC();
 
-            if (!form.reportValidity()) {
-                return;
-            }
+        if (!selectedRC) return;
 
-            if (!validateFileSize(activeFieldset)) {
-                return;
-            }
+        const activeFieldset = sections[selectedRC].fieldset;
 
-            if (!validateFileType(activeFieldset)) {
-                return;
-            }
+        if (!form.reportValidity()) return;
 
-            currentStep = 3;
+        if (!validateFileSize(activeFieldset)) return;
+
+        if (!validateFileType(activeFieldset)) return;
+
+        currentStep = 3;
+
+        updateSections();
+        scrollToActiveSection();
+
+        return;
+    }
+
+    // TAHAP 3: SELESAI PEKERJAAN.
+    if (currentStep === 3) {
+
+        if (!form.reportValidity()) return;
+
+        const followupRC = getFollowupRC();
+
+        // Jika ada risiko tambahan, tampilkan pertanyaan lanjutan.
+        if (followupRC) {
+
+            currentStep = 4;
 
             updateSections();
-
             scrollToActiveSection();
 
+        }
+
+        // Jika tidak ada, tombol akan melakukan submit langsung.
+        return;
+    }
+
+    // TAHAP 4: OBSERVASI TAMBAHAN.
+    if (currentStep === 4) {
+
+        const followupRC = getFollowupRC();
+
+        if (!followupRC) {
+            alert('Pilihan risiko tambahan tidak valid.');
             return;
         }
 
-    });
+        const fieldset = document.getElementById(
+            'followupFieldset' + followupRC
+        );
+
+        if (!form.reportValidity()) return;
+
+        if (!validateFileSize(fieldset)) return;
+
+        if (!validateFileType(fieldset)) return;
+
+    }
+
+});
+
 
     /*
     |--------------------------------------------------------------------------
@@ -1829,26 +2081,32 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
-    backButton.addEventListener('click', function () {
+   
+backButton.addEventListener('click', function () {
 
-        if (currentStep === 3) {
+    if (currentStep === 4) {
 
-            currentStep = 2;
+        currentStep = 3;
 
-        } else if (currentStep === 2) {
+    } else if (currentStep === 3) {
 
-            currentStep = 1;
+        currentStep = 2;
 
-        }
+    } else if (currentStep === 2) {
 
-        updateSections();
+        currentStep = 1;
 
-        window.scrollTo({
-            top: form.offsetTop,
-            behavior: 'smooth'
-        });
+    }
 
+    updateSections();
+
+    window.scrollTo({
+        top: form.offsetTop,
+        behavior: 'smooth'
     });
+
+});
+
 
     /*
     |--------------------------------------------------------------------------
@@ -1856,75 +2114,103 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
-    form.addEventListener('submit', function (event) {
+    
+form.addEventListener('submit', function (event) {
 
-        if (currentStep !== 3) {
+    const selectedRC = getSelectedRC();
+
+    if (!selectedRC || currentStep < 3) {
+
+        event.preventDefault();
+        return;
+
+    }
+
+    const activeFieldset = sections[selectedRC].fieldset;
+    const activeClosing = sections[selectedRC].closing;
+
+    if (!form.reportValidity()) {
+
+        event.preventDefault();
+        return;
+
+    }
+
+    if (!validateFileSize(activeFieldset)) {
+
+        event.preventDefault();
+        return;
+
+    }
+
+    if (!validateFileType(activeFieldset)) {
+
+        event.preventDefault();
+        return;
+
+    }
+
+    if (activeClosing.disabled) {
+
+        event.preventDefault();
+
+        alert('Pertanyaan penyelesaian pekerjaan belum lengkap.');
+
+        return;
+
+    }
+
+    // Jika ada risiko tambahan, wajib sudah masuk tahap 4.
+    const followupRC = getFollowupRC();
+
+    if (followupRC) {
+
+        if (currentStep !== 4) {
 
             event.preventDefault();
-
             return;
+
         }
 
-        const selectedRC = getSelectedRC();
+        const followupFieldset = document.getElementById(
+            'followupFieldset' + followupRC
+        );
 
-        if (!selectedRC) {
+        if (followupFieldset.disabled) {
 
             event.preventDefault();
-
-            alert(
-                'Silakan pilih Risk Containment terlebih dahulu.'
-            );
-
             return;
+
         }
 
-        const activeFieldset = sections[selectedRC].fieldset;
-
-        const activeClosing = sections[selectedRC].closing;
-
-        // Pastikan validasi browser berhasil.
-        if (!form.reportValidity()) {
+        if (!validateFileSize(followupFieldset)) {
 
             event.preventDefault();
-
             return;
+
         }
 
-        // Validasi ukuran seluruh foto RC.
-        if (!validateFileSize(activeFieldset)) {
+        if (!validateFileType(followupFieldset)) {
 
             event.preventDefault();
-
             return;
+
         }
 
-        // Validasi format seluruh foto RC.
-        if (!validateFileType(activeFieldset)) {
+    } else if (currentStep !== 3) {
 
-            event.preventDefault();
+        event.preventDefault();
+        return;
 
-            return;
-        }
+    }
 
-        if (activeClosing.disabled) {
+    nextButton.disabled = true;
+    backButton.disabled = true;
 
-            event.preventDefault();
+    nextButton.innerHTML = 'Mengirim Laporan...';
 
-            alert(
-                'Pertanyaan penutup belum aktif. Silakan periksa kembali formulir.'
-            );
+});
 
-            return;
-        }
-
-        // Cegah pengiriman berulang.
-        nextButton.disabled = true;
-
-        backButton.disabled = true;
-
-        nextButton.innerHTML = 'Mengirim Laporan...';
-
-    });
 
     /*
     |--------------------------------------------------------------------------

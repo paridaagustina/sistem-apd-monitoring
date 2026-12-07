@@ -179,14 +179,14 @@ class CcvFormController extends Controller
     */
 
     public function create()
-    {
-        return view('pekerja.ccv.create', [
-            'questions' => $this->questionsRC1(),
-            'questionsRC2' => $this->questionsRC2(),
-            'questionsRC3' => $this->questionsRC3(),
-            'closingQuestions' => $this->closingQuestions(),
-        ]);
-    }
+{
+    return view('pekerja.ccv.create', [
+        'questions' => $this->questionsRC1(),
+        'questionsRC2' => $this->questionsRC2(),
+        'questionsRC3' => $this->questionsRC3(),
+        'closingQuestions' => $this->closingQuestions(),
+    ]);
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -236,6 +236,42 @@ class CcvFormController extends Controller
 
         $selectedClosingQuestions =
             $this->closingQuestions()[$selectedRC];
+
+        
+/*
+|--------------------------------------------------------------------------
+| MENENTUKAN RISIKO TAMBAHAN
+|--------------------------------------------------------------------------
+*/
+
+$otherRiskKey = match ($selectedRC) {
+    'RC1' => 'rc1_other_risk',
+    'RC2' => 'rc2_other_risk',
+    'RC3' => 'rc3_other_risk',
+};
+
+$otherRiskValue = $request->input(
+    'closing_answers.' . $otherRiskKey
+);
+
+$followupMap = [
+    'RC1' => [
+        'Ada, Bekerja Pada Ketinggian' => 'RC2',
+        'Ada, Bekerja Pada Jaringan Bertegangan' => 'RC3',
+    ],
+
+    'RC2' => [
+        'Ada, Bekerja Pada Jaringan Tidak Bertegangan' => 'RC1',
+        'Ada, Bekerja Pada Jaringan Bertegangan' => 'RC3',
+    ],
+
+    'RC3' => [
+        'Ada, Bekerja Pada Jaringan Tidak Bertegangan' => 'RC1',
+        'Ada, Bekerja Pada Ketinggian' => 'RC2',
+    ],
+];
+
+$followupRC = $followupMap[$selectedRC][$otherRiskValue] ?? null;
 
         /*
         |--------------------------------------------------------------------------
@@ -364,6 +400,45 @@ class CcvFormController extends Controller
             ];
         }
 
+
+/*
+|--------------------------------------------------------------------------
+| VALIDASI OBSERVASI RISIKO TAMBAHAN
+|--------------------------------------------------------------------------
+*/
+
+if ($followupRC) {
+
+    $followupQuestions = $questionsByRC[$followupRC];
+
+    foreach ($followupQuestions as $question) {
+
+        $rules[
+            'followup_answers.' .
+            $followupRC . '.' .
+            $question['key']
+        ] = [
+            'required',
+            Rule::in(['ya', 'tidak']),
+        ];
+
+        if (!empty($question['evidence'])) {
+
+            $rules[
+                'evidence.' . $question['evidence']
+            ] = [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ];
+
+        }
+
+    }
+
+}
+
         /*
         |--------------------------------------------------------------------------
         | EKSEKUSI VALIDASI
@@ -467,6 +542,28 @@ class CcvFormController extends Controller
                 $prefix,
                 $storedFiles
             );
+
+
+/*
+|--------------------------------------------------------------------------
+| SIMPAN JAWABAN OBSERVASI RISIKO TAMBAHAN
+|--------------------------------------------------------------------------
+*/
+
+if ($followupRC) {
+
+    $followupQuestions = $questionsByRC[$followupRC];
+
+    $this->saveRiskAnswers(
+        $request,
+        $observation,
+        $followupRC,
+        $followupQuestions,
+        'followup_answers.' . $followupRC,
+        $storedFiles
+    );
+
+}
 
             /*
             |--------------------------------------------------------------------------

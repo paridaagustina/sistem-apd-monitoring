@@ -7,12 +7,6 @@
 @section('content')
 
 @php
-<<<<<<< HEAD
-    $totalJawaban = $totalYa + $totalTidak;
-
-    // Membuat bagian diagram berdasarkan persentase unit.
-=======
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
     $unitGradientParts = [];
     $unitOffset = 0;
 
@@ -21,13 +15,8 @@
             $unitPercentage = ($unit['total'] / $totalUnitReports) * 100;
             $nextOffset = $unitOffset + $unitPercentage;
 
-<<<<<<< HEAD
-            $unitGradientParts[] = $unit['color'] . ' ' .
-                $unitOffset . '% ' . $nextOffset . '%';
-=======
             $unitGradientParts[] = $unit['color'] . ' '
                 . $unitOffset . '% ' . $nextOffset . '%';
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
             $unitOffset = $nextOffset;
         }
@@ -37,18 +26,7 @@
         ? 'conic-gradient(' . implode(', ', $unitGradientParts) . ')'
         : 'conic-gradient(#e2e8f0 0% 100%)';
 
-<<<<<<< HEAD
-    // Persentase jawaban keseluruhan.
-    $persenYa = $totalJawaban > 0
-        ? round(($totalYa / $totalJawaban) * 100, 1)
-        : 0;
-
-    $persenTidak = $totalJawaban > 0
-        ? round(($totalTidak / $totalJawaban) * 100, 1)
-        : 0;
-=======
     $totalJawaban = $totalTerkendali + $totalTidakTerkendali;
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
 @endphp
 
 <style>
@@ -249,8 +227,6 @@
         color: #dc2626;
     }
 
-<<<<<<< HEAD
-=======
     /* =====================================
    3 DIAGRAM SEBARAN UNIT
 ===================================== */
@@ -417,7 +393,6 @@
         flex-direction: column;
     }
 }
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
     /* =========================
        PANEL
     ========================= */
@@ -626,88 +601,6 @@
         font-size: 12px;
         line-height: 1.6;
     }
-<<<<<<< HEAD
-
-    /* =========================
-       DIAGRAM DONUT RC
-    ========================= */
-
-    .rc-chart-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-    }
-
-    .rc-chart-card {
-        min-width: 0;
-        padding: 19px 15px;
-        background: #f8fafc;
-        border: 1px solid #edf1f7;
-        border-radius: 14px;
-    }
-
-    .rc-chart-title {
-        margin: 0 0 17px;
-        color: #17345c;
-        font-size: 14px;
-        font-weight: 800;
-        text-align: center;
-    }
-
-    .rc-chart-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 17px;
-    }
-
-    .rc-donut {
-        width: 155px;
-        height: 155px;
-        flex: 0 0 155px;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-    }
-
-    .rc-donut::before {
-        content: "";
-        position: absolute;
-        width: 101px;
-        height: 101px;
-        background: #f8fafc;
-        border-radius: 50%;
-    }
-
-    .rc-donut .donut-center strong {
-        font-size: 23px;
-    }
-
-    .rc-donut-legend {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        width: 100%;
-    }
-
-    .rc-legend-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        color: #64748b;
-        font-size: 11px;
-    }
-
-    .rc-legend-label {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-    }
-
-=======
 /* FILTER TANGGAL */
 .ccv-filter {
     display: flex;
@@ -957,7 +850,6 @@
         gap: 7px;
     }
 
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
     .rc-legend-row strong {
         color: #17345c;
         font-size: 11px;
@@ -1359,8 +1251,6 @@
     {{-- FILTER TANGGAL --}}
 <div class="ccv-panel">
 
-<<<<<<< HEAD
-=======
     <div class="ccv-panel-heading">
         <div>
             <h3>Filter Periode Laporan CCV</h3>
@@ -1401,7 +1291,6 @@
     </form>
 
 </div>
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
     {{-- =========================
          STATISTIK
     ========================== --}}
@@ -1457,61 +1346,6 @@
 
     </div>
 
-<<<<<<< HEAD
-    {{-- =========================
-         DIAGRAM SEBARAN UNIT
-    ========================== --}}
-    <div class="ccv-chart-card">
-
-        <div class="ccv-chart-heading">
-            <h3>Sebaran Laporan Berdasarkan Unit</h3>
-            <p>
-                Persentase jumlah laporan CCV dari setiap unit pelaksana.
-            </p>
-        </div>
-
-        <div class="unit-chart-layout">
-
-            <div class="donut-chart"
-                 style="background: {{ $unitDonutStyle }};">
-
-                <div class="donut-center">
-                    <strong>{{ $totalUnitReports }}</strong>
-                    <span>Total Laporan</span>
-                </div>
-
-            </div>
-
-            <div class="donut-legend">
-
-                @forelse($unitStats as $unit)
-
-                    <div class="donut-legend-item">
-
-                        <span class="donut-dot"
-                              style="background: {{ $unit['color'] }};">
-                        </span>
-
-                        <div>
-                            {{ $unit['unit'] }}
-
-                            <strong>
-                                {{ $unit['total'] }} laporan
-                                ({{ $unit['percentage'] }}%)
-                            </strong>
-                        </div>
-
-                    </div>
-
-                @empty
-
-                    <div class="chart-empty">
-                        Belum ada data laporan berdasarkan unit.
-                    </div>
-
-                @endforelse
-
-=======
     {{-- ==========================================
      DIAGRAM SEBARAN UNIT
 ========================================== --}}
@@ -1725,102 +1559,13 @@
             <div class="unit-chart-total">
                 <span>Total ULP</span>
                 <strong>{{ $totalUlp }}</strong>
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
             </div>
 
         </div>
 
     </div>
 
-<<<<<<< HEAD
-    {{-- =========================
-         DIAGRAM JAWABAN PER RC
-    ========================== --}}
-    <div class="ccv-chart-card">
-
-        <div class="ccv-chart-heading">
-            <h3>Persentase Jawaban Setiap Risk Containment</h3>
-            <p>
-                Perbandingan persentase jawaban Ya dan Tidak
-                pada masing-masing kategori risiko.
-            </p>
-        </div>
-
-        <div class="rc-chart-grid">
-
-            @foreach(['RC1', 'RC2', 'RC3'] as $rc)
-
-                @php
-                    $stats = $rcAnswerStats[$rc] ?? [
-                        'ya' => 0,
-                        'tidak' => 0,
-                        'total' => 0,
-                        'persen_ya' => 0,
-                        'persen_tidak' => 0,
-                    ];
-
-                    $donutStyle = $stats['total'] > 0
-                        ? 'conic-gradient(
-                            #10b981 0% ' . $stats['persen_ya'] . '%,
-                            #ef4444 ' . $stats['persen_ya'] . '% 100%
-                        )'
-                        : 'conic-gradient(#e2e8f0 0% 100%)';
-                @endphp
-
-                <div class="rc-chart-card">
-
-                    <h4 class="rc-chart-title">
-                        {{ $rc }}
-                    </h4>
-
-                    <div class="rc-chart-content">
-
-                        <div class="rc-donut"
-                             style="background: {{ $donutStyle }};">
-
-                            <div class="donut-center">
-                                <strong>{{ $stats['total'] }}</strong>
-                                <span>Total Jawaban</span>
-                            </div>
-
-                        </div>
-
-                        <div class="rc-donut-legend">
-
-                            <div class="rc-legend-row">
-
-                                <div class="rc-legend-label">
-                                    <span class="rc-legend-dot"
-                                          style="background:#10b981;">
-                                    </span>
-                                    <span>Jawaban Ya</span>
-                                </div>
-
-                                <strong>
-                                    {{ $stats['ya'] }}
-                                    ({{ $stats['persen_ya'] }}%)
-                                </strong>
-
-                            </div>
-
-                            <div class="rc-legend-row">
-
-                                <div class="rc-legend-label">
-                                    <span class="rc-legend-dot"
-                                          style="background:#ef4444;">
-                                    </span>
-                                    <span>Jawaban Tidak</span>
-                                </div>
-
-                                <strong>
-                                    {{ $stats['tidak'] }}
-                                    ({{ $stats['persen_tidak'] }}%)
-                                </strong>
-
-                            </div>
-
-=======
-</div>
+</div> 
 
     {{-- STATUS SETIAP RISK CONTAINMENT --}}
 <div class="ccv-chart-card">
@@ -1883,21 +1628,11 @@
                                 {{ $stats['tidak_terkendali'] }}
                                 ({{ $stats['persen_tidak_terkendali'] }}%)
                             </strong>
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
                         </div>
 
                     </div>
 
                 </div>
-<<<<<<< HEAD
-
-            @endforeach
-
-        </div>
-
-    </div>
-
-=======
             </div>
 
         @endforeach
@@ -1979,7 +1714,6 @@
 
 </div>
 
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
     {{-- =========================
          TABEL LAPORAN
     ========================== --}}
@@ -2001,16 +1735,6 @@
                     {{ $observations->total() }} Total Laporan
                 </span>
 
-<<<<<<< HEAD
-                <a href="{{ route('admin.ccv.export') }}"
-                   class="ccv-export-btn"
-                   title="Unduh seluruh data laporan CCV dalam format Excel">
-
-                    <span>📊</span>
-                    <span>Export Excel</span>
-
-                </a>
-=======
                 <a href="{{ route('admin.ccv.export', request()->query()) }}"
    class="ccv-export-btn"
    title="Unduh laporan CCV sesuai filter tanggal">
@@ -2019,7 +1743,6 @@
     <span>Export Excel</span>
 
 </a>
->>>>>>> 4230ebf (Update project APDMONITOR diagram)
 
             </div>
 

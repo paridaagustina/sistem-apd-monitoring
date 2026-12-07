@@ -18,32 +18,74 @@
         box-sizing: border-box;
     }
 
+    /* =====================================================
+       BANNER HEADER CCV
+    ====================================================== */
+
     .ccv-header {
+        position: relative;
+        overflow: hidden;
+        padding: 30px 32px;
         margin-bottom: 25px;
+        border-radius: 15px;
+        background: linear-gradient(120deg, #123b78 0%, #1d5ca8 55%, #3183d8 100%);
+        box-shadow: 0 5px 18px rgba(30, 91, 160, .16);
+        color: #ffffff;
+    }
+
+    .ccv-header::before {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -65px;
+        top: -145px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .09);
+    }
+
+    .ccv-header::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: 110px;
+        bottom: -135px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .07);
+    }
+
+    .ccv-header-content {
+        position: relative;
+        z-index: 2;
     }
 
     .ccv-header h2 {
-        font-size: 25px;
-        font-weight: 750;
-        color: #172b4d;
-        margin-bottom: 5px;
+        font-size: 26px;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 7px;
+        letter-spacing: .2px;
     }
 
     .ccv-header p {
-        color: #64748b;
+        color: rgba(255, 255, 255, .85);
         font-size: 14px;
-        margin-bottom: 12px;
+        margin: 0 0 18px;
     }
 
     .ccv-badge {
-        display: inline-block;
-        background: #eff6ff;
-        color: #1d4ed8;
-        padding: 8px 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, .15);
+        color: #ffffff;
+        padding: 9px 15px;
         border-radius: 8px;
         font-size: 12px;
         font-weight: 700;
-        border: 1px solid #bfdbfe;
+        border: 1px solid rgba(255, 255, 255, .35);
+        backdrop-filter: blur(5px);
     }
 
     .ccv-alert {
@@ -379,8 +421,22 @@
             padding: 0 2px;
         }
 
+        .ccv-header {
+            padding: 24px 20px;
+            border-radius: 12px;
+        }
+
         .ccv-header h2 {
             font-size: 21px;
+        }
+
+        .ccv-header p {
+            font-size: 13px;
+        }
+
+        .ccv-badge {
+            font-size: 11px;
+            padding: 8px 11px;
         }
 
         .ccv-card {
@@ -431,14 +487,19 @@
 
 <div class="ccv-wrapper">
 
-    {{-- HEADER --}}
+    {{-- HEADER BANNER --}}
     <div class="ccv-header">
-        <h2>Formulir CCV</h2>
-        <p>Critical Control Verification</p>
+        <div class="ccv-header-content">
 
-        <span class="ccv-badge">
-            🛡️ Critical Control Verification - UID KALSELTENG
-        </span>
+            <h2>Formulir CCV</h2>
+
+            <p>Critical Control Verification</p>
+
+            <span class="ccv-badge">
+                🛡️ Critical Control Verification - UID KALSELTENG
+            </span>
+
+        </div>
     </div>
 
     {{-- NOTIFIKASI --}}
@@ -1264,66 +1325,64 @@
 
             </div>
 
-            
-@foreach(['RC1', 'RC2', 'RC3'] as $rc)
+            @foreach(['RC1', 'RC2', 'RC3'] as $rc)
 
-    <fieldset
-        id="closingFieldset{{ $rc }}"
-        class="closing-fieldset"
-        style="border:0;padding:0;margin:0;display:none;"
-        disabled
-    >
+                <fieldset
+                    id="closingFieldset{{ $rc }}"
+                    class="closing-fieldset"
+                    style="border:0;padding:0;margin:0;display:none;"
+                    disabled
+                >
 
-        @if(isset($closingQuestions[$rc]))
+                    @if(isset($closingQuestions[$rc]))
 
-            @foreach($closingQuestions[$rc] as $index => $closingQuestion)
+                        @foreach($closingQuestions[$rc] as $index => $closingQuestion)
 
-                <div class="question">
+                            <div class="question">
 
-                    <div class="question-title">
+                                <div class="question-title">
 
-                        <span class="question-number">
-                            {{ $index + 1 }}
-                        </span>
+                                    <span class="question-number">
+                                        {{ $index + 1 }}
+                                    </span>
 
-                        {{ $closingQuestion['text'] }}
+                                    {{ $closingQuestion['text'] }}
 
-                        <span class="required-mark">*</span>
+                                    <span class="required-mark">*</span>
 
-                    </div>
+                                </div>
 
-                    <div class="answer-options vertical">
+                                <div class="answer-options vertical">
 
-                        @foreach($closingQuestion['options'] as $option)
+                                    @foreach($closingQuestion['options'] as $option)
 
-                            <label class="answer-option">
+                                        <label class="answer-option">
 
-                                <input
-                                    type="radio"
-                                    name="closing_answers[{{ $closingQuestion['key'] }}]"
-                                    value="{{ $option }}"
-                                    {{ old('closing_answers.'.$closingQuestion['key']) == $option ? 'checked' : '' }}
-                                    required
-                                >
+                                            <input
+                                                type="radio"
+                                                name="closing_answers[{{ $closingQuestion['key'] }}]"
+                                                value="{{ $option }}"
+                                                {{ old('closing_answers.'.$closingQuestion['key']) == $option ? 'checked' : '' }}
+                                                required
+                                            >
 
-                                <span>{{ $option }}</span>
+                                            <span>{{ $option }}</span>
 
-                            </label>
+                                        </label>
+
+                                    @endforeach
+
+                                </div>
+
+                            </div>
 
                         @endforeach
 
-                    </div>
+                    @endif
 
-                </div>
+                </fieldset>
 
             @endforeach
-
-        @endif
-
-    </fieldset>
-
-@endforeach
-
 
         </div>
 
@@ -1553,11 +1612,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 !(currentStep >= 2 && active);
 
             // Pertanyaan penutup hanya ditampilkan untuk RC yang dipilih.
-sections[rc].closing.disabled =
-    !(currentStep === 3 && active);
+            sections[rc].closing.disabled =
+                !(currentStep === 3 && active);
 
-sections[rc].closing.style.display =
-    (currentStep === 3 && active) ? 'block' : 'none';
+            sections[rc].closing.style.display =
+                (currentStep === 3 && active) ? 'block' : 'none';
 
         });
 

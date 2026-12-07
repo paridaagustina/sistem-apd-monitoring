@@ -285,6 +285,44 @@
         color: #2563eb !important;
         font-size: 10px !important;
         font-weight: 800;
+        white-space: nowrap;
+    }
+
+    /* =========================
+       TOMBOL EXPORT EXCEL
+    ========================= */
+
+    .ccv-heading-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .ccv-export-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border: 1px solid #059669;
+        border-radius: 9px;
+        background: #059669;
+        color: #fff !important;
+        text-decoration: none !important;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .ccv-export-btn:hover {
+        background: #047857;
+        border-color: #047857;
+        color: #fff !important;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(5, 150, 105, .18);
     }
 
     /* =========================
@@ -638,10 +676,6 @@
             justify-content: center;
             flex-wrap: wrap;
         }
-
-        .rc-donut-legend {
-            max-width: 190px;
-        }
     }
 
     @media(max-width: 600px) {
@@ -727,11 +761,21 @@
         .rc-donut-legend {
             max-width: none;
         }
+
+        .ccv-heading-actions {
+            width: 100%;
+            justify-content: flex-start;
+        }
     }
 
     @media(max-width: 360px) {
         .ccv-stats {
             grid-template-columns: 1fr;
+        }
+
+        .ccv-heading-actions {
+            align-items: flex-start;
+            flex-direction: column;
         }
     }
 </style>
@@ -992,9 +1036,23 @@
                 </p>
             </div>
 
-            <span class="ccv-total-label">
-                {{ $observations->total() }} Total Laporan
-            </span>
+            {{-- TOTAL LAPORAN DAN TOMBOL EXPORT --}}
+            <div class="ccv-heading-actions">
+
+                <span class="ccv-total-label">
+                    {{ $observations->total() }} Total Laporan
+                </span>
+
+                <a href="{{ route('admin.ccv.export') }}"
+                   class="ccv-export-btn"
+                   title="Unduh seluruh data laporan CCV dalam format Excel">
+
+                    <span>📊</span>
+                    <span>Export Excel</span>
+
+                </a>
+
+            </div>
 
         </div>
 

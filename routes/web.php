@@ -71,7 +71,6 @@ Route::middleware(['auth', 'role:admin'])
             'admin',
         ])->name('dashboard');
 
-
         // ------------------------------------------
         // MASTER APD
         // ------------------------------------------
@@ -105,7 +104,6 @@ Route::middleware(['auth', 'role:admin'])
             '/apd-items/{apdItem}/toggle-status',
             [ApdItemController::class, 'toggleStatus']
         )->name('apd-items.toggle-status');
-
 
         // ------------------------------------------
         // DATA PEKERJA
@@ -146,7 +144,6 @@ Route::middleware(['auth', 'role:admin'])
             'destroy',
         ])->name('workers.destroy');
 
-
         // ------------------------------------------
         // LAPORAN LAPANGAN
         // ------------------------------------------
@@ -176,7 +173,6 @@ Route::middleware(['auth', 'role:admin'])
             'download',
         ])->name('field-reports.download');
 
-
         // ------------------------------------------
         // LAPORAN MONITORING APD PEKERJA
         // ------------------------------------------
@@ -205,21 +201,28 @@ Route::middleware(['auth', 'role:admin'])
             'download',
         ])->name('apd-monitoring.download');
 
-
         // ------------------------------------------
         // CCV - DASHBOARD ADMIN
         // ------------------------------------------
 
+        // Halaman dashboard CCV
         Route::get('/ccv', [
             CcvDashboardController::class,
             'index',
         ])->name('ccv.index');
 
+        // Export seluruh data CCV ke Excel
+        // Harus diletakkan sebelum route detail
+        Route::get('/ccv/export', [
+            CcvDashboardController::class,
+            'exportExcel',
+        ])->name('ccv.export');
+
+        // Detail laporan CCV
         Route::get('/ccv/{observation}', [
             CcvDashboardController::class,
             'show',
         ])->name('ccv.show');
-
 
         // ------------------------------------------
         // PEMERIKSAAN KESEHATAN - DASHBOARD ADMIN
@@ -251,7 +254,6 @@ Route::middleware(['auth', 'role:admin'])
 
     });
 
-
 // ==================================================
 // DASHBOARD PEKERJA LAPANGAN
 // ==================================================
@@ -270,7 +272,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             'pekerja',
         ])->name('dashboard');
 
-
         // ------------------------------------------
         // MONITORING APD
         // ------------------------------------------
@@ -285,7 +286,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             'store',
         ])->middleware('throttle:10,1')
           ->name('monitoring.store');
-
 
         // ------------------------------------------
         // LAPORAN VIDEO LAPANGAN
@@ -302,7 +302,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
         ])->middleware('throttle:5,1')
           ->name('field-reports.store');
 
-
         // ------------------------------------------
         // CCV - FORMULIR PEKERJA
         // ------------------------------------------
@@ -317,7 +316,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             'store',
         ])->middleware('throttle:10,1')
           ->name('ccv.store');
-
 
         // ------------------------------------------
         // PEMERIKSAAN KESEHATAN PETUGAS
@@ -336,7 +334,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
         ])->middleware('throttle:10,1')
           ->name('health-check.store');
 
-
         // ------------------------------------------
         // RIWAYAT PEMERIKSAAN KESEHATAN
         // ------------------------------------------
@@ -345,7 +342,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
             HealthCheckController::class,
             'history',
         ])->name('health-check.history');
-
 
         // ------------------------------------------
         // DETAIL PEMERIKSAAN KESEHATAN
@@ -358,7 +354,6 @@ Route::middleware(['auth', 'role:pekerja_lapangan'])
           ->name('health-check.detail');
 
     });
-
 
 // ==================================================
 // AUTHENTICATION

@@ -608,15 +608,16 @@
     /* RESPONSIVE */
 
     @media(max-width: 900px) {
-        .laporan-grid {
-            grid-template-columns: 1fr;
-        }
+
+    .laporan-grid {
+        grid-template-columns: 1fr;
     }
 
     .kamera-container,
     .kamera-preview {
         min-height: 300px;
     }
+
 }
 
 /* ==========================================
@@ -1150,6 +1151,7 @@
 
 <script>
 
+
 document.addEventListener('DOMContentLoaded', function () {
 
     const kamera = document.getElementById('kamera');
@@ -1192,10 +1194,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let lokasiTerverifikasi = false;
     let sedangMerekam = false;
     let sedangMemproses = false;
-
-    let latitudeGPS = null;
-    let longitudeGPS = null;
-    let akurasiGPS = null;
+    let sedangAktivasi = false;
 
     let rekamanBlobUrl = null;
 
@@ -1221,7 +1220,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =====================================
-    // STATUS REKAMAN
+    // STATUS
     // =====================================
 
     function ubahStatusRekaman(pesan, warna = '#475569') {
@@ -1231,32 +1230,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =====================================
-    // RESET GPS
-    // =====================================
-
-    function resetLokasi() {
-
-        lokasiTerverifikasi = false;
-
-        latitudeGPS = null;
-        longitudeGPS = null;
-        akurasiGPS = null;
-
-        latitudeInput.value = '';
-        longitudeInput.value = '';
-        akurasiInput.value = '';
-
-        koordinatGPS.textContent = 'Belum tersedia';
-        akurasiGPS.textContent = 'Belum tersedia';
-
-        linkPeta.hidden = true;
-        linkPeta.removeAttribute('href');
-
-        btnMulai.disabled = true;
-    }
-
-    // =====================================
-    // MATIKAN KAMERA
+    // MATIKAN STREAM
     // =====================================
 
     function hentikanStream() {
@@ -1275,31 +1249,67 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =====================================
-    // AMBIL LOKASI GPS
+    // RESET GPS
+    // =====================================
+
+    function resetLokasi() {
+
+        lokasiTerverifikasi = false;
+
+        latitudeInput.value = '';
+        longitudeInput.value = '';
+        akurasiInput.value = '';
+
+        koordinatGPS.textContent = 'Belum tersedia';
+        akurasiGPS.textContent = 'Belum tersedia';
+
+        linkPeta.hidden = true;
+        linkPeta.removeAttribute('href');
+
+        btnMulai.disabled = true;
+    }
+
+    // =====================================
+    // VALIDASI SECURE CONTEXT
+    // =====================================
+
+    function periksaKeamananBrowser() {
+
+        if (!window.isSecureContext) {
+
+            throw new Error(
+                'Website belum menggunakan koneksi aman HTTPS. ' +
+                'GPS dan kamera hanya dapat digunakan melalui HTTPS ' +
+                'atau localhost.'
+            );
+        }
+
+        if (!navigator.geolocation) {
+
+            throw new Error(
+                'Browser tidak mendukung fitur GPS.'
+            );
+        }
+
+        if (
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
+
+            throw new Error(
+                'Browser tidak mendukung akses kamera. ' +
+                'Pastikan website menggunakan HTTPS.'
+            );
+        }
+    }
+
+    // =====================================
+    // AMBIL GPS
     // =====================================
 
     function ambilLokasi() {
 
         return new Promise((resolve, reject) => {
-
-            if (!window.isSecureContext) {
-
-                reject(new Error(
-                    'Akses GPS dan kamera membutuhkan HTTPS atau localhost. ' +
-                    'Buka website menggunakan koneksi HTTPS.'
-                ));
-
-                return;
-            }
-
-            if (!navigator.geolocation) {
-
-                reject(new Error(
-                    'Browser tidak mendukung layanan GPS.'
-                ));
-
-                return;
-            }
 
             navigator.geolocation.getCurrentPosition(
 
@@ -1309,10 +1319,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 {
                     enableHighAccuracy: true,
-                    timeout: 30000,
+                    timeout: 60000,
                     maximumAge: 0
                 }
+
             );
+
         });
     }
 
@@ -1325,16 +1337,47 @@ document.addEventListener('DOMContentLoaded', function () {
         switch (error.code) {
 
             case 1:
-                return 'Izin lokasi ditolak. Aktifkan izin lokasi melalui pengaturan browser.';
+                return 'Izin lokasi ditolak. Aktifkan izin lokasi untuk website ini melalui pengaturan browser.';
 
             case 2:
-                return 'Posisi GPS tidak tersedia. Aktifkan layanan lokasi perangkat dan coba lagi.';
+                return 'GPS tidak dapat menentukan posisi. Aktifkan layanan lokasi dan coba di area terbuka.';
 
             case 3:
-                return 'Waktu pengambilan GPS habis. Coba lagi di area terbuka.';
+                return 'Pengambilan lokasi terlalu lama. Periksa GPS dan coba kembali.';
 
             default:
                 return error.message || 'Gagal mendapatkan lokasi GPS.';
+        }
+    }
+
+    // =====================================
+    // PESAN ERROR KAMERA
+    // =====================================
+
+    function pesanErrorKamera(error) {
+
+        switch (error.name) {
+
+            case 'NotAllowedError':
+            case 'PermissionDeniedError':
+                return 'Izin kamera ditolak. Izinkan penggunaan kamera pada pengaturan browser.';
+
+            case 'NotFoundError':
+            case 'DevicesNotFoundError':
+                return 'Kamera tidak ditemukan pada perangkat.';
+
+            case 'NotReadableError':
+            case 'TrackStartError':
+                return 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut dan coba kembali.';
+
+            case 'OverconstrainedError':
+                return 'Kamera tidak mendukung konfigurasi yang diminta.';
+
+            case 'SecurityError':
+                return 'Akses kamera diblokir karena pengaturan keamanan browser. Gunakan HTTPS.';
+
+            default:
+                return 'Gagal mengaktifkan kamera: ' + error.message;
         }
     }
 
@@ -1344,9 +1387,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     btnAktifkan.addEventListener('click', async function () {
 
-        if (sedangMerekam || sedangMemproses) {
+        if (
+            sedangMerekam ||
+            sedangMemproses ||
+            sedangAktivasi
+        ) {
             return;
         }
+
+        sedangAktivasi = true;
 
         btnAktifkan.disabled = true;
         btnMulai.disabled = true;
@@ -1356,78 +1405,26 @@ document.addEventListener('DOMContentLoaded', function () {
         hentikanStream();
 
         statusLokasi.textContent =
-            'Sedang meminta izin lokasi GPS...';
+            'Memeriksa izin GPS dan kamera...';
 
         ubahStatusRekaman(
-            'Menunggu verifikasi lokasi GPS...'
+            'Sedang mengaktifkan perangkat...',
+            '#2563eb'
         );
 
         try {
 
-            // 1. PERIKSA DAN AMBIL GPS
+            // 1. PERIKSA BROWSER
 
-            const posisi = await ambilLokasi();
+            periksaKeamananBrowser();
 
-            latitudeGPS = posisi.coords.latitude;
-            longitudeGPS = posisi.coords.longitude;
-            akurasiGPS = posisi.coords.accuracy;
-
-            // Batasi akurasi maksimal 100 meter
-
-            if (akurasiGPS > 100) {
-
-                resetLokasi();
-
-                throw new Error(
-                    'Akurasi GPS masih rendah (' +
-                    Math.round(akurasiGPS) +
-                    ' meter). Silakan pindah ke area terbuka dan coba lagi.'
-                );
-            }
-
-            // Simpan koordinat GPS
-
-            latitudeInput.value = latitudeGPS;
-            longitudeInput.value = longitudeGPS;
-            akurasiInput.value = akurasiGPS;
-
-            koordinatGPS.textContent =
-                latitudeGPS.toFixed(7) + ', ' +
-                longitudeGPS.toFixed(7);
-
-            akurasiGPSElement = Math.round(akurasiGPS);
-
-            akurasiGPS.textContent =
-                '±' + akurasiGPSElement + ' meter';
-
-            linkPeta.href =
-                'https://www.google.com/maps?q=' +
-                latitudeGPS + ',' + longitudeGPS;
-
-            linkPeta.hidden = false;
-
-            lokasiTerverifikasi = true;
+            // 2. MINTA GPS DAN KAMERA SECARA BERSAMAAN
 
             statusLokasi.textContent =
-                'GPS berhasil diverifikasi. Meminta izin kamera...';
+                'Silakan izinkan akses lokasi dan kamera pada browser.';
 
-            // 2. PERIKSA KAMERA
-
-            if (
-                !navigator.mediaDevices ||
-                !navigator.mediaDevices.getUserMedia
-            ) {
-
-                throw new Error(
-                    'Browser tidak mendukung akses kamera. Gunakan HTTPS atau localhost.'
-                );
-            }
-
-            // 3. MINTA IZIN KAMERA
-
-            try {
-
-                stream = await navigator.mediaDevices.getUserMedia({
+            const permintaanKamera =
+                navigator.mediaDevices.getUserMedia({
 
                     video: {
                         facingMode: {
@@ -1441,45 +1438,96 @@ document.addEventListener('DOMContentLoaded', function () {
                         }
                     },
 
-                    // Mikrofon tidak diwajibkan.
-                    // Menghindari kegagalan akibat izin mikrofon.
-
                     audio: false
+
+                }).then(function (hasilStream) {
+
+                    stream = hasilStream;
+                    return hasilStream;
 
                 });
 
-            } catch (cameraError) {
+            const [posisi] = await Promise.all([
+                ambilLokasi(),
+                permintaanKamera
+            ]);
+
+            // 3. AMBIL KOORDINAT
+
+            const latitude = posisi.coords.latitude;
+            const longitude = posisi.coords.longitude;
+            const akurasi = posisi.coords.accuracy;
+
+            if (akurasi > 100) {
 
                 throw new Error(
-                    cameraError.name === 'NotAllowedError'
-                        ? 'Izin kamera ditolak. Izinkan akses kamera melalui pengaturan browser.'
-                        : cameraError.name === 'NotFoundError'
-                            ? 'Kamera tidak ditemukan pada perangkat.'
-                            : cameraError.name === 'NotReadableError'
-                                ? 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.'
-                                : cameraError.name === 'OverconstrainedError'
-                                    ? 'Pengaturan kamera tidak didukung perangkat.'
-                                    : 'Gagal mengaktifkan kamera: ' + cameraError.message
+                    'Akurasi GPS masih rendah, yaitu ' +
+                    Math.round(akurasi) +
+                    ' meter. Coba kembali di area terbuka.'
                 );
             }
 
-            // 4. TAMPILKAN PREVIEW KAMERA
+            // 4. SIMPAN GPS
+
+            latitudeInput.value = latitude;
+            longitudeInput.value = longitude;
+            akurasiInput.value = akurasi;
+
+            koordinatGPS.textContent =
+                latitude.toFixed(7) + ', ' +
+                longitude.toFixed(7);
+
+            akurasiGPS.textContent =
+                '±' + Math.round(akurasi) + ' meter';
+
+            linkPeta.href =
+                'https://www.google.com/maps?q=' +
+                latitude + ',' + longitude;
+
+            linkPeta.hidden = false;
+
+            lokasiTerverifikasi = true;
+
+            // 5. TAMPILKAN KAMERA
 
             kamera.pause();
+
             kamera.removeAttribute('src');
             kamera.srcObject = stream;
-            kamera.controls = false;
+
             kamera.muted = true;
             kamera.autoplay = true;
             kamera.playsInline = true;
 
             await kamera.play();
 
+            // 6. PASTIKAN VIDEO SIAP
+
+            if (
+                !kamera.videoWidth ||
+                !kamera.videoHeight
+            ) {
+                await new Promise((resolve, reject) => {
+
+                    const timeout = setTimeout(() => {
+                        reject(new Error(
+                            'Kamera tidak memberikan tampilan video. Coba aktifkan kembali.'
+                        ));
+                    }, 10000);
+
+                    kamera.addEventListener('loadedmetadata', function () {
+                        clearTimeout(timeout);
+                        resolve();
+                    }, { once: true });
+
+                });
+            }
+
             statusLokasi.textContent =
                 'GPS dan kamera berhasil diaktifkan.';
 
             ubahStatusRekaman(
-                'Siap merekam. Periksa lokasi dan kondisi lapangan.',
+                'Perangkat siap. Kamu sudah bisa mulai merekam.',
                 '#15803d'
             );
 
@@ -1487,30 +1535,43 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            console.error('Kesalahan GPS/Kamera:', error);
-
-            // Jika GPS berhasil tetapi kamera gagal,
-            // GPS tetap disimpan agar tidak perlu mengulang verifikasi.
-
-            if (!lokasiTerverifikasi) {
-                resetLokasi();
-                statusLokasi.textContent = pesanErrorGPS(error);
-            } else {
-                statusLokasi.textContent = error.message;
-            }
+            console.error('Kesalahan aktivasi:', error);
 
             hentikanStream();
+            resetLokasi();
 
-            btnMulai.disabled = true;
+            if (error.code !== undefined) {
+
+                statusLokasi.textContent =
+                    pesanErrorGPS(error);
+
+            } else if (
+                error.name === 'NotAllowedError' ||
+                error.name === 'NotFoundError' ||
+                error.name === 'NotReadableError' ||
+                error.name === 'OverconstrainedError' ||
+                error.name === 'SecurityError'
+            ) {
+
+                statusLokasi.textContent =
+                    pesanErrorKamera(error);
+
+            } else {
+
+                statusLokasi.textContent =
+                    error.message || 'Aktivasi GPS dan kamera gagal.';
+            }
 
             ubahStatusRekaman(
-                'Kamera belum aktif. Perbaiki izin lalu tekan tombol aktivasi kembali.',
+                'Aktivasi gagal. Periksa izin perangkat kemudian coba kembali.',
                 '#b91c1c'
             );
 
         } finally {
 
+            sedangAktivasi = false;
             btnAktifkan.disabled = false;
+
         }
 
     });
@@ -1523,10 +1584,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!lokasiTerverifikasi || !stream) {
 
-            alert(
-                'Aktifkan GPS dan kamera terlebih dahulu.'
-            );
-
+            alert('Aktifkan GPS dan kamera terlebih dahulu.');
             return;
         }
 
@@ -1536,10 +1594,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!window.MediaRecorder) {
 
-            alert(
-                'Browser tidak mendukung perekaman video.'
-            );
+            alert('Browser tidak mendukung perekaman video.');
+            return;
+        }
 
+        if (stream.getVideoTracks().every(track => track.readyState !== 'live')) {
+
+            alert('Kamera sudah tidak aktif. Aktifkan kembali kamera.');
             return;
         }
 
@@ -1549,16 +1610,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 'video/webm;codecs=vp8',
                 'video/webm',
                 'video/mp4'
-            ].find(type =>
-                MediaRecorder.isTypeSupported(type)
-            );
+            ].find(type => MediaRecorder.isTypeSupported(type));
 
             chunks = [];
 
             recorder = tipe
-                ? new MediaRecorder(stream, {
-                    mimeType: tipe
-                })
+                ? new MediaRecorder(stream, { mimeType: tipe })
                 : new MediaRecorder(stream);
 
             mulaiMs = Date.now();
@@ -1593,8 +1650,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 btnStop.disabled = true;
-                btnMulai.disabled = true;
-                btnAktifkan.disabled = false;
 
                 ubahStatusRekaman(
                     'Terjadi kesalahan saat merekam video.',
@@ -1621,30 +1676,32 @@ document.addEventListener('DOMContentLoaded', function () {
                     type: mimeType
                 });
 
+                if (blob.size === 0) {
+
+                    ubahStatusRekaman(
+                        'Video kosong. Silakan lakukan perekaman ulang.',
+                        '#b91c1c'
+                    );
+
+                    return;
+                }
+
                 const ekstensi = mimeType.includes('mp4')
                     ? 'mp4'
                     : 'webm';
 
                 const file = new File(
-
                     [blob],
-
-                    'laporan-lapangan-' +
-                    Date.now() + '.' + ekstensi,
-
-                    {
-                        type: mimeType
-                    }
+                    'laporan-lapangan-' + Date.now() + '.' + ekstensi,
+                    { type: mimeType }
                 );
 
                 const transfer = new DataTransfer();
-
                 transfer.items.add(file);
 
                 videoFile.files = transfer.files;
 
                 endedAtInput.value = formatISO(selesaiMs);
-
                 videoDurationInput.value = durasiDetik;
 
                 if (rekamanBlobUrl) {
@@ -1655,8 +1712,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 hentikanStream();
 
-                kamera.src = rekamanBlobUrl;
                 kamera.srcObject = null;
+                kamera.src = rekamanBlobUrl;
                 kamera.controls = true;
                 kamera.muted = false;
 
@@ -1672,13 +1729,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 );
 
                 btnKirim.disabled = false;
-
-                // Kamera perlu diaktifkan kembali
-                // jika ingin membuat rekaman baru.
-
                 btnMulai.disabled = true;
-                btnAktifkan.disabled = false;
                 btnStop.disabled = true;
+                btnAktifkan.disabled = false;
             };
 
             recorder.start(1000);
@@ -1718,6 +1771,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 '#b91c1c'
             );
         }
+
     });
 
     // =====================================
@@ -1731,7 +1785,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         sedangMerekam = false;
-
         btnStop.disabled = true;
 
         if (timer) {
@@ -1764,10 +1817,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             event.preventDefault();
 
-            alert(
-                'Lokasi GPS wajib diaktifkan sebelum mengirim laporan.'
-            );
-
+            alert('Lokasi GPS wajib diaktifkan sebelum mengirim laporan.');
             return;
         }
 
@@ -1776,7 +1826,6 @@ document.addEventListener('DOMContentLoaded', function () {
             event.preventDefault();
 
             alert('Rekam video terlebih dahulu.');
-
             return;
         }
 
@@ -1784,7 +1833,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             event.preventDefault();
             form.reportValidity();
-
             return;
         }
 
@@ -1796,6 +1844,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         statusUpload.textContent =
             'Mengunggah video dan data GPS. Jangan tutup halaman...';
+
     });
 
     // =====================================
@@ -1813,9 +1862,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (rekamanBlobUrl) {
             URL.revokeObjectURL(rekamanBlobUrl);
         }
+
     });
 
 });
+
 
 </script>
 

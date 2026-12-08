@@ -458,6 +458,15 @@
                     Laporan Monitoring APD
                 </a>
 
+
+{{-- 4. HASIL LAPORAN LIVE --}}
+<a href="{{ route('admin.field-reports.index') }}"
+   class="menu-link {{ request()->routeIs('admin.field-reports.*') ? 'active' : '' }}">
+    <span>📹</span>
+    Hasil Laporan Live
+</a>
+
+
                 {{-- 5. CCV --}}
                 <a href="{{ route('admin.ccv.index') }}"
                    class="menu-link {{ request()->routeIs('admin.ccv.*') ? 'active' : '' }}">

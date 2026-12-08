@@ -13,11 +13,12 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 class CcvDashboardController extends Controller
 {
     /**
-     * Daftar ULP yang menjadi acuan pengisian laporan.
+     * Daftar seluruh ULP yang menjadi acuan pengisian laporan CCV.
      */
     private function getUlpList(): array
     {
         return [
+            // UP3 BANJARMASIN
             'ULP Gambut',
             'ULP Ahmad Yani',
             'ULP Lambung Mangkurat',
@@ -25,11 +26,97 @@ class CcvDashboardController extends Controller
             'ULP Marabahan',
             'ULP Pelaihari',
             'ULP Martapura',
+
+            // UP3 BARABAI
+            'ULP Tanjung',
+            'ULP Rantau',
+            'ULP Amuntai',
+            'ULP Barabai Kota',
+            'ULP Kandangan',
+            'ULP Binuang',
+            'ULP Paringin',
+            'ULP Daha',
+
+            // UP3 PALANGKARAYA
+            'ULP Palangka Raya Timur',
+            'ULP Palangka Raya Barat',
+            'ULP Kasongan',
+            'ULP Kuala Kurun',
+
+            // UP3 KUALA KAPUAS
+            'ULP Kapuas Kota',
+            'ULP Pulang Pisau',
+            'ULP Muara Teweh',
+            'ULP Buntok',
+            'ULP Puruk Cahu',
+            'ULP Tamiang Layang',
+
+            // UP3 TANAH BUMBU
+            'ULP Batulicin',
+            'ULP Satui',
+            'ULP Kotabaru Kota',
+
+            // UP3 PANGKALAN BUN
+            'ULP Sampit',
+            'ULP Pangkalan Bun',
+            'ULP Nanga Bulik',
+            'ULP Sukamara',
+            'ULP Kuala Pembuang',
         ];
     }
 
     /**
-     * Query laporan berdasarkan filter tanggal.
+     * Statistik distribusi berdasarkan perusahaan
+     * atau bagian pekerjaan.
+     */
+    private function getDistributionStats($observations, string $field): array
+    {
+        $colors = [
+            '#4285F4',
+            '#FB6500',
+            '#EA4335',
+            '#F9C846',
+            '#34A853',
+            '#9C27B0',
+            '#00ACC1',
+            '#795548',
+            '#607D8B',
+            '#E91E63',
+            '#8BC34A',
+            '#FF9800',
+        ];
+
+        $grouped = $observations
+            ->groupBy(function ($observation) use ($field) {
+                $value = trim((string) ($observation->{$field} ?? ''));
+
+                return $value !== '' ? $value : 'Tidak diisi';
+            })
+            ->map(function ($items, $label) {
+                return [
+                    'label' => $label,
+                    'total' => $items->count(),
+                ];
+            })
+            ->sortByDesc('total')
+            ->values();
+
+        $grandTotal = $grouped->sum('total');
+
+        return $grouped->map(function ($item, $index) use ($grandTotal, $colors) {
+            return [
+                'label' => $item['label'],
+                'total' => $item['total'],
+                'percentage' => $grandTotal > 0
+                    ? round(($item['total'] / $grandTotal) * 100, 1)
+                    : 0,
+                'color' => $colors[$index % count($colors)],
+            ];
+        })->toArray();
+    }
+
+    /**
+     * Query laporan berdasarkan filter tanggal dashboard.
      */
     private function observationQuery(Request $request)
     {
@@ -65,16 +152,26 @@ class CcvDashboardController extends Controller
             ],
         ]);
 
-        // Data laporan sesuai filter tanggal.
+        /*
+        |--------------------------------------------------------------------------
+        | DATA LAPORAN BERDASARKAN FILTER TANGGAL DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+
         $filteredObservations = $this->observationQuery($request)
             ->orderByDesc('submitted_at')
             ->get();
 
-        // Tabel laporan menggunakan filter yang sama.
         $observations = $this->observationQuery($request)
             ->orderByDesc('submitted_at')
             ->paginate(10)
             ->withQueryString();
+
+        /*
+        |--------------------------------------------------------------------------
+        | STATISTIK UTAMA
+        |--------------------------------------------------------------------------
+        */
 
         $totalObservations = $filteredObservations->count();
 
@@ -97,18 +194,46 @@ class CcvDashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | SEBARAN LAPORAN BERDASARKAN ULP
+        | DIAGRAM PERUSAHAAN DAN BAGIAN PEKERJAAN
+        | Mengikuti filter tanggal dashboard.
+        |--------------------------------------------------------------------------
+        */
+
+        $companyStats = $this->getDistributionStats(
+            $filteredObservations,
+            'company'
+        );
+
+        $departmentStats = $this->getDistributionStats(
+            $filteredObservations,
+            'department'
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | DAFTAR ULP
         |--------------------------------------------------------------------------
         */
 
         $ulpList = $this->getUlpList();
 
+        /*
+        |--------------------------------------------------------------------------
+        | SEBARAN LAPORAN BERDASARKAN ULP
+        | Tetap mengikuti filter tanggal dashboard.
+        |--------------------------------------------------------------------------
+        */
+
         $unitCounts = $filteredObservations
             ->filter(function ($observation) {
-                return !empty($observation->customer_service_unit);
+                return trim(
+                    (string) $observation->customer_service_unit
+                ) !== '';
             })
             ->groupBy(function ($observation) {
-                return trim($observation->customer_service_unit);
+                return trim(
+                    (string) $observation->customer_service_unit
+                );
             });
 
         $unitColors = [
@@ -119,6 +244,11 @@ class CcvDashboardController extends Controller
             '#ec4899',
             '#0891b2',
             '#65a30d',
+            '#ea580c',
+            '#475569',
+            '#db2777',
+            '#16a34a',
+            '#9333ea',
         ];
 
         $totalUnitReports = 0;
@@ -141,25 +271,90 @@ class CcvDashboardController extends Controller
 
         foreach ($unitStats as $index => $unit) {
             $unitStats[$index]['percentage'] = $totalUnitReports > 0
-                ? round(($unit['total'] / $totalUnitReports) * 100, 1)
+                ? round(
+                    ($unit['total'] / $totalUnitReports) * 100,
+                    1
+                )
                 : 0;
         }
 
         /*
         |--------------------------------------------------------------------------
-        | UNIT SUDAH MENGISI DAN BELUM MENGISI
+        | UNIT SUDAH MENGISI DAN BELUM MENGISI HARI INI
+        |
+        | PERHATIAN:
+        | Bagian ini tidak menggunakan filter tanggal dashboard.
+        | Perhitungan selalu berdasarkan tanggal hari ini.
         |--------------------------------------------------------------------------
         */
 
-        $unitSudahMengisi = collect($unitStats)
-            ->filter(fn ($unit) => $unit['total'] > 0)
+        $today = now()->toDateString();
+
+        /*
+         * Ambil laporan yang masuk hari ini.
+         * Hanya mengambil kolom customer_service_unit.
+         */
+        $todayObservations = CcvObservation::query()
+            ->whereDate('submitted_at', $today)
+            ->whereNotNull('customer_service_unit')
+            ->pluck('customer_service_unit');
+
+        /*
+         * Ambil nama ULP yang sudah mengisi hari ini.
+         * trim() membersihkan spasi di awal dan akhir nama ULP.
+         * unique() memastikan satu ULP hanya dihitung satu kali.
+         */
+        $ulpMengisiHariIni = $todayObservations
+            ->map(function ($unit) {
+                return trim((string) $unit);
+            })
+            ->filter()
+            ->unique()
+            ->values();
+
+        /*
+         * Hitung jumlah ULP terdaftar yang sudah mengisi hari ini.
+         */
+        $unitSudahMengisi = collect($ulpList)
+            ->filter(function ($ulp) use ($ulpMengisiHariIni) {
+                return $ulpMengisiHariIni->contains($ulp);
+            })
             ->count();
 
-        $unitBelumMengisi = count($ulpList) - $unitSudahMengisi;
+        /*
+         * Hitung jumlah ULP yang belum mengisi hari ini.
+         */
+        $totalUlp = count($ulpList);
+
+        $unitBelumMengisi = max(
+            0,
+            $totalUlp - $unitSudahMengisi
+        );
+
+        /*
+         * Persentase ULP yang sudah mengisi hari ini.
+         */
+        $persenSudahMengisi = $totalUlp > 0
+            ? round(
+                ($unitSudahMengisi / $totalUlp) * 100,
+                1
+            )
+            : 0;
+
+        /*
+         * Persentase ULP yang belum mengisi hari ini.
+         */
+        $persenBelumMengisi = $totalUlp > 0
+            ? round(
+                ($unitBelumMengisi / $totalUlp) * 100,
+                1
+            )
+            : 0;
 
         /*
         |--------------------------------------------------------------------------
         | STATUS TERKENDALI DAN TIDAK TERKENDALI PER RC
+        | Mengikuti filter tanggal dashboard.
         |--------------------------------------------------------------------------
         */
 
@@ -171,11 +366,17 @@ class CcvDashboardController extends Controller
 
             foreach ($filteredObservations as $observation) {
                 foreach ($observation->answers as $answer) {
-                    if (strtoupper(trim((string) $answer->risk_code)) !== $rc) {
+                    $riskCode = strtoupper(
+                        trim((string) $answer->risk_code)
+                    );
+
+                    if ($riskCode !== $rc) {
                         continue;
                     }
 
-                    $jawaban = strtolower(trim((string) $answer->answer));
+                    $jawaban = strtolower(
+                        trim((string) $answer->answer)
+                    );
 
                     if ($jawaban === 'ya') {
                         $totalTerkendali++;
@@ -191,11 +392,19 @@ class CcvDashboardController extends Controller
                 'terkendali' => $totalTerkendali,
                 'tidak_terkendali' => $totalTidakTerkendali,
                 'total' => $total,
+
                 'persen_terkendali' => $total > 0
-                    ? round(($totalTerkendali / $total) * 100, 1)
+                    ? round(
+                        ($totalTerkendali / $total) * 100,
+                        1
+                    )
                     : 0,
+
                 'persen_tidak_terkendali' => $total > 0
-                    ? round(($totalTidakTerkendali / $total) * 100, 1)
+                    ? round(
+                        ($totalTidakTerkendali / $total) * 100,
+                        1
+                    )
                     : 0,
             ];
         }
@@ -203,23 +412,37 @@ class CcvDashboardController extends Controller
         /*
         |--------------------------------------------------------------------------
         | JUMLAH RC TERKENDALI DAN TIDAK TERKENDALI PER ULP
+        | SEKALIGUS MENYIAPKAN DETAIL UNTUK MODAL
+        | Mengikuti filter tanggal dashboard.
         |--------------------------------------------------------------------------
         */
 
         $ulpRcStats = [];
+        $ulpTidakTerkendaliDetails = [];
 
         foreach ($ulpList as $ulp) {
             $terkendali = 0;
             $tidakTerkendali = 0;
 
+            $detailTidakTerkendali = [];
+
             foreach ($filteredObservations as $observation) {
-                if (trim((string) $observation->customer_service_unit) !== $ulp) {
+                $customerServiceUnit = trim(
+                    (string) $observation->customer_service_unit
+                );
+
+                if ($customerServiceUnit !== $ulp) {
                     continue;
                 }
 
                 foreach ($observation->answers as $answer) {
-                    $jawaban = strtolower(trim((string) $answer->answer));
-                    $riskCode = strtoupper(trim((string) $answer->risk_code));
+                    $jawaban = strtolower(
+                        trim((string) $answer->answer)
+                    );
+
+                    $riskCode = strtoupper(
+                        trim((string) $answer->risk_code)
+                    );
 
                     if (!in_array($riskCode, ['RC1', 'RC2', 'RC3'], true)) {
                         continue;
@@ -229,6 +452,23 @@ class CcvDashboardController extends Controller
                         $terkendali++;
                     } elseif ($jawaban === 'tidak') {
                         $tidakTerkendali++;
+
+                        $detailTidakTerkendali[] = [
+                            'observation_id' => $observation->id,
+                            'observer_name' => $observation->observer_name ?: '-',
+                            'company' => $observation->company ?: '-',
+                            'work_location' => $observation->work_location ?: '-',
+                            'risk_code' => $riskCode,
+                            'question' => $answer->question_text ?: '-',
+                            'answer' => $answer->answer ?: '-',
+                            'submitted_at' => $observation->submitted_at
+                                ? $observation->submitted_at->format('d/m/Y H:i')
+                                : '-',
+                            'detail_url' => route(
+                                'admin.ccv.show',
+                                $observation->id
+                            ),
+                        ];
                     }
                 }
             }
@@ -238,7 +478,15 @@ class CcvDashboardController extends Controller
                 'terkendali' => $terkendali,
                 'tidak_terkendali' => $tidakTerkendali,
             ];
+
+            $ulpTidakTerkendaliDetails[$ulp] = $detailTidakTerkendali;
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL JAWABAN
+        |--------------------------------------------------------------------------
+        */
 
         $totalTerkendali = collect($rcAnswerStats)
             ->sum('terkendali');
@@ -247,6 +495,12 @@ class CcvDashboardController extends Controller
             ->sum('tidak_terkendali');
 
         $totalJawaban = $totalTerkendali + $totalTidakTerkendali;
+
+        /*
+        |--------------------------------------------------------------------------
+        | KIRIM DATA KE BLADE
+        |--------------------------------------------------------------------------
+        */
 
         return view('admin.ccv.index', compact(
             'observations',
@@ -262,9 +516,15 @@ class CcvDashboardController extends Controller
             'totalUnitReports',
             'unitSudahMengisi',
             'unitBelumMengisi',
+            'totalUlp',
+            'persenSudahMengisi',
+            'persenBelumMengisi',
             'rcAnswerStats',
             'ulpRcStats',
-            'ulpList'
+            'ulpList',
+            'companyStats',
+            'departmentStats',
+            'ulpTidakTerkendaliDetails'
         ));
     }
 
@@ -413,7 +673,9 @@ class CcvDashboardController extends Controller
 
         foreach ($observations as $observation) {
             foreach ($observation->answers as $answer) {
-                $jawaban = strtolower(trim((string) $answer->answer));
+                $jawaban = strtolower(
+                    trim((string) $answer->answer)
+                );
 
                 if ($jawaban === 'ya') {
                     $status = 'Terkendali';
@@ -487,6 +749,12 @@ class CcvDashboardController extends Controller
 
             $sheet->freezePane('A2');
         }
+
+        /*
+        |--------------------------------------------------------------------------
+        | DOWNLOAD EXCEL
+        |--------------------------------------------------------------------------
+        */
 
         $fileName = 'Laporan-CCV-' . now()->format('Ymd-His') . '.xlsx';
 

@@ -28,6 +28,7 @@ class CcvFormController extends Controller
             'key' => 'rc1_apd',
             'text' => 'Menggunakan APD (Sarung Tangan, Sepatu Safety, Helm) pada saat pekerjaan.',
             'evidence' => 'rc1_apd',
+            'evidence_required' => true,
         ],
         [
             'key' => 'rc1_pembebasan_tegangan',
@@ -43,6 +44,7 @@ class CcvFormController extends Controller
             'key' => 'rc1_grounding',
             'text' => 'Mengukur dan memasang Grounding pada jaringan (lokasi pekerjaan).',
             'evidence' => 'rc1_grounding',
+            'evidence_required' => true,
         ],
         [
             'key' => 'rc1_personil_peralatan',
@@ -54,15 +56,28 @@ class CcvFormController extends Controller
             'text' => 'Penormalan Pengoperasian Jaringan.',
             'evidence' => null,
         ],
+
+        // Foto cek tegangan terhubung dengan jawaban RC1.
+        [
+            'type' => 'evidence',
+            'text' => 'Foto Cek Tegangan',
+            'evidence' => 'rc1_cek_tegangan',
+            'answer_key' => 'rc1_cek_tegangan',
+            'evidence_required' => true,
+        ],
+
+        // Foto pelaksanaan RC1.
+        [
+            'type' => 'evidence',
+            'text' => 'Foto Pelaksanaan Pekerjaan RC1',
+            'evidence' => 'rc1_pelaksanaan',
+            'answer_key' => 'rc1_penormalan_jaringan',
+            'evidence_required' => true,
+        ],
     ];
 }
-    /*
-    |--------------------------------------------------------------------------
-    | PERTANYAAN RC2
-    |--------------------------------------------------------------------------
-    */
 
-   private function questionsRC2(): array
+private function questionsRC2(): array
 {
     return [
         [
@@ -81,35 +96,47 @@ class CcvFormController extends Controller
             'evidence' => 'rc2_tangga',
             'evidence_required' => true,
         ],
+
+        // Foto pelaksanaan RC2 terhubung dengan jawaban penggunaan tangga/skylift.
+        [
+            'type' => 'evidence',
+            'text' => 'Foto Pelaksanaan Pekerjaan RC2',
+            'evidence' => 'rc2_pelaksanaan',
+            'answer_key' => 'rc2_tangga',
+            'evidence_required' => true,
+        ],
     ];
 }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PERTANYAAN RC3
-    |--------------------------------------------------------------------------
-    */
+private function questionsRC3(): array
+{
+    return [
+        [
+            'key' => 'work_method',
+            'text' => 'Memastikan memiliki metode pekerjaan yang sesuai dengan jenis pekerjaan SR/JTR/JTM.',
+            'evidence' => null,
+        ],
+        [
+            'key' => 'apd',
+            'text' => 'Menggunakan APD sesuai standar keselamatan kerja.',
+            'evidence' => 'rc3_apd',
+        ],
+        [
+            'key' => 'insulated_tools',
+            'text' => 'Menggunakan peralatan kerja berisolasi sesuai standar.',
+            'evidence' => null,
+        ],
 
-    private function questionsRC3(): array
-    {
-        return [
-            [
-                'key' => 'work_method',
-                'text' => 'Memastikan memiliki metode pekerjaan yang sesuai dengan jenis pekerjaan SR/JTR/JTM.',
-                'evidence' => null,
-            ],
-            [
-                'key' => 'apd',
-                'text' => 'Menggunakan APD sesuai standar keselamatan kerja.',
-                'evidence' => 'rc3_apd',
-            ],
-            [
-                'key' => 'insulated_tools',
-                'text' => 'Menggunakan peralatan kerja berisolasi sesuai standar.',
-                'evidence' => null,
-            ],
-        ];
-    }
+        // Foto pelaksanaan RC3 terhubung dengan jawaban peralatan berisolasi.
+        [
+            'type' => 'evidence',
+            'text' => 'Foto Pelaksanaan Pekerjaan RC3',
+            'evidence' => 'rc3_pelaksanaan',
+            'answer_key' => 'insulated_tools',
+            'evidence_required' => true,
+        ],
+    ];
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -241,23 +268,40 @@ class CcvFormController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    private function determineFollowupRC(
-        string $selectedRC,
-        ?string $otherRiskValue
-    ): ?string {
-        if (!$otherRiskValue) {
-            return null;
+    private function determineFollowupRCs(
+    string $selectedRC,
+    array $otherRiskValues
+): array {
+    $map = $this->followupMap();
+    $followupRCs = [];
+
+    foreach ($otherRiskValues as $value) {
+        if (!is_string($value)) {
+            continue;
         }
 
-        // Pilihan tidak ada tidak memerlukan pertanyaan lanjutan.
-        if (mb_strtolower(trim($otherRiskValue)) === 'tidak ada') {
-            return null;
+        $normalizedValue = mb_strtolower(
+            trim(preg_replace('/\s+/u', ' ', $value))
+        );
+
+        if ($normalizedValue === 'tidak ada') {
+            continue;
         }
 
-        $map = $this->followupMap();
+        foreach ($map[$selectedRC] ?? [] as $option => $followupRC) {
+            $normalizedOption = mb_strtolower(
+                trim(preg_replace('/\s+/u', ' ', $option))
+            );
 
-        return $map[$selectedRC][$otherRiskValue] ?? null;
+            if ($normalizedValue === $normalizedOption) {
+                $followupRCs[] = $followupRC;
+                break;
+            }
+        }
     }
+
+    return array_values(array_unique($followupRCs));
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -325,13 +369,18 @@ class CcvFormController extends Controller
         */
 
         $otherRiskValue = $request->input(
-            'closing_answers.' . $otherRiskKey
-        );
+    'closing_answers.' . $otherRiskKey,
+    []
+);
 
-        $followupRC = $this->determineFollowupRC(
-            $selectedRC,
-            is_string($otherRiskValue) ? $otherRiskValue : null
-        );
+if (!is_array($otherRiskValue)) {
+    $otherRiskValue = [$otherRiskValue];
+}
+
+$followupRCs = $this->determineFollowupRCs(
+    $selectedRC,
+    $otherRiskValue
+);
 
         /*
         |--------------------------------------------------------------------------
@@ -439,11 +488,27 @@ class CcvFormController extends Controller
         */
 
         foreach ($selectedClosingQuestions as $question) {
-            $rules['closing_answers.' . $question['key']] = [
-                'required',
-                Rule::in($question['options']),
-            ];
-        }
+    $field = 'closing_answers.' . $question['key'];
+
+    if (str_ends_with($question['key'], '_other_risk')) {
+        $rules[$field] = [
+            'required',
+            'array',
+            'min:1',
+        ];
+
+        $rules[$field . '.*'] = [
+            'required',
+            'string',
+            Rule::in($question['options']),
+        ];
+    } else {
+        $rules[$field] = [
+            'required',
+            Rule::in($question['options']),
+        ];
+    }
+}
 
         /*
         |--------------------------------------------------------------------------
@@ -451,16 +516,17 @@ class CcvFormController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        if ($followupRC !== null) {
-            $followupQuestions = $questionsByRC[$followupRC];
-            $followupPrefix = 'followup_answers.' . $followupRC;
+        foreach ($followupRCs as $followupRC) {
+    $followupQuestions = $questionsByRC[$followupRC];
 
-            $this->addQuestionValidationRules(
-                $rules,
-                $followupQuestions,
-                $followupPrefix
-            );
-        }
+    $followupPrefix = 'followup_answers.' . $followupRC;
+
+    $this->addQuestionValidationRules(
+        $rules,
+        $followupQuestions,
+        $followupPrefix
+    );
+}
 
         /*
         |--------------------------------------------------------------------------
@@ -535,8 +601,10 @@ class CcvFormController extends Controller
 
                 'risk_code' => $selectedRC,
 
-                'other_risk' =>
-                    $validated['closing_answers'][$otherRiskKey],
+                'other_risk' => implode(
+    ', ',
+    $validated['closing_answers'][$otherRiskKey]
+),
 
                 'submitted_at' => now(),
             ]);
@@ -563,21 +631,21 @@ class CcvFormController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            if ($followupRC !== null) {
-                $followupQuestions = $questionsByRC[$followupRC];
+            foreach ($followupRCs as $followupRC) {
+    $followupQuestions = $questionsByRC[$followupRC];
 
-                $followupPrefix = 'followup_answers.' . $followupRC;
+    $followupPrefix = 'followup_answers.' . $followupRC;
 
-                $this->saveRiskAnswers(
-                    $request,
-                    $validated,
-                    $observation,
-                    $followupRC,
-                    $followupQuestions,
-                    $followupPrefix,
-                    $storedFiles
-                );
-            }
+    $this->saveRiskAnswers(
+        $request,
+        $validated,
+        $observation,
+        $followupRC,
+        $followupQuestions,
+        $followupPrefix,
+        $storedFiles
+    );
+}
 
             /*
             |--------------------------------------------------------------------------
@@ -587,51 +655,23 @@ class CcvFormController extends Controller
 
             $closingAnswers = [];
 
-            foreach ($selectedClosingQuestions as $question) {
-                $closingAnswers[$question['key']] =
-                    $observation->answers()->create([
-                        'risk_code' => $selectedRC,
+foreach ($selectedClosingQuestions as $question) {
+    $answerValue = $validated['closing_answers'][$question['key']];
 
-                        'question_key' => $question['key'],
+    if (is_array($answerValue)) {
+        $answerValue = implode(', ', $answerValue);
+    }
 
-                        'question_text' => $question['text'],
+    $closingAnswers[$question['key']] =
+        $observation->answers()->create([
+            'risk_code' => $selectedRC,
+            'question_key' => $question['key'],
+            'question_text' => $question['text'],
+            'answer' => $answerValue,
+        ]);
+}
 
-                        'answer' =>
-                            $validated['closing_answers'][$question['key']],
-                    ]);
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | SIMPAN FOTO DOKUMENTASI PELAKSANAAN
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->hasFile('evidence.' . $executionEvidenceKey)) {
-                $file = $request->file(
-                    'evidence.' . $executionEvidenceKey
-                );
-
-                $closingAnswerKey = match ($selectedRC) {
-                    'RC1' => 'rc1_normalization',
-                    'RC2' => 'rc2_personnel_clear',
-                    'RC3' => 'rc3_other_risk',
-                };
-
-                $closingAnswer = $closingAnswers[$closingAnswerKey] ?? null;
-
-                if (!$closingAnswer) {
-                    throw new \RuntimeException(
-                        'Jawaban untuk dokumentasi pelaksanaan tidak ditemukan.'
-                    );
-                }
-
-                $this->storeEvidence(
-                    $file,
-                    $closingAnswer,
-                    $storedFiles
-                );
-            }
+            
 
             /*
             |--------------------------------------------------------------------------
@@ -692,7 +732,7 @@ class CcvFormController extends Controller
                 'line' => $e->getLine(),
                 'user_id' => Auth::id(),
                 'selected_rc' => $selectedRC,
-                'followup_rc' => $followupRC,
+                'followup_rcs' => $followupRCs,
             ]);
 
             return back()
@@ -711,58 +751,44 @@ class CcvFormController extends Controller
     */
 
     private function addQuestionValidationRules(
-        array &$rules,
-        array $questions,
-        string $answerPrefix
-    ): void {
-        foreach ($questions as $question) {
+    array &$rules,
+    array $questions,
+    string $answerPrefix
+): void {
+    foreach ($questions as $question) {
 
-            /*
-            |--------------------------------------------------------------------------
-            | ITEM KHUSUS UPLOAD FOTO
-            |--------------------------------------------------------------------------
-            */
-
-            if (($question['type'] ?? null) === 'evidence') {
-                $rules['evidence.' . $question['evidence']] = [
-                    'required',
-                    'image',
-                    'mimes:jpg,jpeg,png,webp',
-                    'max:10240',
-                ];
-
-                continue;
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI JAWABAN YA/TIDAK
-            |--------------------------------------------------------------------------
-            */
-
-            $rules[
-                $answerPrefix . '.' . $question['key']
-            ] = [
-                'required',
-                Rule::in(['ya', 'tidak']),
+        if (($question['type'] ?? null) === 'evidence') {
+            $rules['evidence.' . $question['evidence']] = [
+                !empty($question['evidence_required'])
+                    ? 'required'
+                    : 'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
             ];
 
-            /*
-            |--------------------------------------------------------------------------
-            | VALIDASI FOTO BUKTI PERTANYAAN
-            |--------------------------------------------------------------------------
-            */
+            continue;
+        }
 
-            if (!empty($question['evidence'])) {
-                $rules['evidence.' . $question['evidence']] = [
-                    'nullable',
-                    'image',
-                    'mimes:jpg,jpeg,png,webp',
-                    'max:10240',
-                ];
-            }
+        $rules[
+            $answerPrefix . '.' . $question['key']
+        ] = [
+            'required',
+            Rule::in(['ya', 'tidak']),
+        ];
+
+        if (!empty($question['evidence'])) {
+            $rules['evidence.' . $question['evidence']] = [
+                !empty($question['evidence_required'])
+                    ? 'required'
+                    : 'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:10240',
+            ];
         }
     }
+}
 
     /*
     |--------------------------------------------------------------------------

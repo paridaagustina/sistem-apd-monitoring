@@ -901,7 +901,7 @@
                     </div>
 
                     {{-- FOTO BUKTI UNTUK APD DAN GROUNDING --}}
-                    @if(!empty($question['evidence']))
+                    @if(!empty($question['evidence']) && $question['evidence'] !== 'rc1_pelaksanaan')
                         <div class="evidence-box">
                             <label class="evidence-label">
                                 📷
@@ -1010,56 +1010,87 @@
               disabled>
 
         @foreach($questionsRC2 as $index => $question)
-            <div class="question">
-                <div class="question-title">
-                    <span class="question-number">{{ $index + 1 }}</span>
+    <div class="question">
 
-                    <span>{{ $question['text'] }}</span>
-                    <span class="required-mark">*</span>
-                </div>
+        @if(($question['type'] ?? null) === 'evidence')
 
-                <div class="answer-options">
-                    <label class="answer-option">
-                        <input type="radio"
-                               name="rc2_answers[{{ $question['key'] }}]"
-                               value="ya"
-                               {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
-                               required>
-                        <span>Ya</span>
-                    </label>
-
-                    <label class="answer-option">
-                        <input type="radio"
-                               name="rc2_answers[{{ $question['key'] }}]"
-                               value="tidak"
-                               {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
-                               required>
-                        <span>Tidak</span>
-                    </label>
-                </div>
-
-                {{-- FOTO BUKTI PERTANYAAN --}}
-                @if(!empty($question['evidence']))
-                    <div class="evidence-box">
-                        <label class="evidence-label">
-                            📷 Foto Bukti
-                            <span class="required-mark">*</span>
-                        </label>
-
-                        <input type="file"
-                               name="evidence[{{ $question['evidence'] }}]"
-                               class="ccv-file"
-                               accept="image/jpeg,image/png,image/webp"
-                               {{ !empty($question['evidence_required']) ? 'required' : '' }}>
-
-                        <small class="evidence-help">
-                            Ambil foto menggunakan kamera atau upload foto.
-                            JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
-                        </small>
-                    </div>
-                @endif
+            <div class="question-title">
+                <span class="question-number">📷</span>
+                <span>{{ $question['text'] }}</span>
+                <span class="required-mark">*</span>
             </div>
-        @endforeach
+
+            <div class="evidence-box" style="margin-left:0;">
+                <label class="evidence-label">
+                    📷 {{ $question['text'] }}
+                    <span class="required-mark">*</span>
+                </label>
+
+                <input type="file"
+                       name="evidence[{{ $question['evidence'] }}]"
+                       class="ccv-file"
+                       accept="image/jpeg,image/png,image/webp"
+                       required>
+
+                <small class="evidence-help">
+                    Ambil foto menggunakan kamera atau upload foto.
+                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                </small>
+            </div>
+
+        @else
+
+            <div class="question-title">
+                <span class="question-number">{{ $index + 1 }}</span>
+                <span>{{ $question['text'] }}</span>
+                <span class="required-mark">*</span>
+            </div>
+
+            <div class="answer-options">
+                <label class="answer-option">
+                    <input type="radio"
+                           name="rc2_answers[{{ $question['key'] }}]"
+                           value="ya"
+                           {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                           required>
+                    <span>Ya</span>
+                </label>
+
+                <label class="answer-option">
+                    <input type="radio"
+                           name="rc2_answers[{{ $question['key'] }}]"
+                           value="tidak"
+                           {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                           required>
+                    <span>Tidak</span>
+                </label>
+            </div>
+
+            @if(!empty($question['evidence']) && $question['evidence'] !== 'rc2_pelaksanaan')
+    <div class="evidence-box">
+        <label class="evidence-label">
+            📷 Foto Bukti
+            @if(!empty($question['evidence_required']))
+                <span class="required-mark">*</span>
+            @endif
+        </label>
+
+        <input type="file"
+               name="evidence[{{ $question['evidence'] }}]"
+               class="ccv-file"
+               accept="image/jpeg,image/png,image/webp"
+               {{ !empty($question['evidence_required']) ? 'required' : '' }}>
+
+        <small class="evidence-help">
+            Ambil foto menggunakan kamera atau upload foto.
+            JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
+        </small>
+    </div>
+@endif
+
+        @endif
+    </div>
+@endforeach
 
         {{-- FOTO PELAKSANAAN PEKERJAAN RC2 --}}
         <div class="question">
@@ -1110,54 +1141,81 @@
                       disabled>
 
                 @foreach($questionsRC3 as $index => $question)
-                    <div class="question">
-                        <div class="question-title">
-                            <span class="question-number">{{ $index + 1 }}</span>
-                            <span>{{ $question['text'] }}</span>
-                            <span class="required-mark">*</span>
-                        </div>
+    <div class="question">
 
-                        <div class="answer-options">
-                            <label class="answer-option">
-                                <input type="radio"
-                                       name="rc3_answers[{{ $question['key'] }}]"
-                                       value="ya"
-                                       {{ old('rc3_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
-                                       required>
-                                <span>Ya</span>
-                            </label>
+        @if(($question['type'] ?? null) === 'evidence')
 
-                            <label class="answer-option">
-                                <input type="radio"
-                                       name="rc3_answers[{{ $question['key'] }}]"
-                                       value="tidak"
-                                       {{ old('rc3_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
-                                       required>
-                                <span>Tidak</span>
-                            </label>
-                        </div>
+            <div class="question-title">
+                <span class="question-number">📷</span>
+                <span>{{ $question['text'] }}</span>
+                <span class="required-mark">*</span>
+            </div>
 
-                        @if(!empty($question['evidence']))
-                            <div class="evidence-box">
-                                <label class="evidence-label">
-                                    📷 Foto Bukti
-                                    <span class="required-mark">*</span>
-                                </label>
+            <div class="evidence-box" style="margin-left:0;">
+                <label class="evidence-label">
+                    📷 {{ $question['text'] }}
+                    <span class="required-mark">*</span>
+                </label>
 
-                                <input type="file"
-                                       name="evidence[{{ $question['evidence'] }}]"
-                                       class="ccv-file"
-                                       accept="image/jpeg,image/png,image/webp"
-                                       required>
+                <input type="file"
+                       name="evidence[{{ $question['evidence'] }}]"
+                       class="ccv-file"
+                       accept="image/jpeg,image/png,image/webp"
+                       required>
 
-                                <small class="evidence-help">
-                                    Ambil foto menggunakan kamera atau upload foto.
-                                    JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
-                                </small>
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
+                <small class="evidence-help">
+                    Ambil foto menggunakan kamera atau upload foto.
+                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                </small>
+            </div>
+
+        @else
+
+            <div class="question-title">
+                <span class="question-number">{{ $index + 1 }}</span>
+                <span>{{ $question['text'] }}</span>
+                <span class="required-mark">*</span>
+            </div>
+
+            <div class="answer-options">
+                <label class="answer-option">
+                    <input type="radio"
+                           name="rc3_answers[{{ $question['key'] }}]"
+                           value="ya"
+                           {{ old('rc3_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                           required>
+                    <span>Ya</span>
+                </label>
+
+                <label class="answer-option">
+                    <input type="radio"
+                           name="rc3_answers[{{ $question['key'] }}]"
+                           value="tidak"
+                           {{ old('rc3_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                           required>
+                    <span>Tidak</span>
+                </label>
+            </div>
+
+            @if(!empty($question['evidence']) && $question['evidence'] !== 'rc3_pelaksanaan')
+                <div class="evidence-box">
+                    <label class="evidence-label">📷 Foto Bukti</label>
+
+                    <input type="file"
+                           name="evidence[{{ $question['evidence'] }}]"
+                           class="ccv-file"
+                           accept="image/jpeg,image/png,image/webp">
+
+                    <small class="evidence-help">
+                        Ambil foto menggunakan kamera atau upload foto.
+                        JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
+                    </small>
+                </div>
+            @endif
+
+        @endif
+    </div>
+@endforeach
 
                 <div class="question">
                     <div class="question-title">
@@ -1204,27 +1262,48 @@
 
                     @if(isset($closingQuestions[$rc]))
                         @foreach($closingQuestions[$rc] as $index => $closingQuestion)
-                            <div class="question">
-                                <div class="question-title">
-                                    <span class="question-number">{{ $index + 1 }}</span>
-                                    <span>{{ $closingQuestion['text'] }}</span>
-                                    <span class="required-mark">*</span>
-                                </div>
+    <div class="question">
+        <div class="question-title">
+            <span class="question-number">{{ $index + 1 }}</span>
+            <span>{{ $closingQuestion['text'] }}</span>
+            <span class="required-mark">*</span>
+        </div>
 
-                                <div class="answer-options vertical">
-                                    @foreach($closingQuestion['options'] as $option)
-                                        <label class="answer-option">
-                                            <input type="radio"
-                                                   name="closing_answers[{{ $closingQuestion['key'] }}]"
-                                                   value="{{ $option }}"
-                                                   {{ old('closing_answers.'.$closingQuestion['key']) == $option ? 'checked' : '' }}
-                                                   required>
-                                            <span>{{ $option }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endforeach
+        <div class="answer-options vertical">
+
+            @if(str_ends_with($closingQuestion['key'], '_other_risk'))
+
+                @foreach($closingQuestion['options'] as $option)
+                    <label class="answer-option">
+                        <input type="checkbox"
+                               class="other-risk-option"
+                               name="closing_answers[{{ $closingQuestion['key'] }}][]"
+                               value="{{ $option }}"
+                               {{ in_array($option, (array) old('closing_answers.'.$closingQuestion['key'], [])) ? 'checked' : '' }}>
+
+                        <span>{{ $option }}</span>
+                    </label>
+                @endforeach
+
+            @else
+
+                @foreach($closingQuestion['options'] as $option)
+                    <label class="answer-option">
+                        <input type="radio"
+                               name="closing_answers[{{ $closingQuestion['key'] }}]"
+                               value="{{ $option }}"
+                               {{ old('closing_answers.'.$closingQuestion['key']) == $option ? 'checked' : '' }}
+                               required>
+
+                        <span>{{ $option }}</span>
+                    </label>
+                @endforeach
+
+            @endif
+
+        </div>
+    </div>
+@endforeach
                     @endif
 
                 </fieldset>
@@ -1255,50 +1334,88 @@
                         </h5>
 
                         @foreach($followQuestions as $index => $question)
-                            <div class="question">
-                                <div class="question-title">
-                                    <span class="question-number">{{ $index + 1 }}</span>
-                                    <span>{{ $question['text'] }}</span>
-                                    <span class="required-mark">*</span>
-                                </div>
+    <div class="question">
 
-                                <div class="answer-options">
-                                    <label class="answer-option">
-                                        <input type="radio"
-                                               name="followup_answers[{{ $followRC }}][{{ $question['key'] }}]"
-                                               value="ya"
-                                               {{ old('followup_answers.'.$followRC.'.'.$question['key']) == 'ya' ? 'checked' : '' }}
-                                               required>
-                                        <span>Ya</span>
-                                    </label>
+        @if(($question['type'] ?? null) === 'evidence')
 
-                                    <label class="answer-option">
-                                        <input type="radio"
-                                               name="followup_answers[{{ $followRC }}][{{ $question['key'] }}]"
-                                               value="tidak"
-                                               {{ old('followup_answers.'.$followRC.'.'.$question['key']) == 'tidak' ? 'checked' : '' }}
-                                               required>
-                                        <span>Tidak</span>
-                                    </label>
-                                </div>
+            <div class="question-title">
+                <span class="question-number">📷</span>
+                <span>{{ $question['text'] }}</span>
+                <span class="required-mark">*</span>
+            </div>
 
-                                @if(!empty($question['evidence']))
-                                    <div class="evidence-box">
-                                        <label class="evidence-label">📷 Foto Bukti</label>
+            <div class="evidence-box" style="margin-left:0;">
+                <label class="evidence-label">
+                    📷 {{ $question['text'] }}
+                    <span class="required-mark">*</span>
+                </label>
 
-                                        <input type="file"
-                                               name="evidence[{{ $question['evidence'] }}]"
-                                               class="ccv-file"
-                                               accept="image/jpeg,image/png,image/webp">
+                <input type="file"
+                       name="evidence[{{ $question['evidence'] }}]"
+                       class="ccv-file"
+                       accept="image/jpeg,image/png,image/webp"
+                       {{ !empty($question['evidence_required']) ? 'required' : '' }}>
 
-                                        <small class="evidence-help">
-                                            Ambil foto menggunakan kamera atau upload foto.
-                                            JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
-                                        </small>
-                                    </div>
-                                @endif
-                            </div>
-                        @endforeach
+                <small class="evidence-help">
+                    Ambil foto menggunakan kamera atau upload foto.
+                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                </small>
+            </div>
+
+        @else
+
+            <div class="question-title">
+                <span class="question-number">{{ $index + 1 }}</span>
+                <span>{{ $question['text'] }}</span>
+                <span class="required-mark">*</span>
+            </div>
+
+            <div class="answer-options">
+                <label class="answer-option">
+                    <input type="radio"
+                           name="followup_answers[{{ $followRC }}][{{ $question['key'] }}]"
+                           value="ya"
+                           {{ old('followup_answers.'.$followRC.'.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                           required>
+                    <span>Ya</span>
+                </label>
+
+                <label class="answer-option">
+                    <input type="radio"
+                           name="followup_answers[{{ $followRC }}][{{ $question['key'] }}]"
+                           value="tidak"
+                           {{ old('followup_answers.'.$followRC.'.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                           required>
+                    <span>Tidak</span>
+                </label>
+            </div>
+
+            @if(!empty($question['evidence']))
+                <div class="evidence-box">
+                    <label class="evidence-label">
+                        📷 Foto Bukti
+                        @if(!empty($question['evidence_required']))
+                            <span class="required-mark">*</span>
+                        @endif
+                    </label>
+
+                    <input type="file"
+                           name="evidence[{{ $question['evidence'] }}]"
+                           class="ccv-file"
+                           accept="image/jpeg,image/png,image/webp"
+                           {{ !empty($question['evidence_required']) ? 'required' : '' }}>
+
+                    <small class="evidence-help">
+                        Ambil foto menggunakan kamera atau upload foto.
+                        JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
+                    </small>
+                </div>
+            @endif
+
+        @endif
+
+    </div>
+@endforeach
 
                     </fieldset>
                 @endforeach
@@ -1796,112 +1913,173 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getOtherRiskValue() {
-        const selectedRC = getSelectedRC();
+    const selectedRC = getSelectedRC();
 
-        if (!selectedRC) return null;
+    if (!selectedRC) return [];
 
-        const keys = {
-            RC1: 'rc1_other_risk',
-            RC2: 'rc2_other_risk',
-            RC3: 'rc3_other_risk'
-        };
+    const keys = {
+        RC1: 'rc1_other_risk',
+        RC2: 'rc2_other_risk',
+        RC3: 'rc3_other_risk'
+    };
 
-        const input = document.querySelector(
-            'input[name="closing_answers[' + keys[selectedRC] + ']"]:checked'
+    return Array.from(
+        document.querySelectorAll(
+            'input[name="closing_answers[' +
+            keys[selectedRC] +
+            '][]"]:checked'
+        )
+    ).map(input => input.value);
+}
+
+function setupOtherRiskCheckboxes() {
+    document.querySelectorAll('.other-risk-option').forEach(input => {
+
+        input.addEventListener('change', function () {
+            const group = this.name;
+
+            const checkboxes = Array.from(
+                document.querySelectorAll(
+                    'input[name="' + group + '"]'
+                )
+            );
+
+            const noneOption = checkboxes.find(item =>
+                item.value.trim().toLowerCase() === 'tidak ada'
+            );
+
+            if (this.checked &&
+                this.value.trim().toLowerCase() === 'tidak ada') {
+
+                checkboxes.forEach(item => {
+                    if (item !== this) item.checked = false;
+                });
+
+            } else if (this.checked && noneOption) {
+                noneOption.checked = false;
+            }
+
+            updateSections();
+        });
+
+    });
+
+    // Memastikan pilihan lama juga mengikuti aturan eksklusif.
+    document.querySelectorAll('.closing-fieldset').forEach(fieldset => {
+        const checked = Array.from(
+            fieldset.querySelectorAll('.other-risk-option:checked')
         );
 
-        return input ? input.value : null;
+        const noneSelected = checked.some(item =>
+            item.value.trim().toLowerCase() === 'tidak ada'
+        );
+
+        if (noneSelected) {
+            fieldset.querySelectorAll('.other-risk-option').forEach(item => {
+                if (item.value.trim().toLowerCase() !== 'tidak ada') {
+                    item.checked = false;
+                }
+            });
+        }
+    });
+}
+
+    function getFollowupRCs() {
+    const selectedRC = getSelectedRC();
+    const otherRisk = getOtherRiskValue();
+
+    if (!selectedRC || !otherRisk) {
+        return [];
     }
 
-    function getFollowupRC() {
-        const selectedRC = getSelectedRC();
-        const otherRisk = getOtherRiskValue();
+    const normalize = value =>
+        value.trim().replace(/\s+/g, ' ').toLowerCase();
 
-        if (!selectedRC || !otherRisk) {
-            return null;
+    const mappings = {
+        RC1: {
+            'ada, bekerja pada ketinggian': 'RC2',
+            'ada, bekerja pada jaringan bertegangan': 'RC3'
+        },
+
+        RC2: {
+            'ada, bekerja pada jaringan tidak bertegangan': 'RC1',
+            'ada, bekerja pada jaringan bertegangan': 'RC3'
+        },
+
+        RC3: {
+            'ada, bekerja pada jaringan tidak bertegangan': 'RC1',
+            'ada, bekerja pada ketinggian': 'RC2'
         }
+    };
 
-        if (otherRisk.trim().toLowerCase() === 'tidak ada') {
-            return null;
-        }
-
-        const mappings = {
-            RC1: {
-                'Ada, Bekerja Pada Ketinggian': 'RC2',
-                'Ada, Bekerja Pada Jaringan Bertegangan': 'RC3'
-            },
-
-            RC2: {
-                'Ada, Bekerja Pada Jaringan Tidak Bertegangan': 'RC1',
-                'Ada, Bekerja Pada Jaringan Bertegangan': 'RC3'
-            },
-
-            RC3: {
-                'Ada, Bekerja Pada Jaringan Tidak Bertegangan': 'RC1',
-                'Ada, Bekerja Pada Ketinggian': 'RC2'
-            }
-        };
-
-        return mappings[selectedRC]?.[otherRisk] ?? null;
-    }
+    return [...new Set(
+        otherRisk
+            .map(value => mappings[selectedRC]?.[normalize(value)])
+            .filter(Boolean)
+    )];
+}
 
     // =====================================================
     // TAMPILAN BERDASARKAN TAHAP FORM
     // =====================================================
 
     function updateSections() {
-        const selectedRC = getSelectedRC();
-        const followupRC = getFollowupRC();
+    const selectedRC = getSelectedRC();
+    const followupRCs = getFollowupRCs();
 
-        Object.keys(sections).forEach(function (rc) {
+    Object.keys(sections).forEach(function (rc) {
 
-            const active = selectedRC === rc;
-            const showMain = currentStep === 2 && active;
+        const active = selectedRC === rc;
+        const showMain = currentStep === 2 && active;
 
-            sections[rc].section.style.display =
-                showMain ? 'block' : 'none';
+        sections[rc].section.style.display =
+            showMain ? 'block' : 'none';
 
-            sections[rc].fieldset.disabled = !showMain;
+        sections[rc].fieldset.disabled = !showMain;
 
-            const showClosing = currentStep >= 3 && active;
+        const showClosing = currentStep >= 3 && active;
 
-            sections[rc].closing.style.display =
-                showClosing ? 'block' : 'none';
+        sections[rc].closing.style.display =
+            showClosing ? 'block' : 'none';
 
-            sections[rc].closing.disabled = !showClosing;
+        sections[rc].closing.disabled = !showClosing;
 
-            const followupFieldset = document.getElementById(
-                'followupFieldset' + rc
-            );
+        const followupFieldset = document.getElementById(
+            'followupFieldset' + rc
+        );
 
-            const showFollowup =
-                currentStep === 4 && followupRC === rc;
+        const showFollowup =
+            currentStep === 4 && followupRCs.includes(rc);
 
-            followupFieldset.style.display =
-                showFollowup ? 'block' : 'none';
+        followupFieldset.style.display =
+            showFollowup ? 'block' : 'none';
 
-            followupFieldset.disabled = !showFollowup;
-        });
+        followupFieldset.disabled = !showFollowup;
+    });
 
-        closingSection.style.display =
-            currentStep >= 3 ? 'block' : 'none';
+    closingSection.style.display =
+        currentStep >= 3 ? 'block' : 'none';
 
-        followupSection.style.display =
-            currentStep === 4 ? 'block' : 'none';
+    followupSection.style.display =
+        currentStep === 4 && followupRCs.length > 0
+            ? 'block'
+            : 'none';
 
-        nextButton.type = 'button';
+    nextButton.type = 'button';
 
-        if (currentStep === 3 && !followupRC) {
-            nextButton.innerHTML = '✓ Kirim Laporan CCV';
-        } else if (currentStep === 4) {
-            nextButton.innerHTML = '✓ Kirim Laporan CCV';
-        } else {
-            nextButton.innerHTML = 'Berikutnya →';
-        }
+    if (currentStep === 3 && followupRCs.length === 0) {
+        nextButton.innerHTML = '✓ Kirim Laporan CCV';
 
-        backButton.style.display =
-            currentStep > 1 ? 'inline-flex' : 'none';
+    } else if (currentStep === 4) {
+        nextButton.innerHTML = '✓ Kirim Laporan CCV';
+
+    } else {
+        nextButton.innerHTML = 'Berikutnya →';
     }
+
+    backButton.style.display =
+        currentStep > 1 ? 'inline-flex' : 'none';
+}
 
     function scrollToActiveSection() {
         let target = null;
@@ -1966,16 +2144,18 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (currentStep === 4) {
-            const followupRC = getFollowupRC();
+    const followupRCs = getFollowupRCs();
 
-            if (followupRC) {
-                return validateFileInputs(
-                    document.getElementById(
-                        'followupFieldset' + followupRC
-                    )
-                );
-            }
+    for (const rc of followupRCs) {
+        const fieldset = document.getElementById(
+            'followupFieldset' + rc
+        );
+
+        if (!fieldset || !validateFileInputs(fieldset)) {
+            return false;
         }
+    }
+}
 
         return true;
     }
@@ -2044,40 +2224,40 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // TAHAP 3: PENYELESAIAN PEKERJAAN
-        if (currentStep === 3) {
+        // TAHAP 3: SELESAI PEKERJAAN
+if (currentStep === 3) {
 
-            if (!validateCurrentStep()) {
-                return;
-            }
+    if (!validateCurrentStep()) {
+        return;
+    }
 
-            const followupRC = getFollowupRC();
+    const followupRCs = getFollowupRCs();
 
-            if (followupRC) {
+    if (followupRCs.length > 0) {
+        currentStep = 4;
 
-                currentStep = 4;
+        updateSections();
+        scrollToActiveSection();
 
-                updateSections();
-                scrollToActiveSection();
+    } else {
+        submitForm();
+    }
 
-            } else {
+    return;
+}
 
-                submitForm();
-            }
+// TAHAP 4: OBSERVASI RISIKO TAMBAHAN
+if (currentStep === 4) {
 
-            return;
-        }
+    const followupRCs = getFollowupRCs();
 
-        // TAHAP 4: OBSERVASI RISIKO TAMBAHAN
-        if (currentStep === 4) {
+    if (followupRCs.length === 0) {
+        alert('Jenis risiko tambahan tidak ditemukan.');
+        return;
+    }
 
-            if (!getFollowupRC()) {
-                alert('Jenis risiko tambahan tidak ditemukan. Periksa kembali jawaban penyelesaian pekerjaan.');
-                return;
-            }
-
-            submitForm();
-        }
+    submitForm();
+}
     });
 
     // =====================================================
@@ -2161,40 +2341,42 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const followupRC = getFollowupRC();
+        const followupRCs = getFollowupRCs();
 
-        if (followupRC) {
+if (followupRCs.length > 0) {
 
-            if (currentStep !== 4) {
-                event.preventDefault();
+    if (currentStep !== 4) {
+        event.preventDefault();
 
-                alert('Lengkapi observasi risiko tambahan terlebih dahulu.');
-                return;
-            }
+        alert('Lengkapi observasi risiko tambahan terlebih dahulu.');
+        return;
+    }
 
-            const followupFieldset = document.getElementById(
-                'followupFieldset' + followupRC
-            );
+    for (const rc of followupRCs) {
+        const followupFieldset = document.getElementById(
+            'followupFieldset' + rc
+        );
 
-            if (followupFieldset.disabled) {
-                event.preventDefault();
-
-                alert('Pertanyaan observasi risiko tambahan belum aktif.');
-                return;
-            }
-
-            if (!validateFileInputs(followupFieldset)) {
-                event.preventDefault();
-                return;
-            }
-
-        } else if (currentStep !== 3) {
-
+        if (!followupFieldset || followupFieldset.disabled) {
             event.preventDefault();
 
-            alert('Tahapan formulir tidak sesuai. Silakan periksa kembali.');
+            alert('Observasi tambahan ' + rc + ' belum aktif.');
             return;
         }
+
+        if (!validateFileInputs(followupFieldset)) {
+            event.preventDefault();
+            return;
+        }
+    }
+
+} else if (currentStep !== 3) {
+
+    event.preventDefault();
+
+    alert('Tahapan formulir tidak sesuai.');
+    return;
+}
 
         isSubmitting = true;
 
@@ -2209,7 +2391,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // =====================================================
 
     prepareCameraInputs();
-
+    setupOtherRiskCheckboxes();
     updateSections();
 
     if (errorKeys.length > 0 && oldSelectedRC) {

@@ -21,75 +21,68 @@ class CcvFormController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    private function questionsRC1(): array
-    {
-        return [
-            [
-                'key' => 'rc1_apd',
-                'text' => 'Menggunakan APD (Sarung Tangan, Sepatu Safety, Helm) pada saat pekerjaan.',
-                'evidence' => 'rc1_apd',
-            ],
-            [
-                'key' => 'rc1_pembebasan_tegangan',
-                'text' => 'Melakukan pembebasan tegangan dari semua sumber tegangan.',
-                'evidence' => null,
-            ],
-            [
-                'key' => 'rc1_cek_tegangan',
-                'text' => 'Memastikan jaringan (lokasi pekerjaan) tidak bertegangan dengan alat ukur / detector tegangan.',
-                'evidence' => null,
-            ],
-            [
-                'key' => 'rc1_foto_cek_tegangan',
-                'text' => 'Foto Cek Tegangan',
-                'type' => 'evidence',
-                'evidence' => 'rc1_cek_tegangan',
-                'answer_key' => 'rc1_cek_tegangan',
-            ],
-            [
-                'key' => 'rc1_grounding',
-                'text' => 'Mengukur dan memasang Grounding pada jaringan (lokasi pekerjaan).',
-                'evidence' => 'rc1_grounding',
-            ],
-            [
-                'key' => 'rc1_personil_peralatan',
-                'text' => 'Personil & Peralatan sudah tidak berada di lokasi pekerjaan sebelum Penormalan Jaringan.',
-                'evidence' => null,
-            ],
-            [
-                'key' => 'rc1_penormalan_jaringan',
-                'text' => 'Penormalan Pengoperasian Jaringan.',
-                'evidence' => null,
-            ],
-        ];
-    }
-
+   private function questionsRC1(): array
+{
+    return [
+        [
+            'key' => 'rc1_apd',
+            'text' => 'Menggunakan APD (Sarung Tangan, Sepatu Safety, Helm) pada saat pekerjaan.',
+            'evidence' => 'rc1_apd',
+        ],
+        [
+            'key' => 'rc1_pembebasan_tegangan',
+            'text' => 'Melakukan pembebasan tegangan dari semua sumber tegangan.',
+            'evidence' => null,
+        ],
+        [
+            'key' => 'rc1_cek_tegangan',
+            'text' => 'Memastikan jaringan (lokasi pekerjaan) tidak bertegangan dengan alat ukur / detector tegangan.',
+            'evidence' => null,
+        ],
+        [
+            'key' => 'rc1_grounding',
+            'text' => 'Mengukur dan memasang Grounding pada jaringan (lokasi pekerjaan).',
+            'evidence' => 'rc1_grounding',
+        ],
+        [
+            'key' => 'rc1_personil_peralatan',
+            'text' => 'Personil & Peralatan sudah tidak berada di lokasi pekerjaan sebelum Penormalan Jaringan.',
+            'evidence' => null,
+        ],
+        [
+            'key' => 'rc1_penormalan_jaringan',
+            'text' => 'Penormalan Pengoperasian Jaringan.',
+            'evidence' => null,
+        ],
+    ];
+}
     /*
     |--------------------------------------------------------------------------
     | PERTANYAAN RC2
     |--------------------------------------------------------------------------
     */
 
-    private function questionsRC2(): array
-    {
-        return [
-            [
-                'key' => 'rc2_full_body_harness',
-                'text' => 'Menggunakan Full Body Harness (Body Support & Double Lanyard) dan APD (Sarung Tangan, Sepatu Safety, Helm) pada saat pekerjaan.',
-                'evidence' => 'rc2_full_body_harness',
-            ],
-            [
-                'key' => 'rc2_titik_angkur',
-                'text' => 'Menentukan dan memastikan titik kait / Angkur pada titik yang kuat dan aman.',
-                'evidence' => null,
-            ],
-            [
-                'key' => 'rc2_tangga',
-                'text' => 'Menggunakan Tangga yang sesuai standar atau Mobil Skylift untuk melakukan pekerjaan.',
-                'evidence' => 'rc2_tangga',
-            ],
-        ];
-    }
+   private function questionsRC2(): array
+{
+    return [
+        [
+            'key' => 'rc2_full_body_harness',
+            'text' => 'Menggunakan Full Body Harness (Body Support & Double Lanyard) dan APD (Sarung Tangan, Sepatu Safety, Helm) pada saat pekerjaan.',
+            'evidence' => 'rc2_full_body_harness',
+        ],
+        [
+            'key' => 'rc2_titik_angkur',
+            'text' => 'Menentukan dan memastikan titik kait / Angkur pada titik yang kuat dan aman.',
+            'evidence' => null,
+        ],
+        [
+            'key' => 'rc2_tangga',
+            'text' => 'Menggunakan Tangga yang sesuai standar atau Mobil Skylift untuk melakukan pekerjaan.',
+            'evidence' => 'rc2_tangga',
+            'evidence_required' => true,
+        ],
+    ];
+}
 
     /*
     |--------------------------------------------------------------------------

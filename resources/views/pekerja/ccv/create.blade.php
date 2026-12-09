@@ -855,235 +855,244 @@
             </div>
         </div>
 
-        {{-- 04. RC1 --}}
-        <div class="ccv-card rc-section" id="sectionRC1">
-            <h5>
-                <span class="section-number">04</span>
-                RC1 - Bekerja Pada Jaringan Tidak Bertegangan
-            </h5>
+        
+{{-- 04. RC1 --}}
+<div class="ccv-card rc-section" id="sectionRC1">
+    <h5>
+        <span class="section-number">04</span>
+        RC1 - Bekerja Pada Jaringan Tidak Bertegangan
+    </h5>
 
-            <fieldset id="fieldsetRC1"
-                      style="border:0;padding:0;margin:0;"
-                      disabled>
+    <fieldset id="fieldsetRC1"
+              style="border:0;padding:0;margin:0;"
+              disabled>
 
-                {{-- HANYA TAMPILKAN 5 PERTANYAAN UTAMA RC1 --}}
-                @foreach($questions as $index => $question)
-                    @if($index < 5)
+        @foreach($questions as $index => $question)
+            @if($index < 4)
 
-                        <div class="question">
-                            <div class="question-title">
-                                <span class="question-number">
-                                    {{ $index < 3 ? $index + 1 : $index + 2 }}
-                                </span>
-
-                                <span>{{ $question['text'] }}</span>
-                                <span class="required-mark">*</span>
-                            </div>
-
-                            <div class="answer-options">
-                                <label class="answer-option">
-                                    <input type="radio"
-                                           name="answers[{{ $question['key'] }}]"
-                                           value="ya"
-                                           {{ old('answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
-                                           required>
-                                    <span>Ya</span>
-                                </label>
-
-                                <label class="answer-option">
-                                    <input type="radio"
-                                           name="answers[{{ $question['key'] }}]"
-                                           value="tidak"
-                                           {{ old('answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
-                                           required>
-                                    <span>Tidak</span>
-                                </label>
-                            </div>
-
-                            @if(!empty($question['evidence']) && $index !== 2)
-                                <div class="evidence-box">
-                                    <label class="evidence-label">
-                                        📷 Foto Bukti
-                                        <span class="required-mark">*</span>
-                                    </label>
-
-                                    <input type="file"
-                                           name="evidence[{{ $question['evidence'] }}]"
-                                           class="ccv-file"
-                                           accept="image/jpeg,image/png,image/webp"
-                                           required>
-
-                                    <small class="evidence-help">
-                                        Ambil foto menggunakan kamera atau upload foto.
-                                        JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
-                                    </small>
-                                </div>
-                            @endif
-                        </div>
-
-                        {{-- FOTO CEK TEGANGAN SETELAH PERTANYAAN NOMOR 3 --}}
-                        @if($index === 2)
-                            <div class="question">
-                                <div class="question-title">
-                                    <span class="question-number">4</span>
-                                    <span>Foto Cek Tegangan</span>
-                                    <span class="required-mark">*</span>
-                                </div>
-
-                                <div class="evidence-box">
-                                    <label class="evidence-label">
-                                        📷 Foto Cek Tegangan
-                                        <span class="required-mark">*</span>
-                                    </label>
-
-                                    <input type="file"
-                                           name="evidence[rc1_cek_tegangan]"
-                                           class="ccv-file"
-                                           accept="image/jpeg,image/png,image/webp"
-                                           required>
-
-                                    <small class="evidence-help">
-                                        Upload 1 foto hasil pengecekan tegangan menggunakan
-                                        alat ukur atau detector tegangan.
-                                        Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
-                                    </small>
-                                </div>
-                            </div>
-                        @endif
-
-                    @endif
-                @endforeach
-
-                {{-- FOTO PELAKSANAAN PEKERJAAN RC1 --}}
                 <div class="question">
                     <div class="question-title">
-                        <span class="question-number">📷</span>
-                        <span>Foto Pelaksanaan Pekerjaan (RC 1)</span>
+                        <span class="question-number">
+                            {{ $index < 3 ? $index + 1 : 5 }}
+                        </span>
+
+                        <span>{{ $question['text'] }}</span>
                         <span class="required-mark">*</span>
                     </div>
 
-                    <div class="evidence-box" style="margin-left:0;">
+                    <div class="answer-options">
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="answers[{{ $question['key'] }}]"
+                                   value="ya"
+                                   {{ old('answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                                   required>
+                            <span>Ya</span>
+                        </label>
+
+                        <label class="answer-option">
+                            <input type="radio"
+                                   name="answers[{{ $question['key'] }}]"
+                                   value="tidak"
+                                   {{ old('answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                                   required>
+                            <span>Tidak</span>
+                        </label>
+                    </div>
+
+                    {{-- FOTO BUKTI UNTUK APD DAN GROUNDING --}}
+                    @if(!empty($question['evidence']))
+                        <div class="evidence-box">
+                            <label class="evidence-label">
+                                📷
+                                @if($question['key'] === 'rc1_grounding')
+                                    Foto Memasang Grounding pada jaringan (lokasi pekerjaan)
+                                @else
+                                    Foto Bukti Penggunaan APD
+                                @endif
+
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input type="file"
+                                   name="evidence[{{ $question['evidence'] }}]"
+                                   class="ccv-file"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   required>
+
+                            <small class="evidence-help">
+                                Ambil foto menggunakan kamera atau upload foto.
+                                Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                            </small>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- FOTO CEK TEGANGAN: HANYA SATU KALI --}}
+                @if($question['key'] === 'rc1_cek_tegangan')
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">4</span>
+                            <span>Foto Cek Tegangan</span>
+                            <span class="required-mark">*</span>
+                        </div>
+
+                        <div class="evidence-box">
+                            <label class="evidence-label">
+                                📷 Foto Cek Tegangan
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input type="file"
+                                   name="evidence[rc1_cek_tegangan]"
+                                   class="ccv-file"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   required>
+
+                            <small class="evidence-help">
+                                Upload 1 foto hasil pengecekan tegangan menggunakan
+                                alat ukur atau detector tegangan.
+                                Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                            </small>
+                        </div>
+                    </div>
+                @endif
+
+            @endif
+        @endforeach
+
+        {{-- FOTO PELAKSANAAN PEKERJAAN RC1 --}}
+        <div class="question">
+            <div class="question-title">
+                <span class="question-number">📷</span>
+                <span>Foto Pelaksanaan Pekerjaan (RC 1)</span>
+                <span class="required-mark">*</span>
+            </div>
+
+            <div class="evidence-box" style="margin-left:0;">
+                <label class="evidence-label">
+                    📷 Foto Pelaksanaan Pekerjaan (RC 1)
+                    <span class="required-mark">*</span>
+                </label>
+
+                <input type="file"
+                       name="evidence[rc1_pelaksanaan]"
+                       class="ccv-file"
+                       accept="image/jpeg,image/png,image/webp"
+                       required>
+
+                <small class="evidence-help">
+                    Upload 1 foto pelaksanaan pekerjaan RC1.
+                    Ambil foto menggunakan kamera atau upload foto.
+                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                </small>
+            </div>
+        </div>
+
+    </fieldset>
+</div>
+
+
+        
+{{-- 05. RC2 --}}
+<div class="ccv-card rc-section" id="sectionRC2">
+    <h5>
+        <span class="section-number">05</span>
+        RC2 - Bekerja Pada Ketinggian
+    </h5>
+
+    <p style="font-size:13px;color:#475569;margin-bottom:20px;">
+        Observasi CCV: Bekerja Pada Ketinggian
+    </p>
+
+    <fieldset id="fieldsetRC2"
+              style="border:0;padding:0;margin:0;"
+              disabled>
+
+        @foreach($questionsRC2 as $index => $question)
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">{{ $index + 1 }}</span>
+
+                    <span>{{ $question['text'] }}</span>
+                    <span class="required-mark">*</span>
+                </div>
+
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio"
+                               name="rc2_answers[{{ $question['key'] }}]"
+                               value="ya"
+                               {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
+                               required>
+                        <span>Ya</span>
+                    </label>
+
+                    <label class="answer-option">
+                        <input type="radio"
+                               name="rc2_answers[{{ $question['key'] }}]"
+                               value="tidak"
+                               {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
+                               required>
+                        <span>Tidak</span>
+                    </label>
+                </div>
+
+                {{-- FOTO BUKTI PERTANYAAN --}}
+                @if(!empty($question['evidence']))
+                    <div class="evidence-box">
                         <label class="evidence-label">
-                            📷 Foto Pelaksanaan Pekerjaan (RC 1)
+                            📷 Foto Bukti
                             <span class="required-mark">*</span>
                         </label>
 
                         <input type="file"
-                               name="evidence[rc1_pelaksanaan]"
+                               name="evidence[{{ $question['evidence'] }}]"
                                class="ccv-file"
                                accept="image/jpeg,image/png,image/webp"
-                               required>
+                               {{ !empty($question['evidence_required']) ? 'required' : '' }}>
 
                         <small class="evidence-help">
-                            Upload 1 foto pelaksanaan pekerjaan RC1.
                             Ambil foto menggunakan kamera atau upload foto.
-                            Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                            JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
                         </small>
                     </div>
-                </div>
+                @endif
+            </div>
+        @endforeach
 
-            </fieldset>
+        {{-- FOTO PELAKSANAAN PEKERJAAN RC2 --}}
+        <div class="question">
+            <div class="question-title">
+                <span class="question-number">📷</span>
+                <span>Foto Pelaksanaan Pekerjaan (RC2)</span>
+                <span class="required-mark">*</span>
+            </div>
+
+            <div class="evidence-box" style="margin-left:0;">
+                <label class="evidence-label">
+                    📷 Foto Pelaksanaan Pekerjaan (RC2)
+                    <span class="required-mark">*</span>
+                </label>
+
+                <input type="file"
+                       name="evidence[rc2_pelaksanaan]"
+                       class="ccv-file"
+                       accept="image/jpeg,image/png,image/webp"
+                       required>
+
+                <small class="evidence-help">
+                    Upload foto dokumentasi pelaksanaan pekerjaan RC2.
+                    Foto dapat diambil langsung menggunakan kamera
+                    atau diunggah dari perangkat.
+                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
+                </small>
+            </div>
         </div>
 
-        {{-- 05. RC2 --}}
-        <div class="ccv-card rc-section" id="sectionRC2">
-            <h5>
-                <span class="section-number">05</span>
-                RC2 - Bekerja Pada Ketinggian
-            </h5>
+    </fieldset>
+</div>
 
-            <p style="font-size:13px;color:#475569;margin-bottom:20px;">
-                Observasi CCV: Bekerja Pada Ketinggian
-            </p>
-
-            <fieldset id="fieldsetRC2"
-                      style="border:0;padding:0;margin:0;"
-                      disabled>
-
-                @foreach($questionsRC2 as $index => $question)
-                    <div class="question">
-                        <div class="question-title">
-                            <span class="question-number">
-                                {{ $index < 3 ? $index + 1 : $index + 2 }}
-                            </span>
-
-                            <span>{{ $question['text'] }}</span>
-                            <span class="required-mark">*</span>
-                        </div>
-
-                        <div class="answer-options">
-                            <label class="answer-option">
-                                <input type="radio"
-                                       name="rc2_answers[{{ $question['key'] }}]"
-                                       value="ya"
-                                       {{ old('rc2_answers.'.$question['key']) == 'ya' ? 'checked' : '' }}
-                                       required>
-                                <span>Ya</span>
-                            </label>
-
-                            <label class="answer-option">
-                                <input type="radio"
-                                       name="rc2_answers[{{ $question['key'] }}]"
-                                       value="tidak"
-                                       {{ old('rc2_answers.'.$question['key']) == 'tidak' ? 'checked' : '' }}
-                                       required>
-                                <span>Tidak</span>
-                            </label>
-                        </div>
-
-                        @if(!empty($question['evidence']) && $index !== 2)
-                            <div class="evidence-box">
-                                <label class="evidence-label">
-                                    📷 Foto Bukti
-                                    <span class="required-mark">*</span>
-                                </label>
-
-                                <input type="file"
-                                       name="evidence[{{ $question['evidence'] }}]"
-                                       class="ccv-file"
-                                       accept="image/jpeg,image/png,image/webp"
-                                       required>
-
-                                <small class="evidence-help">
-                                    Ambil foto menggunakan kamera atau upload foto.
-                                    JPG, JPEG, PNG, WEBP. Maksimal 10 MB.
-                                </small>
-                            </div>
-                        @endif
-                    </div>
-
-                    @if($index === 2)
-                        <div class="question">
-                            <div class="question-title">
-                                <span class="question-number">4</span>
-                                <span>Foto Cek Tegangan</span>
-                                <span class="required-mark">*</span>
-                            </div>
-
-                            <div class="evidence-box">
-                                <label class="evidence-label">
-                                    📷 Foto Cek Tegangan
-                                    <span class="required-mark">*</span>
-                                </label>
-
-                                <input type="file"
-                                       name="evidence[rc2_pelaksanaan]"
-                                       class="ccv-file"
-                                       accept="image/jpeg,image/png,image/webp"
-                                       required>
-
-                                <small class="evidence-help">
-                                    Upload 1 foto hasil pengecekan tegangan menggunakan
-                                    alat ukur atau detector tegangan.
-                                    Format JPG, JPEG, PNG, atau WEBP. Maksimal 10 MB.
-                                </small>
-                            </div>
-                        </div>
-                    @endif
-                @endforeach
-
-            </fieldset>
-        </div>
 
         {{-- 06. RC3 --}}
         <div class="ccv-card rc-section" id="sectionRC3">
